@@ -1,0 +1,45 @@
+# ==============================================================================
+# TVI Enterprise Standard VLAN Provisioning Payload
+# ==============================================================================
+---
+standard_vlans:
+  - id: 10
+    name: EXEC_FINANCE
+    description: Executive and Finance Department
+  - id: 20
+    name: RND_ENGINEERING
+    description: R&D and AI Engineering Lab
+  - id: 30
+    name: LOGISTICS_OPS
+    description: Warehouse and Logistics Operations
+  - id: 40
+    name: CORP_USERS
+    description: General Corporate Staff
+  - id: 50
+    name: VOICE
+    description: VoIP Telephony Endpoints
+  - id: 60
+    name: GUEST
+    description: Isolated Guest Access
+  - id: 70
+    name: IOT
+    description: IoT Sensors Cameras RFID
+  - id: 80
+    name: SERVER_DC
+    description: Data Center and Central Infrastructure
+  - id: 99
+    name: MANAGEMENT
+    description: In-band Network Management
+  - id: 999
+    name: BLACKHOLE
+    description: Unused Port Security Quarantine
+
+baseline_settings:
+  banner: |
+    ***********************************************************************
+    * PROPRIETARY SYSTEM - TECHVIET INNOVATIONS (TVI) ENTERPRISE NETWORK  *
+    * UNAUTHORIZED ACCESS IS STRICTLY PROHIBITED AND MONITORED BY LAW.    *
+    ***********************************************************************
+  ntp_server: 10.10.32.11
+  syslog_server: 10.10.32.10
+  exec_timeout_minutes: 10

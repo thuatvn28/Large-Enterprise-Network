@@ -165,7 +165,10 @@ def check_forbidden_patterns(checks, errors):
     for d in wan_dirs:
         dp = REPO_ROOT / d
         if dp.exists():
-            all_phase3_configs.extend(list(dp.glob("*.cfg")))
+            for f in dp.glob("*.cfg"):
+                # Only check Phase 3 files, ignore Phase 4 add-on files
+                if not f.name.endswith("-phase4-addon.cfg"):
+                    all_phase3_configs.append(f)
     for pat in addon_patterns:
         all_phase3_configs.extend(list(REPO_ROOT.glob(pat)))
     

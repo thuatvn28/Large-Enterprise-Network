@@ -1,0 +1,92 @@
+# ==============================================================================
+# TVI Enterprise Network Inventory File (Single Source of Truth)
+# Phase 4 Infrastructure Automation Fleet
+# ==============================================================================
+---
+devices:
+  # --- HCMC HQ ---
+  - hostname: HCMC-EDGE-RTR01
+    ip: 10.10.44.1
+    site: HCMC-HQ
+    role: WAN-Edge
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HCMC-CORE-SW01
+    ip: 10.10.44.2
+    site: HCMC-HQ
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HCMC-CORE-SW02
+    ip: 10.10.44.3
+    site: HCMC-HQ
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HCMC-ACC-SW01
+    ip: 10.10.44.10
+    site: HCMC-HQ
+    role: Access-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  # --- Hanoi Branch ---
+  - hostname: HANOI-EDGE-RTR01
+    ip: 10.20.44.1
+    site: Hanoi-RND
+    role: WAN-Edge
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HANOI-CORE-SW01
+    ip: 10.20.44.2
+    site: Hanoi-RND
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HANOI-CORE-SW02
+    ip: 10.20.44.3
+    site: Hanoi-RND
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HANOI-ACC-SW01
+    ip: 10.20.44.10
+    site: Hanoi-RND
+    role: Access-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  # --- Da Nang Branch ---
+  - hostname: DANANG-EDGE-RTR01
+    ip: 10.30.88.1
+    site: Danang-Logistics
+    role: WAN-Edge
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: DANANG-CORE-SW01
+    ip: 10.30.88.2
+    site: Danang-Logistics
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: DANANG-CORE-SW02
+    ip: 10.30.88.3
+    site: Danang-Logistics
+    role: Core-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: DANANG-ACC-SW01
+    ip: 10.30.88.10
+    site: Danang-Logistics
+    role: Access-Switch
+    device_type: cisco_ios
+    ssh_port: 22
