@@ -1,0 +1,117 @@
+<mxfile host="app.diagrams.net" modified="2026-11-12T14:30:00.000Z" agent="Mozilla/5.0" version="21.0.0" type="device">
+  <diagram id="TVI-Logical-Topology" name="TVI Logical Topology">
+    <mxGraphModel dx="1420" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- WAN Clouds -->
+        <mxCell id="cloud-wan" value="&lt;b&gt;PUBLIC WAN &amp;amp; INTERNET UNDERLAY&lt;/b&gt;&lt;br&gt;Dual ISP Transit (eBGP AS 65101 / AS 65102)" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="540" y="40" width="560" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="isp-a" value="&lt;b&gt;ISP-A-RTR01&lt;/b&gt;&lt;br&gt;AS 65101&lt;br&gt;10.254.101.1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="630" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="isp-b" value="&lt;b&gt;ISP-B-RTR01&lt;/b&gt;&lt;br&gt;AS 65102&lt;br&gt;10.254.102.1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="890" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- HCMC Site -->
+        <mxCell id="group-hcmc" value="&lt;b&gt;HCMC HQ (AS 65010)&lt;/b&gt;&lt;br&gt;Prefix: 10.10.0.0/16 | 2001:db8:10::/48" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="80" y="240" width="460" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-edge" value="&lt;b&gt;HCMC-EDGE-RTR01&lt;/b&gt;&lt;br&gt;Loopback: 10.254.10.1&lt;br&gt;NAT/PAT Breakout&lt;br&gt;IPsec Terminator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="140" y="40" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-core1" value="&lt;b&gt;HCMC-CORE-SW01&lt;/b&gt;&lt;br&gt;HSRP .2 (Pri VLAN chẵn)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="40" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-core2" value="&lt;b&gt;HCMC-CORE-SW02&lt;/b&gt;&lt;br&gt;HSRP .3 (Pri VLAN lẻ)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="260" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-acc" value="&lt;b&gt;HCMC-ACC-SW01&lt;/b&gt;&lt;br&gt;VLAN 10, 40, 50, 60, 70, 99&lt;br&gt;DHCP Snooping / DAI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="40" y="270" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-spine" value="&lt;b&gt;HCMC-DC-SPINE01&lt;/b&gt;&lt;br&gt;BGP / OSPF Fabric" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="270" y="270" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-leaf" value="&lt;b&gt;HCMC-DC-LEAF01&lt;/b&gt;&lt;br&gt;DC Services / VTEP Target" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="270" y="380" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="hcmc-srv" value="&lt;b&gt;CENTRAL SERVICES&lt;/b&gt;&lt;br&gt;DHCP Server: 10.10.32.10&lt;br&gt;DNS Server: 10.10.32.11" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="group-hcmc">
+          <mxGeometry x="260" y="450" width="170" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Hanoi Site -->
+        <mxCell id="group-hanoi" value="&lt;b&gt;HANOI R&amp;amp;D (AS 65020)&lt;/b&gt;&lt;br&gt;Prefix: 10.20.0.0/16 | 2001:db8:20::/48" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="600" y="240" width="440" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="hanoi-edge" value="&lt;b&gt;HANOI-EDGE-RTR01&lt;/b&gt;&lt;br&gt;Loopback: 10.254.20.1&lt;br&gt;Local Breakout / IPsec" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="group-hanoi">
+          <mxGeometry x="130" y="40" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hanoi-core1" value="&lt;b&gt;HANOI-CORE-SW01&lt;/b&gt;&lt;br&gt;HSRP .2 (Pri VLAN 20,80)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-hanoi">
+          <mxGeometry x="30" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hanoi-core2" value="&lt;b&gt;HANOI-CORE-SW02&lt;/b&gt;&lt;br&gt;HSRP .3 (Pri VLAN 50,60,70)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-hanoi">
+          <mxGeometry x="250" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hanoi-acc" value="&lt;b&gt;HANOI-ACC-SW01&lt;/b&gt;&lt;br&gt;VLAN 20 (R&amp;amp;D), 50, 60, 70, 99&lt;br&gt;Relay -&amp;gt; 10.10.32.10" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="group-hanoi">
+          <mxGeometry x="130" y="270" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Da Nang Site -->
+        <mxCell id="group-danang" value="&lt;b&gt;DANANG LOGISTICS (AS 65030)&lt;/b&gt;&lt;br&gt;Prefix: 10.30.0.0/16 | 2001:db8:30::/48" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="240" width="440" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="danang-edge" value="&lt;b&gt;DANANG-EDGE-RTR01&lt;/b&gt;&lt;br&gt;Loopback: 10.254.30.1&lt;br&gt;Local Breakout / IPsec" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="group-danang">
+          <mxGeometry x="130" y="40" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="danang-core1" value="&lt;b&gt;DANANG-CORE-SW01&lt;/b&gt;&lt;br&gt;HSRP .2 (Pri VLAN 70)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-danang">
+          <mxGeometry x="30" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="danang-core2" value="&lt;b&gt;DANANG-CORE-SW02&lt;/b&gt;&lt;br&gt;HSRP .3 (Pri VLAN 30,50,60)&lt;br&gt;OSPF Area 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="group-danang">
+          <mxGeometry x="250" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="danang-acc" value="&lt;b&gt;DANANG-ACC-SW01&lt;/b&gt;&lt;br&gt;VLAN 70 (10k+ IoT), 30, 50, 60&lt;br&gt;Relay -&amp;gt; 10.10.32.10" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="group-danang">
+          <mxGeometry x="130" y="270" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Connections WAN -->
+        <mxCell id="link-hcmc-ispa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="hcmc-edge" target="isp-a" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-hcmc-ispb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="hcmc-edge" target="isp-b" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-hn-ispa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="hanoi-edge" target="isp-a" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-hn-ispb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="hanoi-edge" target="isp-b" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-dn-ispa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="danang-edge" target="isp-a" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-dn-ispb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" source="danang-edge" target="isp-b" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Overlay IPsec Lines -->
+        <mxCell id="overlay-tun1" value="IPsec + eBGP Overlay" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#b85450;dashed=1;" edge="1" source="hcmc-edge" target="hanoi-edge" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="320" as="sourcePoint" />
+            <mxPoint x="450" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="overlay-tun2" value="IPsec + eBGP Overlay" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#b85450;dashed=1;" edge="1" source="hcmc-edge" target="danang-edge" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="210" />
+              <mxPoint x="1240" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
