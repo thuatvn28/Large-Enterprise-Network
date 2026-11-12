@@ -33,9 +33,9 @@ def validate():
 
     required_vlans = ["10", "20", "30", "40", "50", "60", "70", "80", "99", "999"]
 
-    # 1. Kiểm tra VLAN Database
+    # 1. Kiểm tra VLAN Database (chỉ quét các file cấu hình base của switch, không quét file add-on)
     for fname, content in cfgs.items():
-        if "SW" in fname:
+        if "SW" in fname and not fname.endswith("-addon.cfg"):
             for vlan in required_vlans:
                 if f"vlan {vlan}" not in content:
                     errors.append(f"[{fname}] Thiếu khai báo VLAN {vlan}")
