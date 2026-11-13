@@ -114,7 +114,8 @@ def build_ipv4_excel():
 
     auto_fit_columns(ws2)
 
-    output_path = r"d:\Large-Enterprise-Network\docs\03-ip-addressing\ipv4-subnetting.xlsx"
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    output_path = os.path.join(repo_root, "docs", "03-ip-addressing", "ipv4-subnetting.xlsx")
     wb.save(output_path)
     print(f"[OK] Đã tạo thành công: {output_path}")
 
@@ -174,7 +175,8 @@ def build_ipv6_excel():
         style_row(ws, row_idx, fill)
 
     auto_fit_columns(ws)
-    output_path = r"d:\Large-Enterprise-Network\docs\03-ip-addressing\ipv6-addressing.xlsx"
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    output_path = os.path.join(repo_root, "docs", "03-ip-addressing", "ipv6-addressing.xlsx")
     wb.save(output_path)
     print(f"[OK] Đã tạo thành công: {output_path}")
 

@@ -14,7 +14,8 @@ import os
 import re
 import sys
 
-CONFIG_DIR = r"d:\Large-Enterprise-Network\configurations"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CONFIG_DIR = os.path.join(REPO_ROOT, "configurations")
 
 def scan_configs():
     cfgs = {}

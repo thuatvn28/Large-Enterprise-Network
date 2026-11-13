@@ -14,12 +14,13 @@ Tuân thủ nghiêm ngặt các nguyên tắc trong TVI_Phase2_L2_IP_Services_Im
 
 import os
 
-OUTPUT_DIR_HQ_CORE = r"d:\Large-Enterprise-Network\configurations\hq-hcmc\core"
-OUTPUT_DIR_HQ_ACC = r"d:\Large-Enterprise-Network\configurations\hq-hcmc\access"
-OUTPUT_DIR_HQ_DC = r"d:\Large-Enterprise-Network\configurations\hq-hcmc\distribution"
-OUTPUT_DIR_HN_SW = r"d:\Large-Enterprise-Network\configurations\branch-hanoi\switches"
-OUTPUT_DIR_DN_SW = r"d:\Large-Enterprise-Network\configurations\branch-danang\switches"
-OUTPUT_DIR_SHARED = r"d:\Large-Enterprise-Network\configurations\shared\services"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUTPUT_DIR_HQ_CORE = os.path.join(REPO_ROOT, "configurations", "hq-hcmc", "core")
+OUTPUT_DIR_HQ_ACC = os.path.join(REPO_ROOT, "configurations", "hq-hcmc", "access")
+OUTPUT_DIR_HQ_DC = os.path.join(REPO_ROOT, "configurations", "hq-hcmc", "distribution")
+OUTPUT_DIR_HN_SW = os.path.join(REPO_ROOT, "configurations", "branch-hanoi", "switches")
+OUTPUT_DIR_DN_SW = os.path.join(REPO_ROOT, "configurations", "branch-danang", "switches")
+OUTPUT_DIR_SHARED = os.path.join(REPO_ROOT, "configurations", "shared", "services")
 
 VLAN_DATABASE_GLOBAL = """!
 vlan 10
