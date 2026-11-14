@@ -1,149 +1,132 @@
 # Assignment 2 — Large Enterprise Network Design and Implementation
 
-Repository này dùng để thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI). Hệ thống gồm trụ sở chính tại TP. Hồ Chí Minh (HCMC), campus R&D tại Hà Nội và trung tâm Logistics tại Đà Nẵng; kết nối WAN/ISP, trung tâm dữ liệu, người dùng nội bộ, IoT, khách và nhân sự làm việc từ xa.
+Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
 
-> **Trạng thái:** Đây là cấu trúc khởi đầu. Các file tài liệu, bảng tính, sơ đồ, cấu hình và script hiện là placeholder; chưa có thiết kế đã xác nhận, cấu hình chạy được hay bằng chứng kiểm thử. File `.xlsx` và `.pdf` rỗng cần được thay bằng tài liệu hợp lệ trước khi nộp.
+## Trạng thái hiện tại (cập nhật 2026-11-14)
+
+| Hạng mục | Trạng thái | Ghi chú |
+|---|---|---|
+| Phase 0 – Yêu cầu, ma trận tương thích giao thức | Xong | `docs/01-requirement-analysis/` |
+| Phase 1 – Kiến trúc, topology, IP/VLAN | Xong | `docs/02-network-design/`, `docs/03-ip-addressing/` |
+| Phase 2 – L2, HSRP, DHCP | Static audit đạt | Chưa chạy runtime |
+| Phase 3 – OSPF, BGP, WAN/overlay | 39/39 static checks đạt | Chưa chạy runtime |
+| Phase 4 – Security, NAT, QoS, Automation | 35/35 static, 6/6 mock test đạt | Chưa chạy trên thiết bị |
+| **Runtime trên EVE-NG/GNS3** | **0% – chưa chạy** | **Blocker lớn nhất** |
+| Bằng chứng (`evidence/`) | Chưa có | Phụ thuộc runtime |
+| Báo cáo PDF | Chưa hoàn tất | Cần ảnh CLI thật |
+
+> **Nguyên tắc:** kết quả "PASS" hiện nay là kiểm toán tĩnh và mock test, **không phải bằng chứng vận hành**. Rubric (tiêu chí 6, 15%) và demo chỉ chấp nhận CLI output/ảnh chụp từ lab chạy thật. Không ghi "đã kiểm chứng" vào báo cáo cho tới khi có evidence tương ứng. Nếu báo cáo ghi failover thành công mà demo không tái hiện được, điểm xác minh bị trừ tới 10 điểm.
 
 ## Mục tiêu và phạm vi
 
-Thiết kế cần đáp ứng các mục tiêu chính trong đề bài:
-
-- Hỗ trợ ít nhất 4.000 người dùng nội bộ và 10.000 thiết bị IoT, có khả năng mở rộng.
-- Đảm bảo tính sẵn sàng cao, loại bỏ điểm lỗi đơn ở các lớp mạng quan trọng và trình diễn failover.
-- Phân tách Corporate, Engineering, Logistics/IoT, Guest và Management; kiểm soát luồng truy cập bằng ACL/chính sách phù hợp.
-- Có kết nối WAN giữa ba địa điểm, truy cập Internet/cloud phù hợp và định tuyến được thiết kế rõ ràng.
-- Dùng IPv4 VLSM và IPv6 phân cấp; VLAN và subnet phải nhất quán với sơ đồ, cấu hình và tài liệu.
-- Xem xét các công nghệ theo khả năng mô phỏng: VLAN/802.1Q, STP, EtherChannel/LACP, HSRP/VRRP, OSPF, BGP, NAT/PAT, DHCP relay, QoS, bảo mật lớp 2 và tự động hóa bằng Python hoặc Ansible.
-- Cung cấp báo cáo kỹ thuật, file cấu hình, topology mô phỏng, kiểm thử và demo trực tiếp.
+- Hỗ trợ ≥ 4.000 người dùng, 10.000 IoT, có khả năng mở rộng; uptime 99,99%; không có điểm lỗi đơn.
+- Phân tách Corporate, Engineering, Logistics/IoT, Guest, Management bằng VLAN, ACL và zone.
+- WAN 3 site (BGP/IPsec), NAT/PAT, Internet trực tiếp từ chi nhánh.
+- IPv4 VLSM + IPv6 phân cấp; HSRP/VRRP, LACP, STP, DHCP relay, QoS (EF voice, AF31 video), DHCP Snooping/DAI/Port Security.
+- Automation Python (Netmiko) hoặc Ansible: baseline, VLAN, backup, logging, không hardcode mật khẩu.
+- Làm thật trên lab: L2, HSRP, DHCP, OSPF, BGP, IPsec, NAT, ACL, QoS, automation.
+- **Chỉ mô tả trong báo cáo (không chạy được trên vIOS):** EVPN-VXLAN, SD-WAN, ZTNA/SASE, WLC/CAPWAP. Phải ghi rõ giới hạn này trong `protocol-compatibility-matrix.md` và báo cáo.
 
 ## Cấu trúc repository
 
 ```text
 Assignment-2/
 ├── README.md
-├── .gitignore
 ├── docs/
-│   ├── 01-requirement-analysis/  # Yêu cầu, giả định và tiêu chí chấp nhận
-│   ├── 02-network-design/       # Kiến trúc, sơ đồ logic/vật lý, quyết định thiết kế
-│   ├── 03-ip-addressing/        # IPv4 VLSM, IPv6 và phân bổ VLAN
-│   └── report/                  # Báo cáo PDF cuối cùng
-├── lab/
-│   ├── eve-ng/project-files/    # Project EVE-NG (nếu chọn)
-│   ├── gns3/project-files/     # Project GNS3 (nếu chọn)
-│   └── topology/               # Danh mục thiết bị và thông tin lab
-├── configurations/
-│   ├── hq-hcmc/                 # Core, distribution, access, edge
-│   ├── branch-hanoi/            # Router và switch tại Hà Nội
-│   ├── branch-danang/           # Router và switch tại Đà Nẵng
-│   ├── isp/                     # Cấu hình mô phỏng ISP
-│   └── shared/                  # Cấu hình mẫu theo VLAN, routing, security, services
-├── automation/
-│   ├── inventory/               # Danh sách thiết bị automation
-│   ├── scripts/                 # Python scripts
-│   ├── playbooks/               # Ansible playbooks
-│   ├── backups/                 # Bản sao cấu hình tạo ra khi chạy
-│   ├── logs/                    # Nhật ký thực thi
-│   └── requirements.txt         # Python dependencies nếu dùng
-├── testing/
-│   ├── connectivity/            # Ping, traceroute, reachability
-│   ├── routing/                 # IGP/BGP và bảng định tuyến
-│   ├── redundancy/              # Gateway/link failover
-│   ├── security/                # ACL, phân đoạn, hardening
-│   ├── qos/                     # Marking và ưu tiên lưu lượng
-│   └── automation/              # Kiểm tra script/playbook
-└── evidence/
-    ├── topology/                # Ảnh topology/lab
-    ├── configurations/          # Bằng chứng cấu hình
-    ├── verification/            # Kết quả kiểm tra hoạt động
-    └── failover/                # Bằng chứng chuyển đổi dự phòng
+│   ├── 01-requirement-analysis/
+│   ├── 02-network-design/
+│   ├── 03-ip-addressing/
+│   ├── 04-layer2-ip-services/
+│   ├── 05-routing-wan/
+│   ├── 06-security-qos-automation/
+│   └── report/                 # technical-report.pdf
+├── lab/{eve-ng,gns3}/project-files/, lab/topology/
+├── configurations/{hq-hcmc,branch-hanoi,branch-danang,isp,shared}/
+├── automation/{inventory,scripts,playbooks,backups,logs,tests}/ + requirements.txt
+├── testing/{connectivity,routing,redundancy,security,qos,automation}/
+└── evidence/{topology,configurations,verification,failover}/
 ```
 
-## Phân công công việc cho 3 người
+## Quyết định cổng (làm ngay, trước mọi việc khác)
 
-Thay tên thành viên bên dưới bằng tên thật. Các phạm vi có điểm giao nhau; cả nhóm cần thống nhất địa chỉ IP, VLAN, tên thiết bị và giao thức trước khi cấu hình để tài liệu và lab không lệch nhau.
+| Câu hỏi | Hạn | Nếu "không" thì |
+|---|---|---|
+| Có image vIOS + vIOS-L2 và máy ≥ 16 GB RAM chạy được EVE-NG/GNS3? | Tối 14/11 | Xin giảng viên duyệt Packet Tracer **ngay** (cần pre-approval), hoặc dùng máy bạn khác trong nhóm |
+| Deadline thật là ngày nào? (đề ghi "17/11/2026"; đề cũng nhắc 6 tuần và 8 tuần) | Tối 14/11 | Dùng lịch rút gọn bên dưới |
+| Repo public hay private? (đề tự mâu thuẫn) | Hỏi giảng viên | Mặc định private, không đưa secret hoặc image lên |
 
-### Thành viên 1 — Phân tích yêu cầu, kiến trúc và địa chỉ IP
+## Phân công (đã cân bằng lại)
 
-**Phụ trách chính:** `docs/01-requirement-analysis/`, `docs/02-network-design/`, `docs/03-ip-addressing/`, phối hợp `lab/topology/device-inventory.md`.
+Thiết kế đã xong nên tải chuyển sang lab, evidence và báo cáo. Cả ba cùng chốt hostname, VLAN, subnet trước khi sửa cấu hình.
 
-**Nhiệm vụ:**
+### Thành viên 1 — Thiết kế, bảo mật/QoS trên lab, báo cáo phần 1–4
+- **Dựng lab Hà Nội + Đà Nẵng + ISP** (song song với thành viên 2 làm HCMC): nạp cấu hình từ `configurations/branch-*` và `isp/`, chạy OSPF, BGP, IPsec phía chi nhánh.
+- **Bước 7 – Security:** ACL Guest/Corp/IoT, NAT overload, DHCP Snooping, DAI, Port Security, SSHv2/SNMPv3 – chạy runtime và thu evidence.
+- **Bước 8 – QoS:** policy-map, marking DSCP, ưu tiên VoIP trên WAN – chạy runtime và thu evidence.
+- **Báo cáo phần 1–4 (60% rubric):** executive summary, sơ đồ Draw.io (gắn nhãn interface, subnet, VLAN, trust zone), IP schema, rationale (OSPF/BGP/STP/HSRP và phần lý thuyết EVPN-VXLAN, SD-WAN, ZTNA, CAPWAP).
+- Cập nhật tài liệu thiết kế nếu lab bắt buộc đổi subnet/VLAN.
 
-1. Tách đề bài thành yêu cầu chức năng, yêu cầu hiệu năng, tính sẵn sàng, bảo mật, người dùng và tiêu chí kiểm chứng.
-2. Ghi rõ giả định/phạm vi giới hạn của nền tảng lab; đánh dấu các yêu cầu không thể mô phỏng đầy đủ.
-3. Thiết kế topology logic và vật lý cho HCMC, Hà Nội, Đà Nẵng, ISP/WAN và các vùng mạng.
-4. Lập bảng IPv4 VLSM và kế hoạch IPv6 theo site/VLAN/link; kiểm tra không trùng subnet và có dự phòng mở rộng.
-5. Đề xuất VLAN, gateway ảo, vùng bảo mật và quy ước hostname/interface; đồng bộ với người cấu hình.
-6. Ghi lý do chọn kiến trúc và giao thức (ví dụ campus 2/3 tầng, OSPF/BGP, dự phòng, phân đoạn).
-7. Cập nhật sơ đồ Draw.io và danh mục thiết bị dự kiến để thành viên 2 dựng lab.
+### Thành viên 2 — Lab HCMC, L2/L3 và đường găng
+- Dựng EVE-NG/GNS3, upload image, fix permissions, dựng topology HCMC (core, distribution, edge).
+- **Bước 3–6 trên HCMC:** VLAN, trunk, LACP, Rapid-PVST + root bridge, HSRP (priority 110, preempt), DHCP/DNS tập trung và relay, OSPF, eBGP với ISP, IPsec.
+- Xuất `show running-config` thật (startup-config) của **mọi** thiết bị vào `configurations/`, đối chiếu với file thiết kế tĩnh và sửa nếu lệch.
+- Chuẩn bị node automation (Ubuntu/Docker) nối VLAN 99, bảo đảm SSH tới mọi thiết bị.
+- Là người **chốt lab chạy được trước** để hai bạn kia có chỗ test; nếu bị kẹt ở image/RAM, báo nhóm ngay.
 
-**Bàn giao:** yêu cầu được phân tích, sơ đồ logic/vật lý, quyết định thiết kế, bảng IPv4/IPv6/VLAN và danh sách thiết bị thống nhất.
+### Thành viên 3 — Automation, kiểm thử runtime, evidence, báo cáo phần 5–7 và demo
+- **Bước 9:** chạy script/playbook trên lab thật (hiện chỉ có mock test), kiểm tra xử lý node chết, idempotent, log `automation.log`, backup có timestamp vào `automation/backups/`.
+- Chạy toàn bộ test plan runtime: ping/traceroute, OSPF/BGP neighbor, DHCP lease, NAT translation, ACL, QoS, **failover** (shutdown core link khi đang ping liên tục, ghi thời gian hội tụ, mục tiêu < 3 phút).
+- Chụp và đặt tên evidence: `ospf-neighbor-hcmc-YYYYMMDD.png`, che dữ liệu nhạy cảm.
+- **Báo cáo phần 5–7:** security/QoS/automation, testing và failover, format; tổng hợp PDF có mục lục, số trang.
+- Viết kịch bản demo 15 phút và dẫn dắt buổi demo.
 
-### Thành viên 2 — Dựng lab, cấu hình mạng và bảo mật
+### Chéo vai trò (bắt buộc)
+Đề yêu cầu mỗi người giải thích được **100% code và cấu hình** trong bảo vệ, nếu không bị 0 điểm phần đó. Mỗi người phải đọc và diễn tập giải thích phần của hai người còn lại ít nhất một lần trước demo. Phần văn bản do AI hỗ trợ phải được viết lại theo cách hiểu của nhóm (rubric 7 trừ điểm văn bản AI chưa chỉnh sửa).
 
-**Phụ trách chính:** `lab/eve-ng/` hoặc `lab/gns3/`, `configurations/`, phối hợp thiết kế với thành viên 1 và cung cấp trạng thái lab cho thành viên 3.
+## Lịch làm việc (giả định hạn chót 17/11/2026 23:59; nếu hạn dài hơn thì giãn đều)
 
-**Nhiệm vụ:**
+| Thời điểm | Mục tiêu | Chủ trì |
+|---|---|---|
+| Tối 14/11 | Chốt cổng quyết định (image, máy, deadline). Bắt đầu dựng EVE-NG. | Cả nhóm |
+| 15/11 sáng | Lab HCMC lên được (node xanh, SSH được từ automation node). | TV2 |
+| 15/11 chiều | HCMC: L2, HSRP, DHCP, OSPF chạy; Hà Nội/Đà Nẵng/ISP nạp cấu hình, BGP Established. | TV2, TV1 |
+| 15/11 tối | IPsec và đi ngang site; bắt đầu thu evidence connectivity. | TV1, TV3 |
+| 16/11 sáng | Security + QoS + NAT chạy runtime; automation chạy trên lab thật. | TV1, TV3 |
+| 16/11 chiều | Failover test, thu evidence cuối; xuất startup-config toàn bộ. | TV2, TV3 |
+| 16/11 tối | Hoàn tất báo cáo, đóng gói zip theo cấu trúc nộp, gỡ claim không có evidence. | Cả nhóm |
+| 17/11 | Diễn tập demo 15 phút, dự phòng sự cố, nộp trước 23:59. | Cả nhóm |
 
-1. Chọn EVE-NG, GNS3 hoặc nền tảng được nhóm phê duyệt; tạo topology mô phỏng theo sơ đồ đã thống nhất.
-2. Đặt tên thiết bị và kết nối interface theo inventory; ghi rõ khác biệt giữa topology dự kiến và lab thực tế.
-3. Triển khai VLAN, trunk, STP, EtherChannel/LACP và cấu hình lớp truy cập/phân phối/core theo khả năng image.
-4. Triển khai gateway redundancy (HSRP/VRRP), DHCP tập trung/relay, định tuyến nội bộ OSPF và WAN/BGP/IPsec theo phạm vi đã chọn.
-5. Cấu hình NAT/PAT, ACL/phân đoạn Guest–Corporate–IoT, bảo mật lớp 2 và các biện pháp hardening cần thiết.
-6. Lưu cấu hình startup/running theo site và chức năng dưới `configurations/`; không commit mật khẩu thật hoặc khóa bí mật.
-7. Phối hợp với thành viên 3 để xác định thiết bị có thể truy cập qua SSH/API và kịch bản automation khả thi.
+**Phương án cắt phạm vi nếu lab chậm:** giữ (1) L2 + HSRP + failover, (2) OSPF + eBGP + IPsec cơ bản, (3) ACL + NAT, (4) một script backup/VLAN chạy được. QoS và các bảo mật phụ làm sau, ghi rõ phần chưa kiểm chứng.
 
-**Bàn giao:** lab mở được, topology chạy ở mức cần thiết, cấu hình có tổ chức và danh sách giới hạn/mô phỏng đã biết.
+## Quy ước Git và bằng chứng đóng góp
 
-### Thành viên 3 — Tự động hóa, kiểm thử, bằng chứng và báo cáo
+- Mỗi người commit phần của mình bằng tài khoản riêng, commit nhỏ và thường xuyên, message rõ ràng (ví dụ `feat(hcmc): HSRP on core switches`). Commit log là bằng chứng chấm đóng góp cá nhân.
+- Không commit mật khẩu, khóa riêng, token, hay image Cisco. Dùng credential lab riêng.
+- Không ghi đè cấu hình chuẩn bằng backup do automation sinh ra.
 
-**Phụ trách chính:** `automation/`, `testing/`, `evidence/`, `docs/report/technical-report.pdf`; phối hợp kiểm thử lab cùng thành viên 2.
+## Gói nộp bài
 
-**Nhiệm vụ:**
+Khi đóng gói, sắp xếp lại theo yêu cầu của đề:
 
-1. Chọn Python (ví dụ Netmiko/NAPALM) hoặc Ansible, dựa trên image và khả năng SSH/API của lab.
-2. Tạo inventory thiết bị; dùng biến môi trường, prompt hoặc vault cho thông tin xác thực, không hardcode plaintext credentials.
-3. Xây dựng quy trình tự động hóa phù hợp đề: baseline/VLAN provisioning hoặc backup cấu hình, có logging và xử lý lỗi cơ bản.
-4. Lập test plan cho connectivity, routing, redundancy/failover, security, QoS và automation.
-5. Chạy kiểm thử cùng thành viên 2; thu CLI output/ảnh chụp và lưu có tên dễ hiểu trong `evidence/`.
-6. Ghi kết quả thực tế, lỗi, điều kiện thử nghiệm và giới hạn; không khẳng định tính năng chưa được kiểm chứng.
-7. Tổng hợp báo cáo kỹ thuật PDF, chuẩn bị demo kết nối đầu-cuối, failover và chạy automation.
+```text
+TVI_Project_GroupXX/
+├── Report/TVI_Technical_Explanation_Report.pdf
+├── Configurations/{HQ_Startup_Configs,Hanoi_Startup_Configs,DaNang_Startup_Configs}/
+└── Automation/{inventory.yaml, auto_provision.py hoặc deploy_baseline.yml, backups/}
+```
 
-**Bàn giao:** automation có thể trình diễn, kế hoạch/kết quả kiểm thử, bằng chứng có thể truy vết và báo cáo kỹ thuật hoàn chỉnh.
+## Checklist trước khi nộp
 
-### Phối hợp nhóm
-
-- **Trước khi cấu hình:** cả ba chốt topology, hostname, VLAN, subnet, gateway, routing domain và phạm vi demo.
-- **Trong khi triển khai:** thành viên 1 cập nhật thay đổi thiết kế; thành viên 2 cập nhật cấu hình/inventory; thành viên 3 cập nhật test plan và ghi nhận kết quả thực.
-- **Trước khi nộp:** cả ba rà soát tính nhất quán giữa sơ đồ, bảng địa chỉ, cấu hình, kết quả kiểm thử và báo cáo.
-- Mỗi người cần hiểu được phần mình trình bày và hỗ trợ giải thích giao diện giữa phần mình với hai phần còn lại.
-
-## Quy ước lưu file
-
-- Sơ đồ lưu dạng `.drawio` có thể chỉnh sửa; ảnh xuất dùng làm bằng chứng lưu trong `evidence/topology/`.
-- Cấu hình đặt trong thư mục site/role tương ứng, đặt tên theo hostname, ví dụ `HCMC-CORE-SW01.cfg`.
-- Bảng địa chỉ phải là nguồn chuẩn duy nhất; nếu thay subnet/VLAN, cập nhật sơ đồ, cấu hình, inventory và báo cáo liên quan.
-- Lưu bản sao do automation tạo trong `automation/backups/`; không ghi đè bản cấu hình chuẩn mà không có kiểm soát phiên bản.
-- Đặt tên ảnh/chứng cứ kèm nội dung và thời điểm, ví dụ `ospf-neighbor-hcmc-YYYYMMDD.png`.
-- File project của EVE-NG/GNS3 có thể lớn; kiểm tra dung lượng và quyền phân phối image trước khi đưa lên repository.
+- [ ] Hostname đúng quy ước (HCMC-CORE-SW01, HANOI-RND-RTR01, DANANG-LOG-SW01…).
+- [ ] Mọi cấu hình trong zip là `running-config` xuất từ lab thật, khớp bảng IP và sơ đồ.
+- [ ] Evidence có: `show ip route`, `show ip bgp summary`, ping/traceroute, OSPF neighbor, ACL hit count, NAT translation, policy-map, failover.
+- [ ] Failover làm lại được trên demo, hội tụ < 3 phút.
+- [ ] Script chạy sạch, có xử lý timeout/auth, không mật khẩu plaintext, log và backup sinh ra đúng chỗ.
+- [ ] Báo cáo PDF có mục lục, số trang, sơ đồ độ phân giải cao, giải thích giới hạn của EVPN-VXLAN/SD-WAN/ZTNA/CAPWAP.
+- [ ] Không còn claim "đã kiểm chứng" nào thiếu evidence.
+- [ ] Mỗi thành viên giải thích được toàn bộ code/config.
 
 ## Bảo mật và thông tin nhạy cảm
 
-- Không đưa mật khẩu, private key, token, cấu hình chứa secret hoặc image thiết bị có bản quyền lên Git.
-- Dùng dữ liệu lab giả lập và thông tin xác thực riêng cho lab; thay credential mặc định trước demo.
-- Chỉ lưu output cần thiết; che thông tin nhạy cảm trong ảnh chụp và báo cáo.
-- `.gitignore` cần loại trừ credential cục bộ, log/backup runtime không cần chia sẻ và file tạm của công cụ.
-
-## Tiến trình thực hiện gợi ý
-
-1. **Thiết kế:** requirements, topology logic, IP/VLAN plan và duyệt nội bộ.
-2. **Nền tảng:** dựng lab, kiểm tra node/link và quản lý cấu hình cơ bản.
-3. **Campus/IP services:** VLAN, trunk, STP, LACP, gateway redundancy, DHCP.
-4. **Routing/WAN:** OSPF, BGP hoặc tunnel đã chọn; xác minh route và reachability.
-5. **Security/QoS/automation:** ACL/phân đoạn, hardening, QoS và script/playbook.
-6. **Kiểm thử/nộp bài:** chạy test, chứng minh failover, hoàn tất báo cáo PDF và demo.
-
-## Trạng thái file và cách bắt đầu
-
-Các file tài liệu/cấu hình trong repository hiện được tạo để giữ đúng cấu trúc và chia việc. File `.xlsx` và `.pdf` rỗng chưa phải tài liệu hợp lệ; mở bằng công cụ phù hợp để tạo nội dung thật. Các file Draw.io cần được lưu thành diagram XML hợp lệ. Script Python, playbook YAML và inventory cũng cần được triển khai trước khi chạy.
-
-Nhóm có thể bắt đầu bằng cách điền `requirements.md`, sau đó thống nhất `device-inventory.md`, sơ đồ topology và bảng địa chỉ. Chỉ sau khi các phần này thống nhất mới triển khai cấu hình và automation để giảm sai khác giữa thiết kế với lab.
+- Không đưa secret hay image bản quyền lên Git; che thông tin nhạy cảm trong ảnh chụp.
+- `.gitignore` loại trừ credential, log/backup runtime không cần chia sẻ, file tạm công cụ.

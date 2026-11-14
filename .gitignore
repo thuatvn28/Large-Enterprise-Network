@@ -19,3 +19,8 @@ automation/logs/*
 *.bak
 .DS_Store
 Thumbs.db
+
+# Progress evaluation / internal tracking
+docs/report/progress-evaluation.md
+docs/**/progress-evaluation.md
+
