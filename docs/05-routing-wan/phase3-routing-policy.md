@@ -56,11 +56,10 @@ route-map RM-ISP-B-IN deny 20
 
 ```
 ! HCMC-EDGE — Outbound prefix-list and route-map for ISPs
-ip prefix-list PL-HCMC-OUT seq 5 permit 10.10.0.0/16
-ip prefix-list PL-HCMC-OUT seq 10 deny 0.0.0.0/0 le 32
+ip prefix-list PL-OVERLAY-OUT seq 10 permit 10.10.0.0/16
 
 route-map RM-ISP-OUT permit 10
- match ip address prefix-list PL-HCMC-OUT
+ match ip address prefix-list PL-OVERLAY-OUT
 
 ! Applied to both ISP neighbors (outbound)
 router bgp 65010
@@ -113,32 +112,32 @@ route-map RM-INTERSITE-HCMC-OUT permit 10
 ### Hanoi Outbound to Inter-site Peers
 
 ```
-ip prefix-list PL-HANOI-OUT seq 5 permit 10.20.0.0/16
-ip prefix-list PL-HANOI-OUT seq 10 deny 0.0.0.0/0 le 32
+ip prefix-list PL-OVERLAY-OUT seq 10 permit 10.20.0.0/16
 
 route-map RM-INTERSITE-HANOI-OUT permit 10
- match ip address prefix-list PL-HANOI-OUT
+ match ip address prefix-list PL-OVERLAY-OUT
 ```
 
 ### Da Nang Outbound to Inter-site Peers
 
 ```
-ip prefix-list PL-DANANG-OUT seq 5 permit 10.30.0.0/16
-ip prefix-list PL-DANANG-OUT seq 10 deny 0.0.0.0/0 le 32
+ip prefix-list PL-OVERLAY-OUT seq 10 permit 10.30.0.0/16
 
 route-map RM-INTERSITE-DANANG-OUT permit 10
- match ip address prefix-list PL-DANANG-OUT
+ match ip address prefix-list PL-OVERLAY-OUT
 ```
 
 **Explicitly Denied Subnets / Tiền Tố Bị Từ Chối:**
 
 | Subnet Type | HCMC | Hanoi | Da Nang |
 |------------|------|-------|---------|
-| Guest | 10.10.42.0/23 | 10.20.42.0/23 | 10.30.42.0/23 |
-| IoT | 10.10.44.0/22 | 10.20.44.0/22 | 10.30.44.0/22 |
-| Management | 10.10.1.0/24 | 10.20.1.0/24 | 10.30.1.0/24 |
+| Guest | 10.10.42.0/23 | 10.20.42.0/23 | 10.30.86.0/23 |
+| IoT | 10.10.36.0/22 | 10.20.36.0/22 | 10.30.0.0/18 |
+| Management | 10.10.44.0/24 | 10.20.44.0/24 | 10.30.88.0/24 |
 
-All above are denied by the prefix-list implicit deny (only /16 aggregate is permitted).
+Only site aggregates are advertised: `10.10.0.0/16`, `10.20.0.0/16`, and `10.30.0.0/16`; their more-specific prefixes do not appear in BGP. These aggregates include the guest, IoT, and management address space, so prefix filtering alone does not isolate those VLANs. The IPv4 and IPv6 SVI ACLs enforce the actual access boundaries.
+
+For IPv6 MP-BGP, each edge accepts only `::/0` from its ISP peers, accepts only the two remote site `/48` aggregates from tunnel peers, and advertises only its own site `/48` aggregate to both ISP and tunnel peers. The `/48` summaries likewise require SVI ACLs for VLAN isolation.
 
 ---
 

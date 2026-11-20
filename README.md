@@ -2,15 +2,15 @@
 
 Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
 
-## Trạng thái hiện tại (cập nhật 2026-11-14)
+## Trạng thái hiện tại (cập nhật 2026-11-20)
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Phase 0 – Yêu cầu, ma trận tương thích giao thức | Xong | `docs/01-requirement-analysis/` |
 | Phase 1 – Kiến trúc, topology, IP/VLAN | Xong | `docs/02-network-design/`, `docs/03-ip-addressing/` |
-| Phase 2 – L2, HSRP, DHCP | Static audit đạt | Chưa chạy runtime |
-| Phase 3 – OSPF, BGP, WAN/overlay | 39/39 static checks đạt | Chưa chạy runtime |
-| Phase 4 – Security, NAT, QoS, Automation | 35/35 static, 6/6 mock test đạt | Chưa chạy trên thiết bị |
+| Phase 2 – L2, HSRP, DHCP | Static audit của revision trước | Cấu hình cổng server/SSH vừa được chỉnh; cần chạy lại kiểm tra |
+| Phase 3 – OSPF, BGP, WAN/overlay | Đã chỉnh route OSPF và MP-BGP IPv4/IPv6 | Chưa chạy lại validator hoặc runtime; kiểm tra cú pháp trên image đã chọn |
+| Phase 4 – Security, NAT, QoS, Automation | Kết quả static/mock là revision trước | Chưa chạy lại sau các thay đổi quản trị |
 | **Runtime trên EVE-NG/GNS3** | **0% – chưa chạy** | **Blocker lớn nhất** |
 | Bằng chứng (`evidence/`) | Chưa có | Phụ thuộc runtime |
 | Báo cáo PDF | Chưa hoàn tất | Cần ảnh CLI thật |

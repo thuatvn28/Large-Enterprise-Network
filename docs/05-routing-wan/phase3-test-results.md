@@ -7,6 +7,8 @@
 **Lab Execution Status:** ⚠️ **NOT RUN – LAB REQUIRED** (Chờ triển khai phòng Lab EVE-NG/GNS3)  
 **Date:** 2026-11-12
 
+> The 39/39 static result below records the earlier config revision. OSPF SVI advertisement, conditional default origination, IPv6 MP-BGP, and overlay prefix filters were edited after that run; the old PASS count does not validate the current revision. Re-run the validator and verify CLI support against the selected IOS image before treating these changes as ready.
+
 ---
 
 ## 1. Static Configuration Verification Summary / Tóm Tắt Kiểm Tra Cấu Hình Tĩnh
@@ -43,8 +45,8 @@ Toàn bộ các file cấu hình Pha 3 đã được quét tự động bằng c
 | `T-TUNNEL-03` | GRE Tunnel P2P Reachability | Edge Routers | Ping 100% giữa các đầu Tunnel qua IP `10.253.x.x/30` | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
 | `T-OVERLAY-01` | Overlay eBGP Peering | Edge Routers | Phiên BGP chạy qua đường hầm IPsec đạt `Established` | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
 | `T-OVERLAY-02` | Inter-Site Route Exchange | Edge Routers | Học được route các site bạn (`10.10.0.0/16`, `10.20.0.0/16`, `10.30.0.0/16`) | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
-| `T-FILTER-01` | Guest/IoT Route Isolation | Edge Routers | Subnet Guest & IoT không xuất hiện trên BGP liên site | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
-| `T-FILTER-02` | Mgmt Subnet Isolation | Edge Routers | Subnet VLAN 99 Management không rò rỉ ra ngoài WAN/ISP | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
+| `T-FILTER-01` | Guest/IoT Route & ACL Isolation | Edge/Core | Chỉ quảng bá aggregate site; SVI ACL chặn Guest/IoT vào mạng nội bộ | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
+| `T-FILTER-02` | Management Route & VTY Protection | Edge/Core | Chỉ quảng bá aggregate site; VTY chỉ cho phép nguồn Management | ⏳ NOT RUN – LAB REQUIRED | Cần capture EVE-NG |
 
 ---
 

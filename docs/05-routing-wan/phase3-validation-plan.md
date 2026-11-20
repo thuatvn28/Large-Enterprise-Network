@@ -4,7 +4,7 @@
 **Project:** TVI Large Enterprise Network  
 **Phase:** 3 — Routing, WAN & Overlay Infrastructure  
 **Author:** Network Architecture & Engineering Team  
-**Scope:** 15 Test Cases (OSPF, WAN eBGP, IPsec Tunnels, Overlay BGP, Route Security)
+**Scope:** 16 Test Cases (OSPF, WAN eBGP, IPsec Tunnels, IPv4/IPv6 Overlay BGP, Route Security)
 
 ---
 
@@ -25,8 +25,9 @@
 | `T-TUNNEL-03` | Tunnel P2P Reachability | Edge Routers | Ping thành công giữa các đầu Tunnel qua dải `10.253.x.x/30` | Emulation Lab |
 | `T-OVERLAY-01` | Overlay eBGP Peering | Edge Routers | Thiết lập phiên BGP qua Tunnel interfaces giữa 3 site | Emulation Lab |
 | `T-OVERLAY-02` | Inter-Site Route Exchange | Edge Routers | Trao đổi thành công tuyến đường các site (10.10.0.0/16, 10.20.0.0/16, 10.30.0.0/16) | Emulation Lab |
-| `T-FILTER-01` | Guest/IoT Leak Prevention | Edge Routers | Kiểm tra VLAN 60 (Guest) và VLAN 70 (IoT) KHÔNG xuất hiện trong BGP sang site khác | Emulation Lab |
-| `T-FILTER-02` | Mgmt Subnet Isolation | Edge Routers | Đảm bảo dải Management VLAN 99 không rò rỉ ra ISP hoặc các site WAN | Emulation Lab |
+| `T-OVERLAY-03` | IPv6 MP-BGP Route Exchange | Edge Routers, ISP Routers | Học đúng default IPv6 từ ISP và quảng bá duy nhất site aggregate `/48` qua ISP/tunnel | Emulation Lab |
+| `T-FILTER-01` | Guest/IoT Route & ACL Isolation | Edge Routers, Core Switches | Chỉ quảng bá aggregate site; Guest/IoT không có prefix riêng và bị SVI ACL chặn truy cập nội bộ | Emulation Lab |
+| `T-FILTER-02` | Management Route & VTY Protection | Edge Routers, Core Switches | Chỉ quảng bá aggregate site; VTY chỉ nhận SSH từ các subnet Management được phép | Emulation Lab |
 
 ---
 
@@ -112,6 +113,16 @@
   ```
 - **Kết quả mong đợi:**
   - Trên HCMC-EDGE: Chỉ xuất hiện duy nhất prefix `10.10.0.0/16`. Không có các subnet chi tiết /24 hay /23.
+
+### Kịch bản T-OVERLAY-03: IPv6 MP-BGP Prefix Filtering
+- **Mục tiêu:** Xác minh IPv6 default được nhận từ ISP và mỗi site chỉ quảng bá aggregate `/48` của chính site qua ISP và tunnel.
+- **Lệnh thực thi:**
+  ```text
+  show bgp ipv6 unicast summary
+  show bgp ipv6 unicast neighbors 10.255.1.2 advertised-routes
+  show ipv6 route bgp
+  ```
+- **Kết quả mong đợi:** ISP peers gửi `::/0`; overlay peers chỉ nhận prefix site được phép (`2001:db8:10::/48`, `2001:db8:20::/48`, `2001:db8:30::/48`), không nhận default từ site khác.
 
 ---
 

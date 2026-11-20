@@ -15,6 +15,15 @@
 > 1. Phase 2 L2 switching, VLANs, Trunks, LACP, STP, and HSRP must be fully deployed and operational.
 > 2. Routed interconnect links between Core Switches and Edge Routers must be cabled according to the device inventory.
 > 3. ISP transit links must be established in the emulation environment before testing WAN BGP.
+> 4. Before enabling SSH, create a local privilege-15 admin account and enable secret from the device console (using the team's locally stored credentials); the repository intentionally stores no credentials.
+> 5. Before applying the IPsec sections, replace `<PSK_REPLACE_WITH_ENV_VAR>` on every tunnel endpoint with the same secret from a secure local source. Do not commit the rendered value.
+
+Example entered from console after replacing the placeholders locally:
+
+```text
+username <TVI_NET_USER> privilege 15 secret <device-specific-password>
+enable secret <device-specific-enable-secret>
+```
 
 ---
 
@@ -61,7 +70,8 @@ flowchart TD
 - **Hành động:** 
   - Bật định tuyến L3 (`ip routing`, `ipv6 unicast-routing`).
   - Gán IP /30 trên các link transit (`no switchport`).
-  - Bật `router ospf 1`, `passive-interface default`, gỡ passive trên các cổng transit P2P.
+  - Bật `router ospf 1` và `ipv6 router ospf 1`; quảng bá SVI ở chế độ passive, chỉ gỡ passive trên các cổng transit P2P.
+  - Kiểm tra edge học các subnet SVI và core học default route trước khi kiểm tra liên site.
 - **Rollback:** `no router ospf 1`, `no ipv6 router ospf 1`.
 
 ---

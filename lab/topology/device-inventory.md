@@ -42,6 +42,19 @@ Tài liệu này định nghĩa chi tiết danh sách thiết bị, vai trò, im
 | `DANANG-EDGE-RTR01` Gi0/1 | `ISP-A-RTR01` Gi0/3 | Point-to-Point L3 | `10.255.3.1/30` | `10.255.3.2/30` | ISP-A Underlay Link |
 | `DANANG-EDGE-RTR01` Gi0/2 | `ISP-B-RTR01` Gi0/3 | Point-to-Point L3 | `10.255.3.5/30` | `10.255.3.6/30` | ISP-B Underlay Link |
 
+Địa chỉ IPv6 trên các đường WAN dùng cùng mạng `/64` ở hai đầu; BGPv6 chạy MP-BGP trên các phiên IPv4 hiện có:
+
+| Link | IPv6 edge | IPv6 ISP |
+|---|---|---|
+| HCMC Gi0/1 — ISP-A Gi0/1 | `2001:db8:ffff:1::1/64` | `2001:db8:ffff:1::2/64` |
+| HCMC Gi0/2 — ISP-B Gi0/1 | `2001:db8:ffff:11::1/64` | `2001:db8:ffff:11::2/64` |
+| Hanoi Gi0/1 — ISP-A Gi0/2 | `2001:db8:ffff:2::1/64` | `2001:db8:ffff:2::2/64` |
+| Hanoi Gi0/2 — ISP-B Gi0/2 | `2001:db8:ffff:12::1/64` | `2001:db8:ffff:12::2/64` |
+| Da Nang Gi0/1 — ISP-A Gi0/3 | `2001:db8:ffff:3::1/64` | `2001:db8:ffff:3::2/64` |
+| Da Nang Gi0/2 — ISP-B Gi0/3 | `2001:db8:ffff:13::1/64` | `2001:db8:ffff:13::2/64` |
+
+Các link OSPFv3 nội bộ dùng IPv6 link-local để lập láng giềng; prefix `/64` của SVI và loopback được quảng bá trong OSPFv3.
+
 ### 2.2. HCMC HQ Internal Links
 
 | Node A (Cổng) | Node B (Cổng) | Kiểu Kết Nối | Ghi Chú Cấu Hình |
@@ -54,7 +67,7 @@ Tài liệu này định nghĩa chi tiết danh sách thiết bị, vai trò, im
 | `HCMC-CORE-SW01` Gi1/0 | `HCMC-DC-SPINE01` Gi0/1 | Routed Link L3 (`10.255.11.0/30`) | OSPF Underlay to DC |
 | `HCMC-CORE-SW02` Gi1/0 | `HCMC-DC-SPINE01` Gi0/2 | Routed Link L3 (`10.255.11.4/30`) | OSPF Underlay to DC |
 | `HCMC-DC-SPINE01` Gi0/0 | `HCMC-DC-LEAF01` Gi0/0 | Routed Link L3 (`10.255.12.0/30`) | Spine-Leaf Fabric Underlay |
-| `HCMC-DC-LEAF01` Gi0/1 | `HQ-SERVICES-SRV01` Eth0 | Access VLAN 80 | DHCP Server (`.10`), DNS (`.11`) |
+| `HCMC-CORE-SW01` Gi1/1 | `HQ-SERVICES-SRV01` Eth0 | Access VLAN 80 | DHCP Server (`10.10.32.10`), DNS (`10.10.32.11`); SVI gateway remains on the HCMC core pair |
 
 ### 2.3. Hanoi R&D Internal Links
 

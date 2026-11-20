@@ -3,7 +3,7 @@
 
 **Project:** TVI Large Enterprise Network  
 **Phase:** 4 — Security & Hardening, NAT/PAT, QoS, Automation  
-**Total Test Cases:** 18 Tests (`T-SEC-01` to `T-AUTO-05`)  
+**Total Test Cases:** 20 Tests (`T-SEC-01` to `T-AUTO-05`)
 **Scope:** Static Validation, Offline Unit Tests, Dynamic Lab Runtime
 
 ---
@@ -20,6 +20,7 @@
 | `T-SEC-06` | Bảo vệ VTY Quản trị | Core / Edge VTY | SSH từ máy ngoài dải VLAN 99 | Bị ngắt kết nối ngay bởi ACL VTY | ⏳ NOT RUN – LAB REQUIRED |
 | `T-SEC-07` | DHCP Snooping & DAI | Access Switch | Cắm DHCP Server giả mạo trên cổng Untrusted | Gói DHCP Offer bị drop, log cảnh báo | ⏳ NOT RUN – LAB REQUIRED |
 | `T-SEC-08` | Port Security Violation | Access Switch | Cắm thiết bị thứ 3 vào cổng max 2 MAC | Cổng vào trạng thái restrict, đếm vi phạm | ⏳ NOT RUN – LAB REQUIRED |
+| `T-SEC-09` | IPv6 Guest/IoT Segmentation | SVI VLAN 60/70 tại cả ba site | Ping từ Guest tới `2001:db8:10::/48`; ping IPv6 từ IoT ra ngoài | Guest bị chặn nội bộ; IoT bị chặn IPv6 routed | ⏳ NOT RUN – LAB REQUIRED |
 | `T-NAT-01` | NAT Overload Internet | Edge Router | `show ip nat translations` | Gói tin nguồn private được dịch sang IP WAN | ⏳ NOT RUN – LAB REQUIRED |
 | `T-NAT-02` | Chuyển mạch NAT khi đứt ISP | Edge Router | Shutdown cổng ISP-A, kiểm tra NAT | Lưu lượng tự chuyển dịch qua IP của ISP-B | ⏳ NOT RUN – LAB REQUIRED |
 | `T-NAT-03` | Miễn trừ NAT cho VPN Overlay | Edge Router | Ping qua Tunnel IPsec (`10.20.0.1`) | Gói tin giữ nguyên IP gốc, không bị NAT | ⏳ NOT RUN – LAB REQUIRED |

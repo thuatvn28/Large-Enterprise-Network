@@ -45,8 +45,8 @@ flowchart TD
 - **Thiết bị:** `HCMC-CORE-SW01/02`, `HANOI-CORE-SW01/02`, `DANANG-CORE-SW01/02`.
 - **Hành động:**
   1. Áp dụng `ACL-MGMT-PROTECT` trên các đường `line vty 0 4` và `line vty 5 15` để khóa quyền truy cập quản trị.
-  2. Áp dụng `ACL-GUEST-IN` theo chiều `in` trên SVI VLAN 60: Kiểm tra Guest bị chặn hoàn toàn tới mạng Corporate và Server nội bộ, chỉ được truy vấn DNS và đi Internet.
-  3. Áp dụng `ACL-IOT-IN` theo chiều `in` trên SVI VLAN 70: Kiểm tra IoT bị chặn tới Corporate/Mgmt, chỉ được gửi telemetry tới máy chủ Server DC.
+  2. Áp dụng `ACL-GUEST-IN` và `TVI-GUEST-V6-IN` theo chiều `in` trên SVI VLAN 60: Guest bị chặn tới mạng nội bộ qua IPv4/IPv6 và chỉ đi Internet.
+  3. Áp dụng `ACL-IOT-IN` và `TVI-IOT-V6-IN` theo chiều `in` trên SVI VLAN 70: IoT chỉ gửi telemetry được phép qua IPv4; IPv6 routed bị chặn ngoài Neighbor Discovery/PMTUD.
 - **Rollback:** Trên interface SVI: `no ip access-group ACL-GUEST-IN in`, `no ip access-group ACL-IOT-IN in`.
 
 ---

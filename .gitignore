@@ -24,3 +24,41 @@ Thumbs.db
 docs/report/progress-evaluation.md
 docs/**/progress-evaluation.md
 
+# GNS3 Runtime & VM Artifacts
+lab/gns3/**/project-files/qemu/
+lab/gns3/**/project-files/dynamips/
+lab/gns3/**/project-files/iou/
+lab/gns3/**/project-files/docker/
+lab/gns3/**/project-files/vpcs/
+lab/gns3/**/project-files/images/
+lab/gns3/**/project-files/captures/
+*.qcow2
+*.vmdk
+*.img
+*.bin
+*.nvram
+*.ghost
+*.lock
+*.log
+
+# Packet Captures (Wireshark)
+*.pcap
+*.pcapng
+*.cap
+!evidence/**/*.pcap
+!evidence/**/*.pcapng
+
+# Microsoft Office Temp / Lock files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# Python Test & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / IDE
+.vscode/
+.idea/
+

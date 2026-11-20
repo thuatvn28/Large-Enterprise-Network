@@ -85,6 +85,8 @@ ip access-list extended ACL-IOT-IN
  deny   ip any any
 ```
 
+Do mạng chạy dual-stack, các core của cả ba site còn gắn `TVI-GUEST-V6-IN` và `TVI-IOT-V6-IN` vào cùng hai SVI bằng `ipv6 traffic-filter`. Guest bị chặn tới dải nội bộ `2001:db8::/32` rồi được phép đi Internet; IoT chỉ giữ ICMPv6 cần cho Neighbor Discovery/PMTUD và DHCPv6, sau đó chặn IPv6 còn lại.
+
 ### 3.3. `ACL-MGMT-PROTECT` (Áp dụng trên các đường VTY 0 4 và VTY 5 15)
 Chỉ cho phép kết nối SSH từ dải Management VLAN 99 và máy chủ Automation (`10.10.44.100`, `10.10.44.0/24`, `10.20.44.0/24`, `10.30.88.0/24`).
 ```text
