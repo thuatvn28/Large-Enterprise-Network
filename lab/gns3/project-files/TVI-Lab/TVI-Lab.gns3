@@ -1094,8 +1094,8 @@
                 "symbol": ":/symbols/classic/router.svg",
                 "template_id": "794b1bc2-c3bd-43c2-87df-76436aff9c9c",
                 "width": 66,
-                "x": -517,
-                "y": -32,
+                "x": -522,
+                "y": -18,
                 "z": 1
             },
             {
@@ -2182,5 +2182,5 @@
     "type": "topology",
     "variables": null,
     "version": "2.2.61",
-    "zoom": 70
+    "zoom": 59
 }
