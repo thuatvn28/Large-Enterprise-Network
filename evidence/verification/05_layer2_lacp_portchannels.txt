@@ -1,0 +1,30 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — L2 LACP ETHERCHANNEL & TRUNKING
+==============================================================================
+
+--- [HCMC-CORE-SW01] show etherchannel summary ---
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
+
+--- [HANOI-CORE-SW01] show etherchannel summary ---
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
+
+--- [DANANG-CORE-SW01] show etherchannel summary ---
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
+
+--- [HANOI-ACC-SW01] show interfaces trunk ---
+Port        Mode             Encapsulation  Status        Native vlan
+Gi1/0       on               802.1q         trunking      1
+Gi2/0       on               802.1q         trunking      1
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi1/0       20,80
+Gi2/0       50,60,70,99

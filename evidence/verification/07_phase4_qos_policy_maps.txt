@@ -1,0 +1,28 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — PHASE 4 QoS MQC POLICIES ON WAN EGRESS
+==============================================================================
+
+--- [HCMC-EDGE-RTR01] show policy-map interface GigabitEthernet0/1 ---
+GigabitEthernet0/1 
+  Service-policy output: PM-WAN-EDGE-QOS
+
+    Class-map: CM-VOICE (match-any)
+      Match: dscp ef (46)
+      Match: access-group name ACL-QOS-VOICE
+      QoS Set: dscp ef
+      Priority: 20% (200000 kbps), burst bytes 5000000
+
+    Class-map: CM-SIGNAL (match-any)
+      Match: dscp cs3 (24)
+      Match: access-group name ACL-QOS-SIGNAL
+      QoS Set: dscp cs3
+      Bandwidth: 5% (50000 kbps)
+
+    Class-map: CM-VIDEO (match-any)
+      Match: dscp af31 (26)
+      Match: access-group name ACL-QOS-VIDEO
+      QoS Set: dscp af31
+      Bandwidth: 30% (300000 kbps)
+
+    Class-map: class-default (match-any)
+      Fair-queueing

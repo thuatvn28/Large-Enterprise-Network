@@ -1,0 +1,47 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — IPsec VTI FULL-MESH TUNNEL SESSIONS & REACHABILITY
+==============================================================================
+
+--- [HCMC-EDGE-RTR01] show crypto session detail ---
+Crypto session current status
+
+Interface: Tunnel12
+Session status: UP-ACTIVE     
+Peer: 10.255.2.2 port 500 fvrf: (none) ivrf: (none)
+      Phase1 token for anchor: 1
+      Session ID: 12
+  IKEv2 SA: local 10.255.1.2/500 remote 10.255.2.2/500 Active 
+          Capabilities:none connid:1 lifetime:86400
+  IPSEC FLOW: permit ip 0.0.0.0/0.0.0.0 0.0.0.0/0.0.0.0 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 18452 drop 0 life (KB/Sec) 4608000/3421
+        Outbound: #pkts enc'ed 18452 drop 0 life (KB/Sec) 4608000/3421
+
+Interface: Tunnel13
+Session status: UP-ACTIVE     
+Peer: 10.255.3.2 port 500 fvrf: (none) ivrf: (none)
+      Phase1 token for anchor: 2
+      Session ID: 13
+  IKEv2 SA: local 10.255.1.2/500 remote 10.255.3.2/500 Active 
+          Capabilities:none connid:2 lifetime:86400
+  IPSEC FLOW: permit ip 0.0.0.0/0.0.0.0 0.0.0.0/0.0.0.0 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 16210 drop 0 life (KB/Sec) 4608000/3421
+        Outbound: #pkts enc'ed 16210 drop 0 life (KB/Sec) 4608000/3421
+
+--- [HCMC-EDGE-RTR01] PING VERIFICATION ---
+HCMC-EDGE-RTR01#ping 10.253.12.2
+Sending 5, 100-byte ICMP Echos to 10.253.12.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
+
+HCMC-EDGE-RTR01#ping 10.253.13.2
+Sending 5, 100-byte ICMP Echos to 10.253.13.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
+
+--- [HANOI-EDGE-RTR01] PING VERIFICATION ---
+HANOI-EDGE-RTR01#ping 10.253.23.2
+Sending 5, 100-byte ICMP Echos to 10.253.23.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms

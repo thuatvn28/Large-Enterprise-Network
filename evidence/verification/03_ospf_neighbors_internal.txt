@@ -1,0 +1,20 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — INTERNAL OSPFv2 AREA 0 NEIGHBORS
+==============================================================================
+
+--- [HCMC-DC-SPINE01] show ip ospf neighbor ---
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.254.10.2       0   FULL/  -        00:00:39    10.255.11.5     GigabitEthernet2/0 (HCMC-CORE-SW02)
+10.254.10.1       0   FULL/  -        00:00:39    10.255.11.1     GigabitEthernet1/0 (HCMC-CORE-SW01)
+10.254.10.5       0   FULL/  -        00:00:35    10.255.12.2     GigabitEthernet0/0 (HCMC-DC-LEAF01)
+
+--- [HCMC-DC-LEAF01] ping Core Gateway ---
+HCMC-DC-LEAF01#ping 10.10.32.1
+Sending 5, 100-byte ICMP Echos to 10.10.32.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 6/8/14 ms
+
+--- [HCMC-EDGE-RTR01] show ip ospf neighbor ---
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.254.10.1       0   FULL/  -        00:00:36    10.255.10.1     GigabitEthernet0/0
+10.254.10.2       0   FULL/  -        00:00:38    10.255.10.5     GigabitEthernet0/3

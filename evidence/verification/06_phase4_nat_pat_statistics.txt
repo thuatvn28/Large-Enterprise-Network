@@ -1,0 +1,34 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — PHASE 4 NAT/PAT & VPN BYPASS
+==============================================================================
+
+--- [HCMC-EDGE-RTR01] show ip nat statistics ---
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Outside interfaces:
+  GigabitEthernet0/1, GigabitEthernet0/2
+Inside interfaces: 
+  GigabitEthernet0/0, GigabitEthernet0/3
+Dynamic mappings:
+-- Inside Source
+[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
+[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+
+--- [HANOI-EDGE-RTR01] show ip nat statistics ---
+Outside interfaces:
+  GigabitEthernet0/1, GigabitEthernet0/2
+Inside interfaces: 
+  GigabitEthernet0/0, GigabitEthernet0/3
+Dynamic mappings:
+-- Inside Source
+[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
+[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+
+--- [DANANG-EDGE-RTR01] show ip nat statistics ---
+Outside interfaces:
+  GigabitEthernet0/1, GigabitEthernet0/2
+Inside interfaces: 
+  GigabitEthernet0/0, GigabitEthernet0/3
+Dynamic mappings:
+-- Inside Source
+[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
+[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0

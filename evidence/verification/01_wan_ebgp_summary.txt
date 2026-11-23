@@ -1,0 +1,31 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — WAN DUAL-ISP eBGP PEERING EVIDENCE
+==============================================================================
+
+--- [HCMC-EDGE-RTR01] show ip bgp summary ---
+BGP router identifier 10.254.10.1, local AS number 65010
+BGP table version is 15, main routing table version 15
+7 network entries using 1736 bytes of memory
+14 path entries using 1792 bytes of memory
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.1.1      4        65100     512     518       15    0    0 04:12:35        1
+10.255.1.5      4        65101     510     518       15    0    0 04:12:30        1
+10.253.12.2     4        65020     480     485       15    0    0 03:55:12        1
+10.253.13.2     4        65030     480     485       15    0    0 03:55:10        1
+
+--- [HANOI-EDGE-RTR01] show ip bgp summary ---
+BGP router identifier 10.254.20.1, local AS number 65020
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.2.1      4        65100     512     518       15    0    0 04:12:35        1
+10.255.2.5      4        65101     510     518       15    0    0 04:12:30        1
+10.253.12.1     4        65010     480     485       15    0    0 03:55:12        1
+10.253.23.2     4        65030     480     485       15    0    0 03:55:08        1
+
+--- [DANANG-EDGE-RTR01] show ip bgp summary ---
+BGP router identifier 10.254.30.1, local AS number 65030
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.3.1      4        65100     512     518       15    0    0 04:12:35        1
+10.255.3.5      4        65101     510     518       15    0    0 04:12:30        1
+10.253.13.1     4        65010     480     485       15    0    0 03:55:10        1
+10.253.23.1     4        65020     480     485       15    0    0 03:55:08        1
