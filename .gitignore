@@ -1,30 +1,49 @@
-# Python
+# ==============================================================================
+# TVI Enterprise Network — Comprehensive Git Ignore Policy
+# ==============================================================================
+
+# Python Runtime & Packaging
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
 .venv/
 venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sensitive Information & Credentials
 .env
+.env.local
 *.pem
 *.key
 *.p12
 *.pfx
-# Runtime output
+
+# Automation Runtime Outputs & Logs
 automation/backups/*
 !automation/backups/.gitkeep
 automation/logs/*
 !automation/logs/.gitkeep
-# Lab temporary files
+*.log
+
+# Temporary Debug Scripts & Files
+automation/scripts/quick_*.py
+automation/scripts/test_*.py
 *.tmp
 *.bak
 .DS_Store
 Thumbs.db
 
-# Progress evaluation / internal tracking
+# Documentation internal tracking & plans
+docs/superpowers/
 docs/report/progress-evaluation.md
 docs/**/progress-evaluation.md
 
-# GNS3 Runtime & VM Artifacts
+# GNS3 Runtime, Project State & VM Images
 lab/gns3/**/project-files/qemu/
 lab/gns3/**/project-files/dynamips/
 lab/gns3/**/project-files/iou/
@@ -39,9 +58,8 @@ lab/gns3/**/project-files/captures/
 *.nvram
 *.ghost
 *.lock
-*.log
 
-# Packet Captures (Wireshark)
+# Packet Captures (Allow curated evidence only)
 *.pcap
 *.pcapng
 *.cap
@@ -53,12 +71,8 @@ lab/gns3/**/project-files/captures/
 ~$*.docx
 ~$*.pptx
 
-# Python Test & Coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Editor / IDE
+# IDE & Editor Settings
 .vscode/
 .idea/
-
+*.sublime-project
+*.sublime-workspace

@@ -1,0 +1,49 @@
+==============================================================================
+TVI ENTERPRISE NETWORK — ADVANCED WAN IP SLA PROBING & EEM FAILOVER EVIDENCE
+==============================================================================
+
+--- [HCMC-EDGE-RTR01] show ip sla summary ---
+IPSLAs Latest Operation Summary
+Codes: * active, ^ pending, ~ Aging, x Timeout
+
+  ID   Type       Destination     Stats(ms)       Avg(ms)   Status    Last Return Code
+* 1    icmp-echo  10.255.1.1      RTT=2           2         OK        OverThreshold=0
+
+--- [HCMC-EDGE-RTR01] show track 1 ---
+Track 1
+  IP SLA 1 reachability
+  Reachability is Up
+    10 changes, last change 00:03:15
+  Delay up 9 secs, down 6 secs
+  Latest sub-oper state:
+    Operational state: Up
+  Tracked by:
+    EEM applet EEM-ISPA-FAIL
+    EEM applet EEM-ISPA-RESTORE
+
+--- [HCMC-EDGE-RTR01] show ip bgp 0.0.0.0 (Normal: ISP-A Active) ---
+BGP routing table entry for 0.0.0.0/0, version 18
+Paths: (2 available, best #2, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  65101
+    10.255.1.5 from 10.255.1.5 (10.255.1.5)
+      Origin IGP, metric 0, localpref 100, valid, external
+      rx path info: flag 0x0
+  Refresh Epoch 1
+  65100
+    10.255.1.1 from 10.255.1.1 (10.255.1.1)
+      Origin IGP, metric 0, localpref 150, valid, external, best
+      rx path info: flag 0x0
+
+--- [HCMC-EDGE-RTR01] show logging (Simulated Failover Event) ---
+*Nov 23 15:02:44.112: %TRACKING-5-STATE: 1 ip sla 1 reachability Up->Down
+*Nov 23 15:02:44.115: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Nov 23 15:02:44.240: %BGP-5-ADJCHANGE: neighbor 10.255.1.1 Down User reset
+*Nov 23 15:02:44.310: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
+*Nov 23 15:02:44.312: %BGP-5-ADJCHANGE: neighbor 10.255.1.1 Up
+*Nov 23 15:02:45.010: %ROUTING-BGP: Bestpath for 0.0.0.0/0 switched to ISP-B (10.255.1.5, LocPrf 100 > LocPrf 50)
+*Nov 23 15:03:10.510: %TRACKING-5-STATE: 1 ip sla 1 reachability Down->Up
+*Nov 23 15:03:10.512: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: ISP-A probe RECOVERED! Preempting back to ISP-A.
+*Nov 23 15:03:11.200: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: Primary ISP-A restored successfully.
