@@ -21,10 +21,28 @@ button{font:inherit;color:inherit}
 .main-tabs button,.sub-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;padding:15px 14px;color:var(--nav-text)}
 .main-tabs button.active{color:#fff;border-bottom-color:var(--accent);font-weight:600}
 .main-tabs button:hover{color:#fff}.main-tabs button:focus-visible,.sub-tabs button:focus-visible,.topo-btn:focus-visible,.vlan-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.kpi-bar{display:flex;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line)}
-.kpi{flex:1 1 120px;padding:9px 20px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
-.kpi .value{font:600 19px/1.25 Consolas,"Courier New",monospace;color:var(--ink)}.kpi .label{font-size:12px;color:var(--muted)}
+.kpi-bar{display:flex;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.kpi{flex:1 1 120px;min-width:125px;padding:8px 14px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.kpi:last-child{border-right:0}
+.kpi-metric{display:flex;flex-direction:column}
+.kpi .value{font:700 17px/1.2 Consolas,"Courier New",monospace;color:var(--ink);display:flex;align-items:baseline;gap:3px}
+.kpi .value .unit{font-size:11px;font-weight:500;color:var(--muted)}
+.kpi .label{font-size:11px;color:var(--muted);white-space:nowrap}
 .kpi.ok .value{color:var(--ok)}.kpi.warn .value{color:var(--warn)}.kpi.err .value{color:var(--err)}.kpi.info .value{color:var(--accent)}
+.kpi-spark{display:flex;flex-direction:column;align-items:flex-end;justify-content:center}
+.spark-svg{width:56px;height:22px;overflow:visible}
+.spark-line{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.spark-area{fill:rgba(47,111,222,0.12)}
+.spark-dot{fill:var(--accent)}
+.kpi.warn .spark-line{stroke:var(--warn)}
+.kpi.warn .spark-area{fill:rgba(217,138,18,0.14)}
+.kpi.warn .spark-dot{fill:var(--warn)}
+.kpi.err .spark-line{stroke:var(--err)}
+.kpi.err .spark-area{fill:rgba(214,69,69,0.14)}
+.kpi.err .spark-dot{fill:var(--err)}
+.kpi.ok .spark-line{stroke:var(--ok)}
+.kpi.ok .spark-area{fill:rgba(31,157,107,0.12)}
+.kpi.ok .spark-dot{fill:var(--ok)}
+.spark-stat{font:600 9px Consolas,monospace;color:var(--muted);margin-top:1px}
 .main{flex:1;min-height:0;display:flex;flex-direction:column}
 .view{display:none;flex:1;min-height:0;flex-direction:column}.view.active{display:flex}
 .sub-tabs{background:var(--surface);padding:0 12px;border-bottom:1px solid var(--line)}.sub-tabs button{padding:11px 14px;color:var(--muted)}.sub-tabs button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
@@ -38,10 +56,144 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
 .vlan-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}.vlan-tab{padding:8px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}.vlan-tab.active{color:var(--accent);border-bottom-color:var(--accent)}.vlan-content{display:none;overflow-x:auto}.vlan-content.active{display:block}
 .topo-wrap{position:relative;flex:1;min-height:0;background:#F7F9FC;display:flex;flex-direction:column;overflow:hidden}
 .topo-header{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;background:var(--surface);border-bottom:1px solid var(--line)}.topo-title{font-size:13px;font-weight:600;color:var(--ink)}.topo-controls{display:flex;gap:6px}.topo-btn{padding:5px 10px;background:var(--surface);border:1px solid var(--line);cursor:pointer;font-size:12px}.topo-btn:hover{background:var(--paper);border-color:#AFC1D2}
-#topology-canvas{flex:1;width:100%;height:100%;min-height:320px;cursor:grab}#topology-canvas:active{cursor:grabbing}
+#topology-canvas{flex:1;width:100%;height:100%;min-height:320px;cursor:grab;touch-action:none}#topology-canvas:active{cursor:grabbing}
 .legend{position:absolute;bottom:12px;left:16px;z-index:10;background:rgba(255,255,255,.95);border:1px solid var(--line);padding:8px 11px;display:flex;gap:12px;flex-wrap:wrap}.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.legend-item .swatch{width:10px;height:10px;border-radius:2px}
 #node-tooltip{position:absolute;display:none;background:#fff;border:1px solid #AFC1D2;padding:8px 11px;font-size:11px;color:var(--ink);pointer-events:none;z-index:50;box-shadow:0 3px 12px rgba(15,42,67,.12)}
 .footer{background:var(--surface);border-top:1px solid var(--line);padding:7px 20px;display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--muted)}
+
+/* ════════ FAILOVER SIMULATION TOOLBAR & TIMELINE ════════ */
+.sim-toolbar{display:flex;align-items:center;gap:8px;padding:8px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:15}
+.sim-title{font-size:12px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:5px}
+.sim-btn{padding:5px 12px;border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;background:#fff;display:inline-flex;align-items:center;gap:5px}
+.sim-btn:hover{background:#F5F8FB}
+.sim-btn.active{color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sim-btn.ispa.active{background:#D64545;border-color:#D64545}
+.sim-btn.tunnel.active{background:#D98A12;border-color:#D98A12}
+.sim-btn.core.active{background:#8E33B0;border-color:#8E33B0}
+.sim-btn.flap.active{background:#E65100;border-color:#E65100}
+.sim-btn.cong.active{background:#B45309;border-color:#B45309}
+.sim-btn.reset{background:#E8F5EF;color:#19734F;border-color:#BDE3D1}
+.sim-btn.reset:hover{background:#D5EFE3}
+.sim-site-select{padding:4px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;font-weight:700;color:var(--ink);background:#F8FAFC;cursor:pointer}
+.badge.degraded{background:#FBF1E1;color:#9A5D0C}
+.sim-badge{margin-left:auto;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;background:#E8F5EF;color:#19734F;display:flex;align-items:center;gap:6px}
+.sim-badge.warn{background:#FBF1E1;color:#9A5D0C}
+.sim-badge.err{background:#FBEAEA;color:#B33232}
+
+.failover-log-box{position:absolute;top:120px;right:16px;width:350px;max-height:440px;background:rgba(255,255,255,.98);border:1px solid #AFC1D2;box-shadow:0 6px 20px rgba(15,42,67,.18);border-radius:6px;display:none;flex-direction:column;z-index:40;backdrop-filter:blur(4px);overflow:hidden}
+.failover-log-box.show{display:flex}
+.log-header{background:var(--nav);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+.log-close{background:transparent;border:0;color:#fff;cursor:pointer;font-size:14px;padding:0 4px}
+.log-body{padding:10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:11px}
+.log-item{padding:6px 9px;border-radius:4px;background:#F7F9FC;border-left:3px solid var(--accent);line-height:1.45}
+.log-item.warn{border-left-color:var(--warn);background:#FEF9F2}
+.log-item.err{border-left-color:var(--err);background:#FDF4F4}
+.log-item.ok{border-left-color:var(--ok);background:#F0FAF5}
+.log-time{font-family:Consolas,monospace;font-weight:700;font-size:10px;color:var(--muted);margin-bottom:2px}
+
+/* ════════ INTERACTIVE TOPOLOGY ENHANCEMENTS ════════ */
+.topo-subbar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px;background:#F8FAFC;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px;font-size:12px;z-index:14}
+.layer-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filter-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-right:2px}
+.layer-btn{padding:3px 9px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s}
+.layer-btn:hover{background:#F1F5F9}
+.layer-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.trace-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trace-select{padding:3px 6px;border:1px solid var(--line);border-radius:4px;font-size:11px;background:#fff;font-weight:600;color:var(--ink);max-width:145px}
+.trace-btn{padding:3px 9px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.trace-btn:hover{opacity:.9}
+.trace-btn.clear{background:#fff;color:var(--muted);border-color:var(--line)}
+
+/* Node Detail Drawer Modal */
+.node-drawer{position:absolute;top:0;right:0;width:380px;height:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-4px 0 24px rgba(15,42,67,.18);z-index:55;display:none;flex-direction:column;overflow:hidden;animation:slideIn .2s ease-out}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.node-drawer.show{display:flex}
+.drawer-head{background:var(--nav);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.drawer-title{font-size:14px;font-weight:700}
+.drawer-subtitle{font-size:11px;color:var(--nav-text)}
+.drawer-close{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 6px}
+.drawer-body{padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;font-size:12px}
+.sec-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.detail-table{width:100%;font-size:11px;border-collapse:collapse}
+.detail-table th{background:#F7F9FC;padding:5px 8px;font-size:10px;text-align:left;color:var(--muted);border-bottom:1px solid var(--line)}
+.detail-table td{padding:5px 8px;border-bottom:1px solid var(--line);font-family:Consolas,monospace}
+.drawer-actions{display:flex;gap:8px;margin-top:6px}
+.drawer-act-btn{flex:1;padding:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:11px;font-weight:600;border-radius:4px;cursor:pointer;text-align:center}
+.drawer-act-btn:hover{background:var(--accent);color:#fff}
+
+/* Path Trace Result HUD */
+.trace-hud{position:absolute;bottom:64px;right:16px;width:340px;background:rgba(255,255,255,.98);border:1px solid #AFC1D2;border-radius:6px;box-shadow:0 6px 20px rgba(15,42,67,.18);z-index:42;display:none;flex-direction:column;overflow:hidden;backdrop-filter:blur(4px)}
+.trace-hud.show{display:flex}
+.trace-hud-head{background:#0F2A43;color:#F59E0B;padding:8px 12px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.trace-hud-body{padding:10px 12px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.hop-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:3px;background:#F8FAFC}
+.hop-num{font-family:Consolas,monospace;font-weight:700;color:var(--accent);min-width:22px}
+.hop-node{font-weight:600;color:var(--ink)}
+.hop-via{color:var(--muted);font-size:10px;margin-left:auto;font-family:Consolas,monospace}
+
+#topology-canvas{touch-action:none}
+
+/* ════════ CISCO SYSLOG TERMINAL & DOCK STYLES ════════ */
+.syslog-dock{position:relative;background:#08131F;color:#E2E8F0;border-top:1px solid #1E293B;z-index:30;transition:all .25s ease}
+.syslog-dock-bar{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;cursor:pointer;user-select:none;background:#0B192C}
+.syslog-dock-bar:hover{background:#0F243E}
+.dock-left{display:flex;align-items:center;gap:10px;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dock-title{font-weight:700;letter-spacing:.04em;color:#38BDF8;font-size:11px}
+.dock-sep{color:#475569}
+.dock-ticker{font-family:Consolas,monospace;color:#94A3B8;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.dock-right{display:flex;align-items:center;gap:10px}
+.dock-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:#1E293B;color:#94A3B8}
+.dock-toggle-btn{background:transparent;border:1px solid #334155;color:#94A3B8;font-size:11px;padding:2px 8px;border-radius:4px;cursor:pointer}
+.dock-toggle-btn:hover{background:#1E293B;color:#fff}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 6px #10B981;animation:pulseDot 1.8s infinite}
+@keyframes pulseDot{0%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+
+.syslog-dock-body{height:0;overflow:hidden;transition:height .25s ease;display:flex;flex-direction:column;background:#08131F}
+.syslog-dock.open .syslog-dock-body{height:165px}
+.dock-header{display:flex;align-items:center;justify-content:space-between;padding:6px 16px;background:#0F172A;border-bottom:1px solid #1E293B;gap:8px;flex-wrap:wrap}
+.dock-chips{display:flex;gap:4px;flex-wrap:wrap}
+.syslog-chip{background:#1E293B;border:1px solid #334155;color:#94A3B8;font-size:10px;font-weight:600;padding:2px 8px;border-radius:12px;cursor:pointer}
+.syslog-chip:hover{background:#334155;color:#fff}
+.syslog-chip.active{background:#2563EB;border-color:#2563EB;color:#fff}
+.dock-ctrls{display:flex;align-items:center;gap:8px}
+.dock-action-btn{background:#1E293B;border:1px solid #334155;color:#94A3B8;font-size:10px;padding:2px 8px;border-radius:4px;cursor:pointer}
+.dock-action-btn:hover{background:#334155;color:#fff}
+
+.dock-terminal{flex:1;overflow-y:auto;padding:8px 16px;font:11px/1.55 Consolas,Monaco,monospace;display:flex;flex-direction:column;gap:2px}
+.log-row{display:flex;align-items:baseline;gap:8px;padding:1px 0}
+.log-row:hover{background:rgba(255,255,255,.04)}
+.log-stamp{color:#64748B;font-size:10px;white-space:nowrap}
+.log-host{color:#A9BCD0;font-size:10px;font-weight:600;white-space:nowrap}
+.log-fac{font-weight:700;white-space:nowrap}
+.log-fac.sev-track{color:#38BDF8}
+.log-fac.sev-bgp{color:#FB923C}
+.log-fac.sev-hsrp{color:#A78BFA}
+.log-fac.sev-ipsec{color:#34D399}
+.log-fac.sev-err{color:#F87171}
+.log-fac.sev-eem{color:#FBBF24}
+.log-fac.sev-sec{color:#F472B6}
+.log-fac.sev-info{color:#94A3B8}
+.log-text{color:#CBD5E1;word-break:break-word}
+
+/* Syslog Full Panel */
+.syslog-panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:8px 12px;background:#F8FAFC;border:1px solid var(--line);border-radius:4px}
+.syslog-search-input{padding:4px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;min-width:220px}
+.syslog-tab-terminal{max-height:480px;overflow-y:auto;background:#08131F;color:#E2E8F0;border-radius:4px;padding:12px 16px;font:11.5px/1.6 Consolas,monospace}
+
+/* Cisco IOS CLI Simulator */
+.cli-wrap{display:flex;flex-direction:column;gap:10px}
+.cli-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#F8FAFC;border:1px solid var(--line);border-radius:4px}
+.cli-quick-btns{display:flex;gap:5px;flex-wrap:wrap}
+.cli-qbtn{padding:3px 8px;border:1px solid var(--line);background:#fff;border-radius:4px;font:600 11px Consolas,monospace;color:var(--ink);cursor:pointer}
+.cli-qbtn:hover{background:#EAF0FC;border-color:var(--accent);color:var(--accent)}
+.cli-screen{background:#08131F;color:#E2E8F0;border-radius:6px;padding:12px 14px;font:12px/1.55 Consolas,"Courier New",monospace;height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.cli-entry-cmd{color:#38BDF8;font-weight:700}
+.cli-entry-out{white-space:pre-wrap;color:#CBD5E1;margin:0}
+.cli-input-row{display:flex;align-items:center;gap:8px;background:#0F172A;border:1px solid #1E293B;border-radius:6px;padding:7px 12px;font:12px Consolas,"Courier New",monospace;color:#38BDF8}
+.cli-prompt{font-weight:700;white-space:nowrap}
+.cli-input{flex:1;background:transparent;border:0;outline:none;color:#F8FAFC;font:inherit}
+
 @media(max-width:760px){body{overflow:auto;min-height:100%;height:auto}.header{padding:0 12px;gap:8px;flex-wrap:wrap}.header-left{gap:10px}.header-right{gap:10px;font-size:11px}.main-tabs button{padding:12px 8px}.kpi{flex-basis:33.33%;padding:8px 10px}.side{overflow:visible;padding:12px}.panel{min-height:0;padding:14px 12px;overflow-x:auto}.topo-wrap{min-height:65vh}.topo-header{padding:8px 12px}.topo-title{font-size:12px}.legend{left:8px;right:8px;bottom:8px;gap:7px}.footer{flex-direction:column}.test-row{gap:6px}.test-row .code{min-width:68px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
@@ -58,24 +210,84 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
     <button type="button" data-view="topology">Topology</button>
   </nav>
   <div class="header-right">
-    <div class="status-pill"><span class="dot"></span> Hệ thống ổn định</div>
+    <div id="sys-status-pill" class="status-pill"><span class="dot"></span> Hệ thống ổn định</div>
     <div id="clock">--:--:--</div>
   </div>
 </div>
 
-<!-- ══════════════ KPI BAR ══════════════ -->
+<!-- ══════════════ KPI BAR WITH REALTIME SPARKLINES ══════════════ -->
 <div class="kpi-bar">
-  <div class="kpi ok"><div class="value">17/17</div><div class="label">Devices Online</div></div>
-  <div class="kpi ok"><div class="value">3/3</div><div class="label">IPsec Tunnels UP</div></div>
-  <div class="kpi info"><div class="value">6/6</div><div class="label">BGP Peers Active</div></div>
-  <div class="kpi ok"><div class="value">3/3</div><div class="label">LACP Po1 Bundled</div></div>
-  <div class="kpi info"><div class="value">2ms</div><div class="label">Avg Tunnel RTT</div></div>
-  <div class="kpi ok"><div class="value">11/11</div><div class="label">Tests Passed</div></div>
+  <div id="kpi-devices" class="kpi ok">
+    <div class="kpi-metric"><div class="value">17/17</div><div class="label">Devices Online</div></div>
+  </div>
+  <div id="kpi-tunnels" class="kpi ok">
+    <div class="kpi-metric"><div class="value">3/3</div><div class="label">IPsec Tunnels UP</div></div>
+  </div>
+  <div id="kpi-bgp" class="kpi info">
+    <div class="kpi-metric"><div class="value">6/6</div><div class="label">BGP Peers Active</div></div>
+  </div>
+  <div id="kpi-lacp" class="kpi ok">
+    <div class="kpi-metric"><div class="value">3/3</div><div class="label">LACP Po1 Bundled</div></div>
+  </div>
+  <div id="kpi-rtt" class="kpi info">
+    <div class="kpi-metric">
+      <div class="value"><span id="rtt-val">2.1</span><span class="unit">ms</span></div>
+      <div class="label">Avg Tunnel RTT</div>
+    </div>
+    <div class="kpi-spark">
+      <svg id="spark-rtt" class="spark-svg" viewBox="0 0 56 22"></svg>
+      <div class="spark-stat" id="spark-rtt-stat">~2.1ms</div>
+    </div>
+  </div>
+  <div id="kpi-bw" class="kpi info">
+    <div class="kpi-metric">
+      <div class="value"><span id="bw-val">148</span><span class="unit">Mbps</span></div>
+      <div class="label">WAN Throughput</div>
+    </div>
+    <div class="kpi-spark">
+      <svg id="spark-bw" class="spark-svg" viewBox="0 0 56 22"></svg>
+      <div class="spark-stat" id="spark-bw-stat">~148M</div>
+    </div>
+  </div>
+  <div id="kpi-cpu" class="kpi info">
+    <div class="kpi-metric">
+      <div class="value"><span id="cpu-val">14</span><span class="unit">%</span></div>
+      <div class="label">Core/Edge CPU</div>
+    </div>
+    <div class="kpi-spark">
+      <svg id="spark-cpu" class="spark-svg" viewBox="0 0 56 22"></svg>
+      <div class="spark-stat" id="spark-cpu-stat">~14%</div>
+    </div>
+  </div>
+  <div id="kpi-tests" class="kpi ok">
+    <div class="kpi-metric"><div class="value">11/11</div><div class="label">Tests Passed</div></div>
+  </div>
 </div>
 
 <!-- ══════════════ MAIN ══════════════ -->
 <div class="main">
   <section id="view-dashboard" class="view active">
+  <!-- DASHBOARD SIMULATION TOOLBAR -->
+  <div class="sim-toolbar" id="dash-sim-toolbar" style="background:#F8FAFC">
+    <span class="sim-title">⚡ Site:</span>
+    <select id="dash-sim-site" class="sim-site-select" onchange="setSimSite(this.value)" aria-label="Chọn site mô phỏng">
+      <option value="hcmc">TP.HCM (HQ)</option>
+      <option value="hn">Hà Nội (R&amp;D)</option>
+      <option value="dn">Đà Nẵng (Log)</option>
+    </select>
+    <button id="btn-dash-ispa" class="sim-btn ispa" type="button" onclick="toggleFailover('ispa')">Ngắt ISP-A</button>
+    <button id="btn-dash-dualisp" class="sim-btn ispa" type="button" onclick="toggleFailover('dualisp')">Mất cả 2 ISP</button>
+    <button id="btn-dash-tunnel12" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel12')">Ngắt Tun12</button>
+    <button id="btn-dash-tunnel13" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel13')">Ngắt Tun13</button>
+    <button id="btn-dash-tunnel23" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel23')">Ngắt Tun23</button>
+    <button id="btn-dash-core1" class="sim-btn core" type="button" onclick="toggleFailover('coresw01')">Tắt SW01</button>
+    <button id="btn-dash-core2" class="sim-btn core" type="button" onclick="toggleFailover('coresw02')">Tắt SW02</button>
+    <button id="btn-dash-flap" class="sim-btn flap" type="button" onclick="toggleFailover('flap')">Link Flap</button>
+    <button id="btn-dash-cong" class="sim-btn cong" type="button" onclick="toggleFailover('congestion')">Tắc nghẽn WAN</button>
+    <button class="sim-btn reset" type="button" onclick="resetAllFailovers()">🔄 Khôi phục</button>
+    <button id="btn-auto-demo" class="sim-btn" style="background:#0F2A43;color:#F59E0B;border-color:#0F2A43;font-weight:700" type="button" onclick="runAutoDemo()">▶ Auto-Demo</button>
+    <div id="dash-sim-badge" class="sim-badge">Hệ thống: Bình thường (Normal Baseline)</div>
+  </div>
   <nav class="sub-tabs" id="sub-tabs" aria-label="Thông tin mạng">
     <button class="active" type="button" data-panel="bgp">BGP</button>
     <button type="button" data-panel="ipsec">IPsec</button>
@@ -83,6 +295,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
     <button type="button" data-panel="sla">IP SLA</button>
     <button type="button" data-panel="vlan">VLAN</button>
     <button type="button" data-panel="tests">Kiểm thử</button>
+    <button type="button" data-panel="syslog">Syslog Live <span id="syslog-tab-badge" class="badge" style="background:#2F6FDE;color:#fff;font-size:9px">LIVE</span></button>
+    <button type="button" data-panel="cli">CLI Show</button>
   </nav>
   <div class="side">
 
@@ -91,9 +305,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="panel-title">Dual-ISP eBGP Peering</div>
       <table>
         <tr><th>Router</th><th>ISP-A (65100)</th><th>ISP-B (65101)</th></tr>
-        <tr><td>HCMC-EDGE</td><td><span class="badge primary">LP 150 (Primary)</span></td><td><span class="badge backup">LP 100</span></td></tr>
-        <tr><td>HANOI-EDGE</td><td><span class="badge primary">LP 150 (Primary)</span></td><td><span class="badge backup">LP 100</span></td></tr>
-        <tr><td>DANANG-EDGE</td><td><span class="badge primary">LP 150 (Primary)</span></td><td><span class="badge backup">LP 100</span></td></tr>
+        <tr><td>HCMC-EDGE</td><td id="bgp-hcmc-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-hcmc-ispb"><span class="badge backup">LP 100</span></td></tr>
+        <tr><td>HANOI-EDGE</td><td id="bgp-hn-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-hn-ispb"><span class="badge backup">LP 100</span></td></tr>
+        <tr><td>DANANG-EDGE</td><td id="bgp-dn-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-dn-ispb"><span class="badge backup">LP 100</span></td></tr>
       </table>
     </div>
 
@@ -102,9 +316,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="panel-title">IPsec VTI Full-Mesh Tunnels</div>
       <table>
         <tr><th>Tunnel</th><th>Endpoints</th><th>Cipher</th><th>Status</th></tr>
-        <tr><td>Tunnel12</td><td>HCMC ↔ Hà Nội</td><td>AES-256-GCM</td><td><span class="badge up">UP-ACTIVE</span></td></tr>
-        <tr><td>Tunnel13</td><td>HCMC ↔ Đà Nẵng</td><td>AES-256-GCM</td><td><span class="badge up">UP-ACTIVE</span></td></tr>
-        <tr><td>Tunnel23</td><td>Hà Nội ↔ Đà Nẵng</td><td>AES-256-GCM</td><td><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel12</td><td>HCMC ↔ Hà Nội</td><td>AES-256-GCM</td><td id="ipsec-tun12-status"><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel13</td><td>HCMC ↔ Đà Nẵng</td><td>AES-256-GCM</td><td id="ipsec-tun13-status"><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel23</td><td>Hà Nội ↔ Đà Nẵng</td><td>AES-256-GCM</td><td id="ipsec-tun23-status"><span class="badge up">UP-ACTIVE</span></td></tr>
       </table>
     </div>
 
@@ -113,9 +327,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="panel-title">HSRPv2 Active/Standby Load Sharing</div>
       <table>
         <tr><th>Site</th><th>CORE-SW01 Active</th><th>CORE-SW02 Active</th></tr>
-        <tr><td>TP.HCM</td><td><span class="badge active">V10 V40 V60 V80</span></td><td><span class="badge active">V50 V70 V99</span></td></tr>
-        <tr><td>Hà Nội</td><td><span class="badge active">V20 V80</span></td><td><span class="badge active">V50 V60 V70 V99</span></td></tr>
-        <tr><td>Đà Nẵng</td><td><span class="badge active">V70 (16K IoT)</span></td><td><span class="badge active">V30 V50 V60 V80 V99</span></td></tr>
+        <tr><td>TP.HCM</td><td id="hsrp-hcmc-c1"><span class="badge active">V10 V40 V60 V80</span></td><td id="hsrp-hcmc-c2"><span class="badge active">V50 V70 V99</span></td></tr>
+        <tr><td>Hà Nội</td><td id="hsrp-hn-c1"><span class="badge active">V20 V80</span></td><td id="hsrp-hn-c2"><span class="badge active">V50 V60 V70 V99</span></td></tr>
+        <tr><td>Đà Nẵng</td><td id="hsrp-dn-c1"><span class="badge active">V70 (16K IoT)</span></td><td id="hsrp-dn-c2"><span class="badge active">V30 V50 V60 V80 V99</span></td></tr>
       </table>
     </div>
 
@@ -124,9 +338,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="panel-title">IP SLA Probing & EEM Failover</div>
       <table>
         <tr><th>Router</th><th>Probe Target</th><th>RTT</th><th>Track</th></tr>
-        <tr><td>HCMC-EDGE</td><td>10.255.1.1</td><td>2ms</td><td><span class="badge up">UP</span></td></tr>
-        <tr><td>HANOI-EDGE</td><td>10.255.2.1</td><td>3ms</td><td><span class="badge up">UP</span></td></tr>
-        <tr><td>DANANG-EDGE</td><td>10.255.3.1</td><td>2ms</td><td><span class="badge up">UP</span></td></tr>
+        <tr><td>HCMC-EDGE</td><td>10.255.1.1</td><td id="sla-hcmc-rtt">2ms</td><td id="sla-hcmc-track"><span class="badge up">UP</span></td></tr>
+        <tr><td>HANOI-EDGE</td><td>10.255.2.1</td><td id="sla-hn-rtt">3ms</td><td id="sla-hn-track"><span class="badge up">UP</span></td></tr>
+        <tr><td>DANANG-EDGE</td><td>10.255.3.1</td><td id="sla-dn-rtt">2ms</td><td id="sla-dn-track"><span class="badge up">UP</span></td></tr>
       </table>
       <div style="margin-top:10px;padding:8px 10px;background:#F5F8FB;border-left:3px solid var(--warn);font-size:12px;color:var(--muted)">
         <strong style="color:var(--warn)">EEM Auto-Failover:</strong> Nếu ISP-A mất gói 3 lần liên tiếp (9s), EEM tự động hạ Local-Pref 150→50 và ép chuyển sang ISP-B trong &lt; 3 giây.
@@ -173,19 +387,84 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
 
     <!-- TEST RESULTS -->
     <div class="panel" id="panel-tests">
-      <div class="panel-title">Verification Test Results</div>
+      <div class="panel-title">Verification Test Results (Đồng bộ trực tiếp với trạng thái mô phỏng)</div>
       <div class="test-grid">
-        <div class="test-row"><span class="code">T-BGP-01</span><span class="desc">eBGP Dual-ISP Peering</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-TUN-01</span><span class="desc">IPsec VTI Tunnels UP-ACTIVE</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-TUN-02</span><span class="desc">Cross-Site Tunnel Ping 100%</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-OSPF-01</span><span class="desc">OSPF DC Fabric Neighbors FULL</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-HSRP-01</span><span class="desc">HSRPv2 Load Sharing</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-LACP-01</span><span class="desc">LACP Port-Channel Po1(SU)</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-STP-01</span><span class="desc">Rapid-PVST Load Balancing</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-NAT-01</span><span class="desc">NAT Overload & VPN Exempt</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-QOS-01</span><span class="desc">QoS MQC WAN Edge Policy</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-SEC-01</span><span class="desc">Inter-VLAN ACLs (Guest/IoT)</span><span class="badge pass">PASS</span></div>
-        <div class="test-row"><span class="code">T-SLA-01</span><span class="desc">IP SLA & EEM Dynamic Failover</span><span class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-BGP-01</span><span class="desc">eBGP Dual-ISP Peering</span><span id="test-bgp-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-TUN-01</span><span class="desc">IPsec VTI Tunnels UP-ACTIVE</span><span id="test-tun-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-TUN-02</span><span class="desc">Cross-Site Tunnel Ping 100%</span><span id="test-tun-02" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-OSPF-01</span><span class="desc">OSPF DC Fabric Neighbors FULL</span><span id="test-ospf-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-HSRP-01</span><span class="desc">HSRPv2 Load Sharing</span><span id="test-hsrp-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-LACP-01</span><span class="desc">LACP Port-Channel Po1(SU)</span><span id="test-lacp-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-STP-01</span><span class="desc">Rapid-PVST Load Balancing</span><span id="test-stp-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-NAT-01</span><span class="desc">NAT Overload & VPN Exempt</span><span id="test-nat-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-QOS-01</span><span class="desc">QoS MQC WAN Edge Policy</span><span id="test-qos-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-SEC-01</span><span class="desc">Inter-VLAN ACLs (Guest/IoT)</span><span id="test-sec-01" class="badge pass">PASS</span></div>
+        <div class="test-row"><span class="code">T-SLA-01</span><span class="desc">IP SLA & EEM Dynamic Failover</span><span id="test-sla-01" class="badge pass">PASS</span></div>
+      </div>
+    </div>
+
+    <!-- CISCO SYSLOG & ALERT CONSOLE PANEL -->
+    <div class="panel" id="panel-syslog">
+      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span>Cisco IOS Syslog Live Monitor & Alert Feed (%BGP-5-ADJCHANGE, %TRACK-6-STATE, %LINK-3-UPDOWN)</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge up" style="font-size:10px">RFC 3164 UDP:514</span>
+          <span id="tab-log-count-badge" class="badge" style="background:#0F2A43;color:#fff;font-size:10px">0 Logs</span>
+        </div>
+      </div>
+      <div class="syslog-panel-toolbar">
+        <div class="dock-chips">
+          <button class="syslog-chip active" type="button" data-cat="all" onclick="filterSyslog('all', this)">Tất cả</button>
+          <button class="syslog-chip" type="button" data-cat="bgp" onclick="filterSyslog('bgp', this)">%BGP</button>
+          <button class="syslog-chip" type="button" data-cat="track" onclick="filterSyslog('track', this)">%TRACK / SLA</button>
+          <button class="syslog-chip" type="button" data-cat="hsrp" onclick="filterSyslog('hsrp', this)">%HSRP / LACP</button>
+          <button class="syslog-chip" type="button" data-cat="ipsec" onclick="filterSyslog('ipsec', this)">%IPSEC</button>
+          <button class="syslog-chip" type="button" data-cat="sec" onclick="filterSyslog('sec', this)">%SEC / ACL</button>
+          <button class="syslog-chip" type="button" data-cat="sys" onclick="filterSyslog('sys', this)">%SYS / %EEM</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <input type="text" id="syslog-filter-query" class="syslog-search-input" placeholder="Tìm theo từ khóa (vd: %BGP, Down, 10.255...)" oninput="filterSyslogSearch(this.value)">
+          <button class="sim-btn" style="padding:4px 9px;font-size:11px" type="button" onclick="clearAllSyslog()">🗑 Xóa log</button>
+          <button class="sim-btn" style="padding:4px 9px;font-size:11px" type="button" onclick="injectRandomSyslog()">⚡ Bơm log mẫu</button>
+        </div>
+      </div>
+      <div id="tab-terminal" class="syslog-tab-terminal"></div>
+    </div>
+
+    <!-- CISCO IOS SHOW CLI SIMULATOR -->
+    <div class="panel" id="panel-cli">
+      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span>Cisco IOS CLI Show Simulator (Dữ liệu đồng bộ thời gian thực theo trạng thái mô phỏng)</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <label for="cli-device-select" style="font-size:11px;color:var(--muted)">Thiết bị:</label>
+          <select id="cli-device-select" class="sim-site-select" onchange="updateCliPrompt()">
+            <option value="hcmc_edge">HCMC-EDGE-RTR01</option>
+            <option value="hn_edge">HANOI-EDGE-RTR01</option>
+            <option value="dn_edge">DANANG-EDGE-RTR01</option>
+            <option value="hcmc_c1">HCMC-CORE-SW01</option>
+            <option value="hcmc_c2">HCMC-CORE-SW02</option>
+            <option value="hn_c1">HANOI-CORE-SW01</option>
+            <option value="dn_c1">DANANG-CORE-SW01</option>
+          </select>
+        </div>
+      </div>
+      <div class="cli-wrap">
+        <div class="cli-toolbar">
+          <div class="cli-quick-btns">
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show ip bgp summary')">show ip bgp summary</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show standby brief')">show standby brief</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show crypto session')">show crypto session</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show track')">show track</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show ip route')">show ip route</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('show policy-map interface')">show policy-map interface</button>
+            <button class="cli-qbtn" type="button" onclick="execCliCmd('clear')">clear</button>
+          </div>
+        </div>
+        <div id="cli-screen" class="cli-screen"></div>
+        <div class="cli-input-row">
+          <span id="cli-prompt" class="cli-prompt">HCMC-EDGE-RTR01#</span>
+          <input id="cli-input" class="cli-input" type="text" placeholder="Nhập lệnh Cisco IOS (vd: show ip bgp summary, show track, help)..." autocomplete="off">
+        </div>
       </div>
     </div>
 
@@ -197,13 +476,108 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="topo-header">
         <div class="topo-title">Sơ đồ topology mạng</div>
         <div class="topo-controls">
+          <button id="btn-toggle-packets" class="topo-btn" type="button" onclick="togglePacketAnimation()">⏸ Gói tin: Bật</button>
           <button class="topo-btn" type="button" onclick="resetView()">Đặt lại</button>
           <button class="topo-btn" type="button" onclick="zoomIn()">Phóng to</button>
           <button class="topo-btn" type="button" onclick="zoomOut()">Thu nhỏ</button>
         </div>
       </div>
+      <!-- FAILOVER SIMULATION TOOLBAR -->
+      <div class="sim-toolbar">
+        <span class="sim-title">⚡ Site:</span>
+        <select id="topo-sim-site" class="sim-site-select" onchange="setSimSite(this.value)" aria-label="Chọn site mô phỏng">
+          <option value="hcmc">TP.HCM (HQ)</option>
+          <option value="hn">Hà Nội (R&amp;D)</option>
+          <option value="dn">Đà Nẵng (Log)</option>
+        </select>
+        <button id="btn-sim-ispa" class="sim-btn ispa" type="button" onclick="toggleFailover('ispa')">Ngắt ISP-A</button>
+        <button id="btn-sim-dualisp" class="sim-btn ispa" type="button" onclick="toggleFailover('dualisp')">Mất cả 2 ISP</button>
+        <button id="btn-sim-tunnel12" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel12')">Ngắt Tun12</button>
+        <button id="btn-sim-tunnel13" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel13')">Ngắt Tun13</button>
+        <button id="btn-sim-tunnel23" class="sim-btn tunnel" type="button" onclick="toggleFailover('tunnel23')">Ngắt Tun23</button>
+        <button id="btn-sim-core1" class="sim-btn core" type="button" onclick="toggleFailover('coresw01')">Tắt SW01</button>
+        <button id="btn-sim-core2" class="sim-btn core" type="button" onclick="toggleFailover('coresw02')">Tắt SW02</button>
+        <button id="btn-sim-flap" class="sim-btn flap" type="button" onclick="toggleFailover('flap')">Link Flap</button>
+        <button id="btn-sim-cong" class="sim-btn cong" type="button" onclick="toggleFailover('congestion')">Tắc nghẽn WAN</button>
+        <button class="sim-btn reset" type="button" onclick="resetAllFailovers()">🔄 Khôi phục</button>
+        <div id="sim-status-badge" class="sim-badge">Hệ thống: Bình thường (Normal)</div>
+      </div>
+
+      <!-- LAYER FILTER & PATH TRACE SUB-BAR -->
+      <div class="topo-subbar">
+        <div class="layer-filter">
+          <span class="filter-label">Bộ lọc lớp:</span>
+          <button class="layer-btn active" type="button" data-layer="all" onclick="setLayerFilter('all', this)">Tất cả</button>
+          <button class="layer-btn" type="button" data-layer="underlay" onclick="setLayerFilter('underlay', this)">Underlay WAN</button>
+          <button class="layer-btn" type="button" data-layer="ipsec" onclick="setLayerFilter('ipsec', this)">IPsec Overlay</button>
+          <button class="layer-btn" type="button" data-layer="dc" onclick="setLayerFilter('dc', this)">OSPF DC Fabric</button>
+          <button class="layer-btn" type="button" data-layer="l2" onclick="setLayerFilter('l2', this)">Layer 2 Campus</button>
+        </div>
+        <div class="trace-bar">
+          <span class="filter-label">Dò đường đi:</span>
+          <select id="trace-src" class="trace-select" aria-label="Nguồn"></select>
+          <span>➔</span>
+          <select id="trace-dst" class="trace-select" aria-label="Đích"></select>
+          <button class="trace-btn" type="button" onclick="runPathTrace()">Trace Path</button>
+          <button class="trace-btn clear" type="button" onclick="clearPathTrace()">Xóa</button>
+        </div>
+      </div>
+
       <canvas id="topology-canvas" aria-label="Sơ đồ topology tương tác"></canvas>
       <div id="node-tooltip"></div>
+      
+      <!-- NODE DETAIL DRAWER MODAL -->
+      <div id="node-drawer" class="node-drawer">
+        <div class="drawer-head">
+          <div>
+            <div id="drawer-title" class="drawer-title">Node Details</div>
+            <div id="drawer-subtitle" class="drawer-subtitle">IP & Interfaces</div>
+          </div>
+          <button class="drawer-close" type="button" onclick="closeNodeDrawer()">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="drawer-actions">
+            <button class="drawer-act-btn" type="button" onclick="setAsTraceSrc()">📍 Điểm Bắt Đầu Trace</button>
+            <button class="drawer-act-btn" type="button" onclick="setAsTraceDst()">🎯 Đích Đến Trace</button>
+          </div>
+          <div>
+            <div class="sec-title">Thông tin giao diện (Interfaces)</div>
+            <table class="detail-table" id="drawer-int-table">
+              <thead><tr><th>Cổng</th><th>Địa chỉ IP / Mask</th><th>Mô tả / Vai trò</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="sec-title">Bảng định tuyến rút gọn (Routing Table)</div>
+            <table class="detail-table" id="drawer-route-table">
+              <thead><tr><th>Dải mạng (Prefix)</th><th>Next-Hop</th><th>Giao thức</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="sec-title">VLAN & Gateway Redundancy</div>
+            <div id="drawer-vlan-info" style="font-size:11px;color:var(--ink);line-height:1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATH TRACE HUD -->
+      <div id="trace-hud" class="trace-hud">
+        <div class="trace-hud-head">
+          <span>🔍 KẾT QUẢ DÒ ĐƯỜNG TRACEROUTE</span>
+          <button style="background:transparent;border:0;color:#fff;cursor:pointer" onclick="clearPathTrace()">✕</button>
+        </div>
+        <div id="trace-hud-body" class="trace-hud-body"></div>
+      </div>
+
+      <!-- FLOATING TIMELINE EVENT LOG DRAWER -->
+      <div id="failover-log-box" class="failover-log-box">
+        <div class="log-header">
+          <span>📋 Timeline Sự Kiện Chuyển Mạch</span>
+          <button class="log-close" type="button" onclick="closeLogBox()">✕</button>
+        </div>
+        <div id="log-entries" class="log-body"></div>
+      </div>
       <div class="legend">
         <div class="legend-item"><div class="swatch" style="background:#B76A22"></div> ISP</div>
         <div class="legend-item"><div class="swatch" style="background:#2F6FDE"></div> TP.HCM</div>
@@ -211,10 +585,48 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
         <div class="legend-item"><div class="swatch" style="background:#1F805D"></div> Đà Nẵng</div>
         <div class="legend-item"><div class="swatch" style="background:#B54747"></div> Data Center</div>
         <div class="legend-item"><div class="swatch" style="border:1px dashed #1F9D6B"></div> IPsec VTI</div>
+        <div class="legend-item"><div class="swatch" style="border-radius:50%;background:#2F6FDE;width:8px;height:8px;box-shadow:0 0 5px #2F6FDE"></div> Gói tin (Packets)</div>
       </div>
     </div>
   </section><!-- /view-topology -->
 </div><!-- /main -->
+
+<!-- ══════════════ DOCKED CISCO SYSLOG BOTTOM BAR & CONSOLE ══════════════ -->
+<div id="syslog-dock" class="syslog-dock">
+  <div class="syslog-dock-bar" onclick="toggleSyslogDock()">
+    <div class="dock-left">
+      <span class="live-dot"></span>
+      <span class="dock-title">CISCO SYSLOG LIVE CONSOLE</span>
+      <span class="dock-sep">|</span>
+      <span id="dock-ticker" class="dock-ticker">Khởi tạo daemon giám sát syslog RFC 3164 trên cổng UDP:514...</span>
+    </div>
+    <div class="dock-right">
+      <span id="dock-count-badge" class="dock-badge">0 sự kiện</span>
+      <button class="dock-toggle-btn" type="button" id="dock-toggle-btn">▲ Mở Terminal</button>
+    </div>
+  </div>
+  <div id="syslog-dock-body" class="syslog-dock-body">
+    <div class="dock-header">
+      <div class="dock-chips">
+        <button class="syslog-chip active" type="button" data-cat="all" onclick="filterSyslog('all', this)">Tất cả</button>
+        <button class="syslog-chip" type="button" data-cat="bgp" onclick="filterSyslog('bgp', this)">%BGP</button>
+        <button class="syslog-chip" type="button" data-cat="track" onclick="filterSyslog('track', this)">%TRACK / SLA</button>
+        <button class="syslog-chip" type="button" data-cat="hsrp" onclick="filterSyslog('hsrp', this)">%HSRP / LACP</button>
+        <button class="syslog-chip" type="button" data-cat="ipsec" onclick="filterSyslog('ipsec', this)">%IPSEC</button>
+        <button class="syslog-chip" type="button" data-cat="sec" onclick="filterSyslog('sec', this)">%SEC / ACL</button>
+        <button class="syslog-chip" type="button" data-cat="sys" onclick="filterSyslog('sys', this)">%SYS / %EEM</button>
+      </div>
+      <div class="dock-ctrls">
+        <label style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="dock-autoscroll" checked> Auto-scroll
+        </label>
+        <button class="dock-action-btn" type="button" onclick="clearAllSyslog()">Xóa log</button>
+        <button class="dock-action-btn" type="button" onclick="injectRandomSyslog()">+ Thêm log mẫu</button>
+      </div>
+    </div>
+    <div id="dock-terminal" class="dock-terminal"></div>
+  </div>
+</div>
 
 <!-- ══════════════ FOOTER ══════════════ -->
 <div class="footer">
@@ -232,12 +644,26 @@ function updateClock(){
 setInterval(updateClock,1000);updateClock();
 
 // Main views and dashboard sections
+function switchMainView(viewName, btn){
+  document.querySelectorAll('#main-tabs button').forEach(tab => {
+    const isCurrent = (tab === btn) || (tab.dataset && tab.dataset.view === viewName);
+    tab.classList.toggle('active', isCurrent);
+  });
+  document.querySelectorAll('.view').forEach(view => {
+    view.classList.toggle('active', view.id === `view-${viewName}`);
+  });
+  if(viewName === 'topology') {
+    setTimeout(() => {
+      resizeCanvas();
+      resetView();
+    }, 40);
+  }
+}
+
 document.getElementById('main-tabs').addEventListener('click', event => {
   const button = event.target.closest('button[data-view]');
   if(!button) return;
-  document.querySelectorAll('#main-tabs button').forEach(tab => tab.classList.toggle('active', tab === button));
-  document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === `view-${button.dataset.view}`));
-  if(button.dataset.view === 'topology') requestAnimationFrame(resizeCanvas);
+  switchMainView(button.dataset.view, button);
 });
 document.getElementById('sub-tabs').addEventListener('click', event => {
   const button = event.target.closest('button[data-panel]');
@@ -252,14 +678,287 @@ function switchVlan(idx){
   document.querySelectorAll('.vlan-content').forEach((c,i)=>c.classList.toggle('active',i===idx));
 }
 
+// ══════════════ SPARKLINE MINI ENGINE ══════════════
+const sparkHistory = {
+  rtt: [2.1, 2.0, 2.2, 2.1, 2.3, 1.9, 2.1, 2.0, 2.2, 2.1, 2.1, 2.3, 2.0, 2.1, 2.2, 2.1],
+  bw:  [145, 148, 152, 146, 149, 155, 147, 150, 148, 151, 146, 149, 153, 148, 150, 148],
+  cpu: [13, 14, 15, 13, 16, 14, 13, 15, 14, 16, 13, 15, 14, 14, 15, 14]
+};
+
+function drawSparklineSvg(svgId, data, color, minBound, maxBound){
+  const svg = document.getElementById(svgId);
+  if(!svg) return;
+  const w = 56, h = 22;
+  const min = (minBound !== undefined) ? minBound : Math.min(...data);
+  const max = (maxBound !== undefined) ? maxBound : Math.max(...data);
+  const range = (max - min) || 1;
+
+  const points = data.map((val, idx) => {
+    const x = (idx / (data.length - 1)) * (w - 6) + 3;
+    const y = h - 3 - ((val - min) / range) * (h - 7);
+    return {x: Math.round(x*10)/10, y: Math.round(y*10)/10};
+  });
+
+  const pathD = points.reduce((acc, p, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`, '');
+  const areaD = `${pathD} L ${points[points.length - 1].x} ${h} L ${points[0].x} ${h} Z`;
+  const lastP = points[points.length - 1];
+
+  svg.innerHTML = `
+    <path class="spark-area" d="${areaD}" />
+    <path class="spark-line" d="${pathD}" />
+    <circle class="spark-dot" cx="${lastP.x}" cy="${lastP.y}" r="2.5" />
+  `;
+}
+
+function tickFluctuations(){
+  // 1. Target baselines based on current simulation state
+  let targetRTT = 2.1;
+  let targetBW = 148;
+  let targetCPU = 14;
+
+  const anyIspa = simState.ispa.hcmc || simState.ispa.hn || simState.ispa.dn;
+  const anyDual = isSiteIsolated('hcmc') || isSiteIsolated('hn') || isSiteIsolated('dn');
+  const anyTun = isTunnelDown('tunnel12') || isTunnelDown('tunnel13') || isTunnelDown('tunnel23');
+  const anyCore = simState.coresw01.hcmc || simState.coresw01.hn || simState.coresw01.dn ||
+                  simState.coresw02.hcmc || simState.coresw02.hn || simState.coresw02.dn;
+  const anyFlap = simState.flap.hcmc || simState.flap.hn || simState.flap.dn;
+  const anyCong = simState.congestion.hcmc || simState.congestion.hn || simState.congestion.dn;
+
+  if(anyDual){
+    targetRTT = 18.5;
+    targetBW = 94;
+  } else if(anyCong){
+    targetRTT = 42.0; // Queueing delay under WAN congestion
+    targetBW = 196;   // Saturated link
+  } else if(anyTun){
+    targetRTT = 7.4;  // Rerouted via relay hub
+    targetBW = 126;
+  } else if(anyIspa){
+    targetRTT = 4.2;  // Rerouted via Backup ISP-B
+    targetBW = 132;
+  }
+
+  if(anyFlap){
+    targetRTT += (flapPhase ? 9.5 : 1.2);
+    targetBW -= (flapPhase ? 35 : 0);
+    targetCPU += 18;
+  }
+  if(anyCore){
+    targetCPU = Math.max(targetCPU, 48);
+  }
+
+  // 2. Drift with noise & mean reversion
+  const lastRTT = sparkHistory.rtt[sparkHistory.rtt.length - 1];
+  const nextRTT = Math.round((lastRTT + (targetRTT - lastRTT) * 0.35 + (Math.random() - 0.5) * 0.35) * 10) / 10;
+  sparkHistory.rtt.push(Math.max(1.5, nextRTT));
+  sparkHistory.rtt.shift();
+
+  const lastBW = sparkHistory.bw[sparkHistory.bw.length - 1];
+  const nextBW = Math.round(lastBW + (targetBW - lastBW) * 0.35 + (Math.random() - 0.5) * 5.5);
+  sparkHistory.bw.push(Math.max(80, nextBW));
+  sparkHistory.bw.shift();
+
+  const lastCPU = sparkHistory.cpu[sparkHistory.cpu.length - 1];
+  const nextCPU = Math.round(lastCPU + (targetCPU - lastCPU) * 0.35 + (Math.random() - 0.5) * 2.2);
+  sparkHistory.cpu.push(Math.max(8, nextCPU));
+  sparkHistory.cpu.shift();
+
+  // 3. Update DOM numbers & labels
+  const elRTT = document.getElementById('rtt-val');
+  if(elRTT) elRTT.textContent = nextRTT.toFixed(1);
+  const elBW = document.getElementById('bw-val');
+  if(elBW) elBW.textContent = nextBW;
+  const elCPU = document.getElementById('cpu-val');
+  if(elCPU) elCPU.textContent = nextCPU;
+
+  const statRTT = document.getElementById('spark-rtt-stat');
+  if(statRTT) statRTT.textContent = `~${nextRTT.toFixed(1)}ms`;
+  const statBW = document.getElementById('spark-bw-stat');
+  if(statBW) statBW.textContent = `~${nextBW}M`;
+  const statCPU = document.getElementById('spark-cpu-stat');
+  if(statCPU) statCPU.textContent = `~${nextCPU}%`;
+
+  // 4. Render Sparklines
+  drawSparklineSvg('spark-rtt', sparkHistory.rtt);
+  drawSparklineSvg('spark-bw', sparkHistory.bw);
+  drawSparklineSvg('spark-cpu', sparkHistory.cpu);
+}
+
+// ══════════════ CISCO SYSLOG & ALERT ENGINE ══════════════
+const syslogStore = [];
+let currentSyslogFilter = 'all';
+let syslogSearchTerm = '';
+let isSyslogDockOpen = false;
+
+function formatCiscoTime(){
+  const d = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mon = months[d.getMonth()];
+  const day = d.getDate();
+  const h = String(d.getHours()).padStart(2,'0');
+  const m = String(d.getMinutes()).padStart(2,'0');
+  const s = String(d.getSeconds()).padStart(2,'0');
+  const ms = String(d.getMilliseconds()).padStart(3,'0');
+  return `*${mon} ${day} ${h}:${m}:${s}.${ms}`;
+}
+
+function getFacilityClass(fac){
+  if(fac.includes('TRACK')) return 'sev-track';
+  if(fac.includes('BGP') || fac.includes('ROUTING')) return 'sev-bgp';
+  if(fac.includes('HSRP') || fac.includes('LACP')) return 'sev-hsrp';
+  if(fac.includes('IPSEC')) return 'sev-ipsec';
+  if(fac.includes('LINK') || fac.includes('SYS-3') || fac.includes('ERR')) return 'sev-err';
+  if(fac.includes('EEM') || fac.includes('HA_EM')) return 'sev-eem';
+  if(fac.includes('SEC') || fac.includes('ACL')) return 'sev-sec';
+  return 'sev-info';
+}
+
+function addSyslog(fac, sev, mnemonic, host, message){
+  const entry = {
+    id: Date.now() + Math.random(),
+    timestamp: formatCiscoTime(),
+    facility: `%${fac}-${sev}-${mnemonic}`,
+    host: host,
+    message: message,
+    category: getCategoryFromFac(fac)
+  };
+  syslogStore.push(entry);
+  if(syslogStore.length > 250) syslogStore.shift();
+
+  // Update ticker
+  const ticker = document.getElementById('dock-ticker');
+  if(ticker) ticker.textContent = `${entry.timestamp}: [${entry.host}] ${entry.facility}: ${entry.message}`;
+
+  // Update counts
+  const total = syslogStore.length;
+  const countBadge = document.getElementById('dock-count-badge');
+  if(countBadge) countBadge.textContent = `${total} sự kiện`;
+  const tabBadge = document.getElementById('tab-log-count-badge');
+  if(tabBadge) tabBadge.textContent = `${total} Logs`;
+  const tabSysBadge = document.getElementById('syslog-tab-badge');
+  if(tabSysBadge) tabSysBadge.textContent = `${total}`;
+
+  renderSyslogs();
+}
+
+function getCategoryFromFac(fac){
+  const f = fac.toUpperCase();
+  if(f.includes('BGP') || f.includes('OSPF') || f.includes('ROUTING')) return 'bgp';
+  if(f.includes('TRACK') || f.includes('SLA')) return 'track';
+  if(f.includes('HSRP') || f.includes('LACP')) return 'hsrp';
+  if(f.includes('IPSEC')) return 'ipsec';
+  if(f.includes('SEC') || f.includes('ACL')) return 'sec';
+  if(f.includes('SYS') || f.includes('LINK') || f.includes('LINEPROTO') || f.includes('HA_EM') || f.includes('EEM') || f.includes('DEMO')) return 'sys';
+  return 'other';
+}
+
+function renderSyslogs(){
+  const dockTerm = document.getElementById('dock-terminal');
+  const tabTerm = document.getElementById('tab-terminal');
+
+  const filtered = syslogStore.filter(log => {
+    if(currentSyslogFilter !== 'all' && log.category !== currentSyslogFilter) return false;
+    if(syslogSearchTerm){
+      const q = syslogSearchTerm.toLowerCase();
+      const match = log.facility.toLowerCase().includes(q) ||
+                    log.message.toLowerCase().includes(q) ||
+                    log.host.toLowerCase().includes(q) ||
+                    log.timestamp.toLowerCase().includes(q);
+      if(!match) return false;
+    }
+    return true;
+  });
+
+  const html = filtered.map(log => {
+    const facCls = getFacilityClass(log.facility);
+    return `
+      <div class="log-row">
+        <span class="log-stamp">${log.timestamp}:</span>
+        <span class="log-host">[${log.host}]</span>
+        <span class="log-fac ${facCls}">${log.facility}:</span>
+        <span class="log-text">${log.message}</span>
+      </div>
+    `;
+  }).join('');
+
+  if(dockTerm){
+    dockTerm.innerHTML = html;
+    const autoScroll = document.getElementById('dock-autoscroll');
+    if(!autoScroll || autoScroll.checked){
+      dockTerm.scrollTop = dockTerm.scrollHeight;
+    }
+  }
+  if(tabTerm){
+    tabTerm.innerHTML = html;
+    tabTerm.scrollTop = tabTerm.scrollHeight;
+  }
+}
+
+function filterSyslog(cat, btn){
+  currentSyslogFilter = cat;
+  document.querySelectorAll('.syslog-chip').forEach(b => {
+    const chipCat = b.dataset.cat || (b.textContent.includes('Tất cả') ? 'all' : '');
+    b.classList.toggle('active', chipCat === cat);
+  });
+  renderSyslogs();
+}
+
+function filterSyslogSearch(query){
+  syslogSearchTerm = query.trim();
+  renderSyslogs();
+}
+
+function clearAllSyslog(){
+  syslogStore.length = 0;
+  renderSyslogs();
+  const countBadge = document.getElementById('dock-count-badge');
+  if(countBadge) countBadge.textContent = '0 sự kiện';
+  const tabBadge = document.getElementById('tab-log-count-badge');
+  if(tabBadge) tabBadge.textContent = '0 Logs';
+  const tabSysBadge = document.getElementById('syslog-tab-badge');
+  if(tabSysBadge) tabSysBadge.textContent = '0';
+  const ticker = document.getElementById('dock-ticker');
+  if(ticker) ticker.textContent = 'Bảng log đã được xóa sạch.';
+}
+
+function toggleSyslogDock(){
+  const dock = document.getElementById('syslog-dock');
+  const btn = document.getElementById('dock-toggle-btn');
+  if(!dock) return;
+  isSyslogDockOpen = !isSyslogDockOpen;
+  dock.classList.toggle('open', isSyslogDockOpen);
+  if(btn) btn.textContent = isSyslogDockOpen ? '▼ Thu Nhỏ' : '▲ Mở Terminal';
+}
+
+function injectRandomSyslog(){
+  const sampleLogs = [
+    {fac:'BGP', sev:5, mnem:'ADJCHANGE', host:'HCMC-EDGE', msg:'neighbor 10.255.1.1 Up (BGP peer active and synchronized)'},
+    {fac:'TRACK', sev:6, mnem:'STATE', host:'HCMC-EDGE', msg:'1 ip sla 1 reachability Up state verified (ICMP probe RTT=2.1ms)'},
+    {fac:'IPSEC', sev:5, mnem:'STATUS', host:'HCMC-EDGE', msg:'Tunnel12 phase 2 SA rekey lifetime 3600s verified with peer 10.255.2.2'},
+    {fac:'SEC', sev:6, mnem:'IPACCESSLOGP', host:'HCMC-ACC-SW01', msg:'list ACL-IOT-ISOLATION denied tcp 10.30.0.88(50212) -> 10.10.32.10(445)'},
+    {fac:'HSRP', sev:5, mnem:'STATECHANGE', host:'HCMC-CORE-SW01', msg:'Vlan40 Grp 40 state Active confirmed (Virtual IP 10.10.40.1)'},
+    {fac:'SYS', sev:5, mnem:'CONFIG_I', host:'HANOI-EDGE', msg:'Configured from console by netadmin on vty0 (10.20.44.15)'}
+  ];
+  const choice = sampleLogs[Math.floor(Math.random() * sampleLogs.length)];
+  addSyslog(choice.fac, choice.sev, choice.mnem, choice.host, choice.msg);
+}
+
+// Background routine heartbeats
+setInterval(() => {
+  injectRandomSyslog();
+}, 7500);
+
+// Fluctuation loop
+setInterval(tickFluctuations, 1800);
+
 // ── Native High-Res Canvas Topology ──
 const canvas = document.getElementById('topology-canvas');
 const ctx = canvas.getContext('2d');
 const tooltip = document.getElementById('node-tooltip');
 
-let width, height;
-let zoom = 1.0;
-let panX = 0, panY = 0;
+let width = 1200, height = 650;
+let zoom = 0.88;
+let panX = 0, panY = 10;
 let isDragging = false;
 let dragStartX = 0, dragStartY = 0;
 let hoveredNode = null;
@@ -267,93 +966,1513 @@ let hoveredNode = null;
 // Scale to High-DPI screens
 function resizeCanvas(){
   const rect = canvas.getBoundingClientRect();
-  width = rect.width;
-  height = rect.height;
+  const parent = canvas.parentElement;
+  const w = rect.width || (parent ? parent.clientWidth : 0) || window.innerWidth || 1200;
+  const h = rect.height || (parent ? parent.clientHeight : 0) || (window.innerHeight - 180) || 650;
+  if(w <= 10 || h <= 10) return;
+  width = w;
+  height = h;
   const pixelRatio = window.devicePixelRatio || 1;
-  canvas.width = width * window.devicePixelRatio;
-  canvas.height = height * window.devicePixelRatio;
+  canvas.width = Math.floor(width * pixelRatio);
+  canvas.height = Math.floor(height * pixelRatio);
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   drawTopology();
 }
 window.addEventListener('resize', resizeCanvas);
 
-// Define Node Inventory with logical coordinates
+// Define Node Inventory with logical coordinates & layer mappings
 const nodes = [
   // ISP Cloud
-  {id:'ispa', label:'ISP-A (Primary)', sub:'AS 65100', x:0, y:-230, type:'isp', color:'#B76A22', desc:'Upstream ISP-A Router | IP: 10.255.1.1, 10.255.2.1, 10.255.3.1'},
-  {id:'ispb', label:'ISP-B (Backup)', sub:'AS 65101', x:180, y:-230, type:'isp', color:'#A96512', desc:'Upstream ISP-B Router | IP: 10.255.1.5, 10.255.2.5, 10.255.3.5'},
+  {id:'ispa', label:'ISP-A (Primary)', sub:'AS 65100', x:0, y:-230, type:'isp', color:'#B76A22', layers:['underlay'], desc:'Upstream ISP-A Router | IP: 10.255.1.1, 10.255.2.1, 10.255.3.1'},
+  {id:'ispb', label:'ISP-B (Backup)', sub:'AS 65101', x:180, y:-230, type:'isp', color:'#A96512', layers:['underlay'], desc:'Upstream ISP-B Router | IP: 10.255.1.5, 10.255.2.5, 10.255.3.5'},
 
   // HQ TP.HCM
-  {id:'hcmc_edge', label:'HCMC-EDGE-RTR01', sub:'AS 65010 | WAN Edge', x:90, y:-100, type:'edge', color:'#2F6FDE', desc:'HQ Edge Router | Dual-ISP eBGP | IPsec VTI Tunnels | NAT/QoS'},
-  {id:'hcmc_c1', label:'HCMC-CORE-SW01', sub:'Core L3 (HSRP Active 1)', x:-10, y:20, type:'core', color:'#2F6FDE', desc:'Core Switch 01 | Po1 LACP | HSRP Active: V10, V40, V60, V80'},
-  {id:'hcmc_c2', label:'HCMC-CORE-SW02', sub:'Core L3 (HSRP Active 2)', x:190, y:20, type:'core', color:'#2F6FDE', desc:'Core Switch 02 | Po1 LACP | HSRP Active: V50, V70, V99'},
-  {id:'hcmc_acc', label:'HCMC-ACC-SW01', sub:'Access L2 (DHCP Snoop)', x:90, y:120, type:'acc', color:'#426F89', desc:'HQ Access Switch | Trunks Gi1/0, Gi2/0 | BPDU Guard, Snooping'},
-  {id:'hcmc_spine', label:'HCMC-DC-SPINE01', sub:'OSPF DC Fabric', x:-120, y:80, type:'dc', color:'#B54747', desc:'DC Spine Switch | OSPF Area 0 P2P Fabric Uplinks'},
-  {id:'hcmc_leaf', label:'HCMC-DC-LEAF01', sub:'Server Access Leaf', x:-120, y:180, type:'dc', color:'#B54747', desc:'DC Leaf Switch | Connected to Server Farm'},
-  {id:'hcmc_srv', label:'HQ-SERVICES-SRV01', sub:'DHCP / DNS Server', x:-20, y:180, type:'srv', color:'#875A77', desc:'Central Services Server (10.10.32.10) | VLAN 80'},
+  {id:'hcmc_edge', label:'HCMC-EDGE-RTR01', sub:'AS 65010 | WAN Edge', x:90, y:-100, type:'edge', color:'#2F6FDE', layers:['underlay', 'ipsec'], desc:'HQ Edge Router | Dual-ISP eBGP | IPsec VTI Tunnels | NAT/QoS'},
+  {id:'hcmc_c1', label:'HCMC-CORE-SW01', sub:'Core L3 (HSRP Active 1)', x:-10, y:20, type:'core', color:'#2F6FDE', layers:['underlay', 'dc', 'l2'], desc:'Core Switch 01 | Po1 LACP | HSRP Active: V10, V40, V60, V80'},
+  {id:'hcmc_c2', label:'HCMC-CORE-SW02', sub:'Core L3 (HSRP Active 2)', x:190, y:20, type:'core', color:'#2F6FDE', layers:['underlay', 'dc', 'l2'], desc:'Core Switch 02 | Po1 LACP | HSRP Active: V50, V70, V99'},
+  {id:'hcmc_acc', label:'HCMC-ACC-SW01', sub:'Access L2 (DHCP Snoop)', x:90, y:120, type:'acc', color:'#426F89', layers:['l2'], desc:'HQ Access Switch | Trunks Gi1/0, Gi2/0 | BPDU Guard, Snooping'},
+  {id:'hcmc_spine', label:'HCMC-DC-SPINE01', sub:'OSPF DC Fabric', x:-120, y:80, type:'dc', color:'#B54747', layers:['dc'], desc:'DC Spine Switch | OSPF Area 0 P2P Fabric Uplinks'},
+  {id:'hcmc_leaf', label:'HCMC-DC-LEAF01', sub:'Server Access Leaf', x:-120, y:180, type:'dc', color:'#B54747', layers:['dc'], desc:'DC Leaf Switch | Connected to Server Farm'},
+  {id:'hcmc_srv', label:'HQ-SERVICES-SRV01', sub:'DHCP / DNS Server', x:-20, y:180, type:'srv', color:'#875A77', layers:['dc'], desc:'Central Services Server (10.10.32.10) | VLAN 80'},
 
   // Hanoi R&D
-  {id:'hn_edge', label:'HANOI-EDGE-RTR01', sub:'AS 65020 | WAN Edge', x:-360, y:-100, type:'edge', color:'#6B5AA6', desc:'Hanoi R&D Edge Router | IPsec VTI | Dual-ISP eBGP'},
-  {id:'hn_c1', label:'HANOI-CORE-SW01', sub:'Core L3 (HSRP Active 1)', x:-440, y:20, type:'core', color:'#6B5AA6', desc:'Hanoi Core 01 | Po1 LACP | HSRP Active: V20, V80'},
-  {id:'hn_c2', label:'HANOI-CORE-SW02', sub:'Core L3 (HSRP Active 2)', x:-280, y:20, type:'core', color:'#6B5AA6', desc:'Hanoi Core 02 | Po1 LACP | HSRP Active: V50, V60, V70, V99'},
-  {id:'hn_acc', label:'HANOI-ACC-SW01', sub:'Access L2 (Engineering)', x:-360, y:120, type:'acc', color:'#6B5AA6', desc:'Hanoi Access Switch | R&D Lab Endpoints'},
+  {id:'hn_edge', label:'HANOI-EDGE-RTR01', sub:'AS 65020 | WAN Edge', x:-360, y:-100, type:'edge', color:'#6B5AA6', layers:['underlay', 'ipsec'], desc:'Hanoi R&D Edge Router | IPsec VTI | Dual-ISP eBGP'},
+  {id:'hn_c1', label:'HANOI-CORE-SW01', sub:'Core L3 (HSRP Active 1)', x:-440, y:20, type:'core', color:'#6B5AA6', layers:['underlay', 'l2'], desc:'Hanoi Core 01 | Po1 LACP | HSRP Active: V20, V80'},
+  {id:'hn_c2', label:'HANOI-CORE-SW02', sub:'Core L3 (HSRP Active 2)', x:-280, y:20, type:'core', color:'#6B5AA6', layers:['underlay', 'l2'], desc:'Hanoi Core 02 | Po1 LACP | HSRP Active: V50, V60, V70, V99'},
+  {id:'hn_acc', label:'HANOI-ACC-SW01', sub:'Access L2 (Engineering)', x:-360, y:120, type:'acc', color:'#6B5AA6', layers:['l2'], desc:'Hanoi Access Switch | R&D Lab Endpoints'},
 
   // Da Nang Logistics
-  {id:'dn_edge', label:'DANANG-EDGE-RTR01', sub:'AS 65030 | WAN Edge', x:460, y:-100, type:'edge', color:'#1F805D', desc:'Da Nang Edge Router | IPsec VTI | Dual-ISP eBGP'},
-  {id:'dn_c1', label:'DANANG-CORE-SW01', sub:'Core L3 (IoT Active)', x:380, y:20, type:'core', color:'#1F805D', desc:'Da Nang Core 01 | Po1 LACP | HSRP Active: V70 (16K IoT Sensors)'},
-  {id:'dn_c2', label:'DANANG-CORE-SW02', sub:'Core L3 (Ops Active)', x:540, y:20, type:'core', color:'#1F805D', desc:'Da Nang Core 02 | Po1 LACP | HSRP Active: V30, V50, V60, V80, V99'},
-  {id:'dn_acc', label:'DANANG-ACC-SW01', sub:'Access L2 (Smart Warehouse)', x:460, y:120, type:'acc', color:'#1F805D', desc:'Logistics Access Switch | RFID, Sensors, AGV Forklifts'}
+  {id:'dn_edge', label:'DANANG-EDGE-RTR01', sub:'AS 65030 | WAN Edge', x:460, y:-100, type:'edge', color:'#1F805D', layers:['underlay', 'ipsec'], desc:'Da Nang Edge Router | IPsec VTI | Dual-ISP eBGP'},
+  {id:'dn_c1', label:'DANANG-CORE-SW01', sub:'Core L3 (IoT Active)', x:380, y:20, type:'core', color:'#1F805D', layers:['underlay', 'l2'], desc:'Da Nang Core 01 | Po1 LACP | HSRP Active: V70 (16K IoT Sensors)'},
+  {id:'dn_c2', label:'DANANG-CORE-SW02', sub:'Core L3 (Ops Active)', x:540, y:20, type:'core', color:'#1F805D', layers:['underlay', 'l2'], desc:'Da Nang Core 02 | Po1 LACP | HSRP Active: V30, V50, V60, V80, V99'},
+  {id:'dn_acc', label:'DANANG-ACC-SW01', sub:'Access L2 (Smart Warehouse)', x:460, y:120, type:'acc', color:'#1F805D', layers:['l2'], desc:'Logistics Access Switch | RFID, Sensors, AGV Forklifts'}
 ];
 
 // Node lookup map
 const nodeMap = {};
 nodes.forEach(n => nodeMap[n.id] = n);
 
-// Define Edges
+// Comprehensive Node Metadata for Detail Drawer
+const nodeDetails = {
+  'ispa': {
+    name: 'ISP-A Core Gateway Router (VNPT / Viettel)',
+    role: 'Primary Upstream Internet Service Provider',
+    asn: 'AS 65100',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.0.1/30', desc:'Inter-ISP iBGP Trunk to ISP-B'},
+      {name:'Gi0/1', ip:'10.255.1.1/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Primary LP 150)'},
+      {name:'Gi0/2', ip:'10.255.2.1/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Primary LP 150)'},
+      {name:'Gi0/3', ip:'10.255.3.1/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Primary LP 150)'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'Internet Backbone', proto:'Static/Default'},
+      {prefix:'10.10.0.0/16', nexthop:'10.255.1.2', proto:'eBGP (HCMC Aggregate)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.255.2.2', proto:'eBGP (Hanoi Aggregate)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.255.3.2', proto:'eBGP (Danang Aggregate)'}
+    ],
+    vlans: 'N/A (L3 Routed ISP Backbone)',
+    hsrp: 'N/A'
+  },
+  'ispb': {
+    name: 'ISP-B Core Gateway Router (FPT Telecom)',
+    role: 'Secondary Backup Internet Service Provider',
+    asn: 'AS 65101',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.0.2/30', desc:'Inter-ISP iBGP Trunk to ISP-A'},
+      {name:'Gi0/1', ip:'10.255.1.5/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Backup LP 100)'},
+      {name:'Gi0/2', ip:'10.255.2.5/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Backup LP 100)'},
+      {name:'Gi0/3', ip:'10.255.3.5/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Backup LP 100)'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'Internet Backbone', proto:'Static/Default'},
+      {prefix:'10.10.0.0/16', nexthop:'10.255.1.6', proto:'eBGP (HCMC Aggregate)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.255.2.6', proto:'eBGP (Hanoi Aggregate)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.255.3.6', proto:'eBGP (Danang Aggregate)'}
+    ],
+    vlans: 'N/A (L3 Routed ISP Backbone)',
+    hsrp: 'N/A'
+  },
+  'hcmc_edge': {
+    name: 'HCMC-EDGE-RTR01',
+    role: 'Enterprise WAN Edge Gateway (HQ)',
+    asn: 'AS 65010',
+    interfaces: [
+      {name:'Gi0/1', ip:'10.255.1.2/30', desc:'Primary Uplink to ISP-A | NAT Outside | QoS Egress'},
+      {name:'Gi0/2', ip:'10.255.1.6/30', desc:'Backup Uplink to ISP-B | NAT Outside | QoS Egress'},
+      {name:'Gi0/0', ip:'10.255.10.1/30', desc:'Transit to HCMC-CORE-SW01 | OSPF Area 0'},
+      {name:'Gi0/3', ip:'10.255.10.5/30', desc:'Transit to HCMC-CORE-SW02 | OSPF Area 0'},
+      {name:'Tunnel12', ip:'10.253.12.1/30', desc:'IPsec VTI to Hanoi R&D (Tunnel Source Gi0/1)'},
+      {name:'Tunnel13', ip:'10.253.13.1/30', desc:'IPsec VTI to Danang (Tunnel Source Gi0/1)'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'10.255.1.1', proto:'eBGP (Local-Pref 150 via ISP-A)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.253.12.2', proto:'eBGP Overlay (Tunnel12)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.253.13.2', proto:'eBGP Overlay (Tunnel13)'},
+      {prefix:'10.10.0.0/16', nexthop:'10.255.10.2 (Core1)', proto:'OSPF Area 0 (Internal)'}
+    ],
+    vlans: 'N/A (L3 Routed Edge)',
+    hsrp: 'N/A'
+  },
+  'hcmc_c1': {
+    name: 'HCMC-CORE-SW01',
+    role: 'Distribution / Core Layer 3 Switch (Primary)',
+    asn: 'Internal IGP (OSPF Area 0 Router ID 10.254.10.2)',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.10.2/30', desc:'Uplink to HCMC-EDGE-RTR01'},
+      {name:'Gi1/0', ip:'10.255.11.1/30', desc:'Transit to HCMC-DC-SPINE01'},
+      {name:'Po1 (Gi0/1-2)', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW02 (2 Gbps)'},
+      {name:'Vlan10', ip:'10.10.48.2/24', desc:'VIP: 10.10.48.1 (HSRP Active Pri 110)'},
+      {name:'Vlan40', ip:'10.10.0.2/19', desc:'VIP: 10.10.0.1 (HSRP Active Pri 110)'},
+      {name:'Vlan80', ip:'10.10.32.2/22', desc:'VIP: 10.10.32.1 (HSRP Active Pri 110)'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'10.255.10.1', proto:'OSPF Default via Edge'},
+      {prefix:'10.10.32.0/22', nexthop:'Vlan80 / Spine', proto:'Direct / OSPF Area 0'},
+      {prefix:'10.20.0.0/16', nexthop:'10.255.10.1', proto:'OSPF Inter-Site via Edge'}
+    ],
+    vlans: 'V10, V40, V50, V60, V70, V80, V99, V999',
+    hsrp: 'Active: V10 (Exec), V40 (Corp), V60 (Guest), V80 (DC) | Standby: V50, V70, V99'
+  },
+  'hcmc_c2': {
+    name: 'HCMC-CORE-SW02',
+    role: 'Distribution / Core Layer 3 Switch (Secondary)',
+    asn: 'Internal IGP (OSPF Area 0 Router ID 10.254.10.3)',
+    interfaces: [
+      {name:'Gi0/3', ip:'10.255.10.6/30', desc:'Uplink to HCMC-EDGE-RTR01'},
+      {name:'Gi2/0', ip:'10.255.11.5/30', desc:'Transit to HCMC-DC-SPINE01'},
+      {name:'Po1 (Gi0/1-2)', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW01 (2 Gbps)'},
+      {name:'Vlan50', ip:'10.10.40.3/23', desc:'VIP: 10.10.40.1 (HSRP Active Pri 110)'},
+      {name:'Vlan70', ip:'10.10.36.3/22', desc:'VIP: 10.10.36.1 (HSRP Active Pri 110)'},
+      {name:'Vlan99', ip:'10.10.44.3/24', desc:'VIP: 10.10.44.1 (HSRP Active Pri 110)'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'10.255.10.5', proto:'OSPF Default via Edge'},
+      {prefix:'10.10.0.0/16', nexthop:'Po1 / Edge', proto:'Direct / OSPF Area 0'}
+    ],
+    vlans: 'V10, V40, V50, V60, V70, V80, V99, V999',
+    hsrp: 'Active: V50 (Voice), V70 (IoT), V99 (Management) | Standby: V10, V40, V60, V80'
+  },
+  'hcmc_acc': {
+    name: 'HCMC-ACC-SW01',
+    role: 'HQ Campus Access Switch Layer 2',
+    asn: 'N/A (L2 Only)',
+    interfaces: [
+      {name:'Gi1/0', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW01 (Po1/Dot1Q)'},
+      {name:'Gi2/0', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW02 (Po1/Dot1Q)'},
+      {name:'Gi0/2-24', ip:'Access', desc:'Corp Users (Port-Security max 2, DAI, DHCP Snoop)'}
+    ],
+    routes: [{prefix:'Default Gateway', nexthop:'10.10.44.1 (Vlan99 VIP)', proto:'Static'}],
+    vlans: 'V10, V40, V50, V60, V70, V99, V999 (Blackhole)',
+    hsrp: 'Client pointing to HSRP VIPs (.1)'
+  },
+  'hcmc_spine': {
+    name: 'HCMC-DC-SPINE01',
+    role: 'Data Center Spine Fabric Switch',
+    asn: 'OSPF Area 0 (Router ID 10.254.10.4)',
+    interfaces: [
+      {name:'Gi1/0', ip:'10.255.11.2/30', desc:'Fabric link to HCMC-CORE-SW01'},
+      {name:'Gi2/0', ip:'10.255.11.6/30', desc:'Fabric link to HCMC-CORE-SW02'},
+      {name:'Gi0/0', ip:'10.255.12.1/30', desc:'Fabric link to HCMC-DC-LEAF01'}
+    ],
+    routes: [
+      {prefix:'10.10.32.0/22', nexthop:'10.255.12.2', proto:'OSPF Area 0 (Leaf)'},
+      {prefix:'0.0.0.0/0', nexthop:'10.255.11.1 / 10.255.11.5', proto:'OSPF ECMP Dual Core'}
+    ],
+    vlans: 'Routed L3 Fabric (Zero L2 Loop)',
+    hsrp: 'N/A'
+  },
+  'hcmc_leaf': {
+    name: 'HCMC-DC-LEAF01',
+    role: 'Data Center Top-of-Rack Leaf Switch',
+    asn: 'OSPF Area 0 (Router ID 10.254.10.5)',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.12.2/30', desc:'Fabric Uplink to HCMC-DC-SPINE01'},
+      {name:'Gi0/1', ip:'10.10.32.5/22', desc:'Server Access Port (HQ-SERVICES-SRV01)'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.12.1 (Spine)', proto:'OSPF Area 0'}],
+    vlans: 'Vlan 80 (Server Farm)',
+    hsrp: 'N/A'
+  },
+  'hcmc_srv': {
+    name: 'HQ-SERVICES-SRV01',
+    role: 'Enterprise Central Core Services Server',
+    asn: 'End-Host Appliance',
+    interfaces: [
+      {name:'eth0', ip:'10.10.32.10/22', desc:'Active Directory, DNS (10.10.32.11), DHCP Relay'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.10.32.1 (HSRP VIP)', proto:'Static Gateway'}],
+    vlans: 'Vlan 80 (Data Center Server)',
+    hsrp: 'Gateway: 10.10.32.1'
+  },
+  'hn_edge': {
+    name: 'HANOI-EDGE-RTR01',
+    role: 'WAN Edge Router (Hanoi R&D)',
+    asn: 'AS 65020',
+    interfaces: [
+      {name:'Gi0/1', ip:'10.255.2.2/30', desc:'Primary Uplink to ISP-A (LP 150)'},
+      {name:'Gi0/2', ip:'10.255.2.6/30', desc:'Backup Uplink to ISP-B (LP 100)'},
+      {name:'Tunnel12', ip:'10.253.12.2/30', desc:'IPsec VTI to HCMC HQ'},
+      {name:'Tunnel23', ip:'10.253.23.1/30', desc:'IPsec VTI to Danang Logistics'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'10.255.2.1 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
+      {prefix:'10.10.0.0/16', nexthop:'10.253.12.1', proto:'eBGP Overlay (Tunnel12)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.253.23.2', proto:'eBGP Overlay (Tunnel23)'}
+    ],
+    vlans: 'N/A (L3 Routed Node)',
+    hsrp: 'N/A'
+  },
+  'hn_c1': {
+    name: 'HANOI-CORE-SW01',
+    role: 'Hanoi R&D Distribution Switch 01',
+    asn: 'Internal OSPF Area 0',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.20.2/30', desc:'Uplink to HANOI-EDGE-RTR01'},
+      {name:'Po1', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW02'},
+      {name:'Vlan20', ip:'10.20.0.2/19', desc:'VIP: 10.20.0.1 (R&D Engineering Active)'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.20.1', proto:'OSPF Area 0'}],
+    vlans: 'Vlan 20, 50, 60, 70, 80, 99',
+    hsrp: 'HSRP Active for Vlan20 (Engineering), Vlan80 (AI Cluster)'
+  },
+  'hn_c2': {
+    name: 'HANOI-CORE-SW02',
+    role: 'Hanoi R&D Distribution Switch 02',
+    asn: 'Internal OSPF Area 0',
+    interfaces: [
+      {name:'Gi0/3', ip:'10.255.20.6/30', desc:'Uplink to HANOI-EDGE-RTR01'},
+      {name:'Po1', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW01'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.20.5', proto:'OSPF Area 0'}],
+    vlans: 'Vlan 20, 50, 60, 70, 80, 99',
+    hsrp: 'HSRP Active for Vlan50, 60, 70, 99'
+  },
+  'hn_acc': {
+    name: 'HANOI-ACC-SW01',
+    role: 'R&D AI Computing Lab Access Switch',
+    asn: 'L2 Access',
+    interfaces: [{name:'Gi0/2-24', ip:'Access', desc:'AI Workstations & GPU Cluster'}],
+    routes: [{prefix:'Gateway', nexthop:'10.20.44.1', proto:'Static'}],
+    vlans: 'Vlan 20 (R&D), Vlan 99 (Mgt)',
+    hsrp: 'Client to HSRP VIP (.1)'
+  },
+  'dn_edge': {
+    name: 'DANANG-EDGE-RTR01',
+    role: 'WAN Edge Router (Danang Logistics)',
+    asn: 'AS 65030',
+    interfaces: [
+      {name:'Gi0/1', ip:'10.255.3.2/30', desc:'Primary Uplink to ISP-A (LP 150)'},
+      {name:'Gi0/2', ip:'10.255.3.6/30', desc:'Backup Uplink to ISP-B (LP 100)'},
+      {name:'Tunnel13', ip:'10.253.13.2/30', desc:'IPsec VTI to HCMC HQ'},
+      {name:'Tunnel23', ip:'10.253.23.2/30', desc:'IPsec VTI to Hanoi R&D'}
+    ],
+    routes: [
+      {prefix:'0.0.0.0/0', nexthop:'10.255.3.1 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
+      {prefix:'10.10.0.0/16', nexthop:'10.253.13.1', proto:'eBGP Overlay (Tunnel13)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.253.23.1', proto:'eBGP Overlay (Tunnel23)'}
+    ],
+    vlans: 'N/A (L3 Routed Node)',
+    hsrp: 'N/A'
+  },
+  'dn_c1': {
+    name: 'DANANG-CORE-SW01',
+    role: 'Logistics Core Switch 01 (IoT Gateway)',
+    asn: 'Internal OSPF Area 0',
+    interfaces: [
+      {name:'Gi0/0', ip:'10.255.30.2/30', desc:'Uplink to DANANG-EDGE-RTR01'},
+      {name:'Po1', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW02'},
+      {name:'Vlan70', ip:'10.30.0.2/18', desc:'VIP: 10.30.0.1 (16,000 IoT Sensors Active)'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.30.1', proto:'OSPF Area 0'}],
+    vlans: 'Vlan 30, 50, 60, 70, 80, 99',
+    hsrp: 'HSRP Active for Vlan70 (IoT Warehouse)'
+  },
+  'dn_c2': {
+    name: 'DANANG-CORE-SW02',
+    role: 'Logistics Core Switch 02 (Operations)',
+    asn: 'Internal OSPF Area 0',
+    interfaces: [
+      {name:'Gi0/3', ip:'10.255.30.6/30', desc:'Uplink to DANANG-EDGE-RTR01'},
+      {name:'Po1', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW01'}
+    ],
+    routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.30.5', proto:'OSPF Area 0'}],
+    vlans: 'Vlan 30, 50, 60, 70, 80, 99',
+    hsrp: 'HSRP Active for Vlan30, 50, 60, 80, 99'
+  },
+  'dn_acc': {
+    name: 'DANANG-ACC-SW01',
+    role: 'Smart Warehouse Access Switch',
+    asn: 'L2 Access',
+    interfaces: [{name:'Gi0/2-24', ip:'Access', desc:'RFID Scanners, AGV Bots (Vlan 70)'}],
+    routes: [{prefix:'Gateway', nexthop:'10.30.88.1', proto:'Static'}],
+    vlans: 'Vlan 70 (IoT Warehouse), Vlan 99 (Mgt)',
+    hsrp: 'Client to HSRP VIP (.1)'
+  }
+};
+
+// Network Graph Adjacency List for Traceroute Path Finding
+const networkGraph = {
+  'ispa': ['ispb', 'hcmc_edge', 'hn_edge', 'dn_edge'],
+  'ispb': ['ispa', 'hcmc_edge', 'hn_edge', 'dn_edge'],
+  'hcmc_edge': ['ispa', 'ispb', 'hn_edge', 'dn_edge', 'hcmc_c1', 'hcmc_c2'],
+  'hn_edge': ['ispa', 'ispb', 'hcmc_edge', 'dn_edge', 'hn_c1', 'hn_c2'],
+  'dn_edge': ['ispa', 'ispb', 'hcmc_edge', 'hn_edge', 'dn_c1', 'dn_c2'],
+  'hcmc_c1': ['hcmc_edge', 'hcmc_c2', 'hcmc_acc', 'hcmc_spine', 'hcmc_srv'],
+  'hcmc_c2': ['hcmc_edge', 'hcmc_c1', 'hcmc_acc', 'hcmc_spine'],
+  'hcmc_acc': ['hcmc_c1', 'hcmc_c2'],
+  'hcmc_spine': ['hcmc_c1', 'hcmc_c2', 'hcmc_leaf'],
+  'hcmc_leaf': ['hcmc_spine', 'hcmc_srv'],
+  'hcmc_srv': ['hcmc_c1', 'hcmc_leaf'],
+  'hn_c1': ['hn_edge', 'hn_c2', 'hn_acc'],
+  'hn_c2': ['hn_edge', 'hn_c1', 'hn_acc'],
+  'hn_acc': ['hn_c1', 'hn_c2'],
+  'dn_c1': ['dn_edge', 'dn_c2', 'dn_acc'],
+  'dn_c2': ['dn_edge', 'dn_c1', 'dn_acc'],
+  'dn_acc': ['dn_c1', 'dn_c2']
+};
+
+// Define Edges with Layer Classification & Bandwidth-driven Packet Animation
 const edges = [
-  // Inter-ISP
-  {from:'ispa', to:'ispb', label:'iBGP', color:'#A96512', style:'solid', width:2},
+  // Inter-ISP (Core Backbone Peering)
+  {from:'ispa', to:'ispb', label:'iBGP', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.25, count:1},
 
-  // ISP Uplinks
-  {from:'ispa', to:'hcmc_edge', label:'Gi0/1 (Pri LP 150)', color:'#2F6FDE', style:'solid', width:3},
-  {from:'ispb', to:'hcmc_edge', label:'Gi0/2 (Bkp LP 100)', color:'#A96512', style:'solid', width:2},
-  {from:'ispa', to:'hn_edge', label:'Gi0/1 (Pri)', color:'#6B5AA6', style:'solid', width:3},
-  {from:'ispb', to:'hn_edge', label:'Gi0/2 (Bkp)', color:'#A96512', style:'solid', width:2},
-  {from:'ispa', to:'dn_edge', label:'Gi0/1 (Pri)', color:'#1F805D', style:'solid', width:3},
-  {from:'ispb', to:'dn_edge', label:'Gi0/2 (Bkp)', color:'#A96512', style:'solid', width:2},
+  // ISP Uplinks (WAN Primary LP 150 / Backup LP 100)
+  {from:'ispa', to:'hcmc_edge', label:'Gi0/1 (Pri LP 150)', color:'#2F6FDE', style:'solid', width:3, layer:'underlay', speed:0.38, count:3},
+  {from:'ispb', to:'hcmc_edge', label:'Gi0/2 (Bkp LP 100)', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.20, count:0},
+  {from:'ispa', to:'hn_edge', label:'Gi0/1 (Pri)', color:'#6B5AA6', style:'solid', width:3, layer:'underlay', speed:0.32, count:2},
+  {from:'ispb', to:'hn_edge', label:'Gi0/2 (Bkp)', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.20, count:0},
+  {from:'ispa', to:'dn_edge', label:'Gi0/1 (Pri)', color:'#1F805D', style:'solid', width:3, layer:'underlay', speed:0.32, count:2},
+  {from:'ispb', to:'dn_edge', label:'Gi0/2 (Bkp)', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.20, count:0},
 
-  // IPsec Tunnels (Curved Dashed)
-  {from:'hcmc_edge', to:'hn_edge', label:'Tunnel12 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:35},
-  {from:'hcmc_edge', to:'dn_edge', label:'Tunnel13 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:-35},
-  {from:'hn_edge', to:'dn_edge', label:'Tunnel23 (Hanoi ↔ Danang)', color:'#1F9D6B', style:'dashed', width:2, curve:70},
+  // IPsec Tunnels (Curved Dashed VTI Overlay)
+  {from:'hcmc_edge', to:'hn_edge', label:'Tunnel12 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:35, layer:'ipsec', speed:0.35, count:3},
+  {from:'hcmc_edge', to:'dn_edge', label:'Tunnel13 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:-35, layer:'ipsec', speed:0.28, count:2},
+  {from:'hn_edge', to:'dn_edge', label:'Tunnel23 (Hanoi ↔ Danang)', color:'#1F9D6B', style:'dashed', width:2, curve:70, layer:'ipsec', speed:0.22, count:1},
 
-  // HQ Local
-  {from:'hcmc_edge', to:'hcmc_c1', label:'', color:'#2F6FDE', style:'solid', width:2},
-  {from:'hcmc_edge', to:'hcmc_c2', label:'', color:'#2F6FDE', style:'solid', width:2},
-  {from:'hcmc_c1', to:'hcmc_c2', label:'Po1 LACP (2 Gbps)', color:'#2F6FDE', style:'solid', width:4},
-  {from:'hcmc_c1', to:'hcmc_acc', label:'', color:'#8193A4', style:'solid', width:1.5},
-  {from:'hcmc_c2', to:'hcmc_acc', label:'', color:'#8193A4', style:'solid', width:1.5},
-  {from:'hcmc_c1', to:'hcmc_spine', label:'OSPF /30', color:'#B54747', style:'solid', width:2},
-  {from:'hcmc_c2', to:'hcmc_spine', label:'OSPF /30', color:'#B54747', style:'solid', width:2},
-  {from:'hcmc_spine', to:'hcmc_leaf', label:'P2P Area 0', color:'#B54747', style:'solid', width:2},
-  {from:'hcmc_c1', to:'hcmc_srv', label:'VLAN 80', color:'#875A77', style:'solid', width:1.5},
+  // HQ Local (Campus & DC Fabric)
+  {from:'hcmc_edge', to:'hcmc_c1', label:'', color:'#2F6FDE', style:'solid', width:2, layer:'underlay', speed:0.42, count:3},
+  {from:'hcmc_edge', to:'hcmc_c2', label:'', color:'#2F6FDE', style:'solid', width:2, layer:'underlay', speed:0.42, count:3},
+  {from:'hcmc_c1', to:'hcmc_c2', label:'Po1 LACP (2 Gbps)', color:'#2F6FDE', style:'solid', width:4, layer:'l2', speed:0.55, count:4},
+  {from:'hcmc_c1', to:'hcmc_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2},
+  {from:'hcmc_c2', to:'hcmc_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2},
+  {from:'hcmc_c1', to:'hcmc_spine', label:'OSPF /30', color:'#B54747', style:'solid', width:2, layer:'dc', speed:0.50, count:3},
+  {from:'hcmc_c2', to:'hcmc_spine', label:'OSPF /30', color:'#B54747', style:'solid', width:2, layer:'dc', speed:0.50, count:3},
+  {from:'hcmc_spine', to:'hcmc_leaf', label:'P2P Area 0', color:'#B54747', style:'solid', width:2, layer:'dc', speed:0.65, count:4},
+  {from:'hcmc_c1', to:'hcmc_srv', label:'VLAN 80', color:'#875A77', style:'solid', width:1.5, layer:'dc', speed:0.45, count:2},
 
   // Hanoi Local
-  {from:'hn_edge', to:'hn_c1', label:'', color:'#6B5AA6', style:'solid', width:2},
-  {from:'hn_edge', to:'hn_c2', label:'', color:'#6B5AA6', style:'solid', width:2},
-  {from:'hn_c1', to:'hn_c2', label:'Po1 LACP (2 Gbps)', color:'#6B5AA6', style:'solid', width:4},
-  {from:'hn_c1', to:'hn_acc', label:'', color:'#8193A4', style:'solid', width:1.5},
-  {from:'hn_c2', to:'hn_acc', label:'', color:'#8193A4', style:'solid', width:1.5},
+  {from:'hn_edge', to:'hn_c1', label:'', color:'#6B5AA6', style:'solid', width:2, layer:'underlay', speed:0.40, count:2},
+  {from:'hn_edge', to:'hn_c2', label:'', color:'#6B5AA6', style:'solid', width:2, layer:'underlay', speed:0.40, count:2},
+  {from:'hn_c1', to:'hn_c2', label:'Po1 LACP (2 Gbps)', color:'#6B5AA6', style:'solid', width:4, layer:'l2', speed:0.52, count:4},
+  {from:'hn_c1', to:'hn_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2},
+  {from:'hn_c2', to:'hn_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2},
 
   // Da Nang Local
-  {from:'dn_edge', to:'dn_c1', label:'', color:'#1F805D', style:'solid', width:2},
-  {from:'dn_edge', to:'dn_c2', label:'', color:'#1F805D', style:'solid', width:2},
-  {from:'dn_c1', to:'dn_c2', label:'Po1 LACP (2 Gbps)', color:'#1F805D', style:'solid', width:4},
-  {from:'dn_c1', to:'dn_acc', label:'', color:'#8193A4', style:'solid', width:1.5},
-  {from:'dn_c2', to:'dn_acc', label:'', color:'#8193A4', style:'solid', width:1.5}
+  {from:'dn_edge', to:'dn_c1', label:'', color:'#1F805D', style:'solid', width:2, layer:'underlay', speed:0.40, count:2},
+  {from:'dn_edge', to:'dn_c2', label:'', color:'#1F805D', style:'solid', width:2, layer:'underlay', speed:0.40, count:2},
+  {from:'dn_c1', to:'dn_c2', label:'Po1 LACP (2 Gbps)', color:'#1F805D', style:'solid', width:4, layer:'l2', speed:0.52, count:4},
+  {from:'dn_c1', to:'dn_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2},
+  {from:'dn_c2', to:'dn_acc', label:'', color:'#8193A4', style:'solid', width:1.5, layer:'l2', speed:0.35, count:2}
 ];
 
-function drawTopology(){
+// Global States
+let activeLayer = 'all';
+let activeTracePath = [];
+let selectedDrawerNode = null;
+
+// Layer Filter Handler
+function setLayerFilter(layer, btn){
+  activeLayer = layer;
+  document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  drawTopology();
+}
+
+// Path Trace Algorithm & UI
+function findShortestPath(src, dst){
+  if(src === dst) return [src];
+  const queue = [[src]];
+  const visited = new Set([src]);
+  const isInternal = (src !== 'ispa' && src !== 'ispb' && dst !== 'ispa' && dst !== 'ispb');
+
+  while(queue.length > 0){
+    const path = queue.shift();
+    const curr = path[path.length - 1];
+
+    if(curr === dst) return path;
+
+    const neighbors = networkGraph[curr] || [];
+    for(const next of neighbors){
+      // Do not route internal enterprise traffic through public ISP underlay unless ISP is src/dst
+      if(isInternal && (next === 'ispa' || next === 'ispb')) continue;
+
+      // Respect site-aware Core Switch failures
+      let blocked = false;
+      for(const s of ['hcmc', 'hn', 'dn']){
+        if(simState.coresw01[s] && (next === `${s}_c1` || curr === `${s}_c1`)) blocked = true;
+        if(simState.coresw02[s] && (next === `${s}_c2` || curr === `${s}_c2`)) blocked = true;
+        if(simState.ispa[s] && ((curr === `${s}_edge` && next === 'ispa') || (curr === 'ispa' && next === `${s}_edge`))) blocked = true;
+        if(simState.ispb[s] && ((curr === `${s}_edge` && next === 'ispb') || (curr === 'ispb' && next === `${s}_edge`))) blocked = true;
+      }
+      if(blocked) continue;
+
+      // Respect IPsec Tunnel blocks (explicit or due to site Dual-ISP blackout)
+      if(isTunnelDown('tunnel12') && ((curr === 'hcmc_edge' && next === 'hn_edge') || (curr === 'hn_edge' && next === 'hcmc_edge'))) continue;
+      if(isTunnelDown('tunnel13') && ((curr === 'hcmc_edge' && next === 'dn_edge') || (curr === 'dn_edge' && next === 'hcmc_edge'))) continue;
+      if(isTunnelDown('tunnel23') && ((curr === 'hn_edge' && next === 'dn_edge') || (curr === 'dn_edge' && next === 'hn_edge'))) continue;
+
+      if(!visited.has(next)){
+        visited.add(next);
+        queue.push([...path, next]);
+      }
+    }
+  }
+  return null;
+}
+
+function isEdgeInPath(u, v, path){
+  if(!path || path.length < 2) return false;
+  for(let i = 0; i < path.length - 1; i++){
+    if((path[i] === u && path[i+1] === v) || (path[i] === v && path[i+1] === u)){
+      return true;
+    }
+  }
+  return false;
+}
+
+function runPathTrace(){
+  const src = document.getElementById('trace-src').value;
+  const dst = document.getElementById('trace-dst').value;
+  if(!src || !dst){
+    alert('Vui lòng chọn Điểm bắt đầu và Đích đến để dò đường!');
+    return;
+  }
+  if(src === dst){
+    alert('Điểm bắt đầu và Đích đến không được trùng nhau!');
+    return;
+  }
+
+  const path = findShortestPath(src, dst);
+  const hud = document.getElementById('trace-hud');
+  const hudBody = document.getElementById('trace-hud-body');
+  hud.classList.add('show');
+  hudBody.innerHTML = '';
+
+  if(!path){
+    activeTracePath = [];
+    hudBody.innerHTML = '<div style="color:var(--err);padding:8px">❌ Không tìm thấy đường đi khả dụng giữa 2 thiết bị do sự cố đứt kết nối!</div>';
+    drawTopology();
+    return;
+  }
+
+  activeTracePath = path;
+  path.forEach((nodeId, idx) => {
+    const n = nodeMap[nodeId];
+    let viaText = '';
+    if(idx < path.length - 1){
+      const nextId = path[idx+1];
+      if((nodeId === 'hcmc_edge' && nextId === 'hn_edge') || (nodeId === 'hn_edge' && nextId === 'hcmc_edge')){
+        viaText = 'IPsec Tunnel12';
+      } else if((nodeId === 'hcmc_edge' && nextId === 'dn_edge') || (nodeId === 'dn_edge' && nextId === 'hcmc_edge')){
+        viaText = 'IPsec Tunnel13';
+      } else if((nodeId === 'hn_edge' && nextId === 'dn_edge') || (nodeId === 'dn_edge' && nextId === 'hn_edge')){
+        viaText = 'IPsec Tunnel23';
+      } else if(nodeId.includes('_c') && nextId.includes('_c')){
+        viaText = 'Po1 LACP (2 Gbps)';
+      } else if(nodeId.includes('spine') || nextId.includes('spine')){
+        viaText = 'OSPF DC Fabric';
+      } else {
+        viaText = 'GigabitEthernet';
+      }
+    }
+    const hopDiv = document.createElement('div');
+    hopDiv.className = 'hop-item';
+    hopDiv.innerHTML = `
+      <span class="hop-num">#${idx+1}</span>
+      <span class="hop-node">${n ? n.label : nodeId}</span>
+      <span class="hop-via">${viaText}</span>
+    `;
+    hudBody.appendChild(hopDiv);
+  });
+
+  drawTopology();
+}
+
+function clearPathTrace(){
+  activeTracePath = [];
+  const hud = document.getElementById('trace-hud');
+  if(hud) hud.classList.remove('show');
+  drawTopology();
+}
+
+// Node Detail Drawer Functions
+function openNodeDrawer(nodeId){
+  const detail = nodeDetails[nodeId];
+  if(!detail) return;
+  selectedDrawerNode = nodeId;
+
+  document.getElementById('drawer-title').textContent = detail.name;
+  document.getElementById('drawer-subtitle').textContent = detail.role + ' | ' + detail.asn;
+
+  // Interfaces table
+  const intBody = document.querySelector('#drawer-int-table tbody');
+  intBody.innerHTML = '';
+  (detail.interfaces || []).forEach(intf => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${intf.name}</strong></td><td>${intf.ip}</td><td>${intf.desc}</td>`;
+    intBody.appendChild(tr);
+  });
+
+  // Routes table
+  const rBody = document.querySelector('#drawer-route-table tbody');
+  rBody.innerHTML = '';
+  (detail.routes || []).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${r.prefix}</strong></td><td>${r.nexthop}</td><td><span class="badge active">${r.proto}</span></td>`;
+    rBody.appendChild(tr);
+  });
+
+  // VLAN & HSRP
+  document.getElementById('drawer-vlan-info').innerHTML = `
+    <div><strong>VLANs:</strong> ${detail.vlans || 'N/A'}</div>
+    <div style="margin-top:4px"><strong>HSRP Redundancy:</strong> ${detail.hsrp || 'N/A'}</div>
+  `;
+
+  document.getElementById('node-drawer').classList.add('show');
+}
+
+function closeNodeDrawer(){
+  const drawer = document.getElementById('node-drawer');
+  if(drawer) drawer.classList.remove('show');
+  selectedDrawerNode = null;
+}
+
+function setAsTraceSrc(){
+  if(selectedDrawerNode){
+    document.getElementById('trace-src').value = selectedDrawerNode;
+    closeNodeDrawer();
+  }
+}
+
+function setAsTraceDst(){
+  if(selectedDrawerNode){
+    document.getElementById('trace-dst').value = selectedDrawerNode;
+    closeNodeDrawer();
+  }
+}
+
+function populateTraceSelects(){
+  const sSrc = document.getElementById('trace-src');
+  const sDst = document.getElementById('trace-dst');
+  if(!sSrc || !sDst) return;
+  sSrc.innerHTML = '';
+  sDst.innerHTML = '';
+  nodes.forEach(n => {
+    const opt1 = document.createElement('option');
+    opt1.value = n.id;
+    opt1.textContent = n.label;
+    const opt2 = document.createElement('option');
+    opt2.value = n.id;
+    opt2.textContent = n.label;
+    sSrc.appendChild(opt1);
+    sDst.appendChild(opt2);
+  });
+  sSrc.value = 'hn_acc';
+  sDst.value = 'hcmc_srv';
+}
+
+// ══════════════ FAILOVER SIMULATION ENGINE (SITE-AWARE) ══════════════
+const SITE_INFO = {
+  hcmc: {
+    name: 'TP.HCM (HQ)', edge: 'HCMC-EDGE-RTR01', edgeShort: 'HCMC-EDGE',
+    c1: 'HCMC-CORE-SW01', c2: 'HCMC-CORE-SW02', asn: 65010,
+    ispaIp: '10.255.1.1', ispbIp: '10.255.1.5',
+    vC1: 'V10 V40 V60 V80', vC2: 'V50 V70 V99', vAll: 'ALL 7 VLANS',
+    vlans: [
+      {id:10, grp:10, ip:'10.10.48.2', vip:'10.10.48.1', owner:'c1'},
+      {id:40, grp:40, ip:'10.10.0.2', vip:'10.10.0.1', owner:'c1'},
+      {id:50, grp:50, ip:'10.10.40.2', vip:'10.10.40.1', owner:'c2'},
+      {id:60, grp:60, ip:'10.10.42.2', vip:'10.10.42.1', owner:'c1'},
+      {id:70, grp:70, ip:'10.10.36.2', vip:'10.10.36.1', owner:'c2'},
+      {id:80, grp:80, ip:'10.10.32.2', vip:'10.10.32.1', owner:'c1'},
+      {id:99, grp:99, ip:'10.10.44.2', vip:'10.10.44.1', owner:'c2'}
+    ],
+    lanPrefix: '10.10.0.0/16'
+  },
+  hn: {
+    name: 'Hà Nội (R&D)', edge: 'HANOI-EDGE-RTR01', edgeShort: 'HANOI-EDGE',
+    c1: 'HANOI-CORE-SW01', c2: 'HANOI-CORE-SW02', asn: 65020,
+    ispaIp: '10.255.2.1', ispbIp: '10.255.2.5',
+    vC1: 'V20 V80', vC2: 'V50 V60 V70 V99', vAll: 'ALL 6 VLANS',
+    vlans: [
+      {id:20, grp:20, ip:'10.20.0.2', vip:'10.20.0.1', owner:'c1'},
+      {id:50, grp:50, ip:'10.20.40.2', vip:'10.20.40.1', owner:'c2'},
+      {id:60, grp:60, ip:'10.20.42.2', vip:'10.20.42.1', owner:'c2'},
+      {id:70, grp:70, ip:'10.20.36.2', vip:'10.20.36.1', owner:'c2'},
+      {id:80, grp:80, ip:'10.20.32.2', vip:'10.20.32.1', owner:'c1'},
+      {id:99, grp:99, ip:'10.20.44.2', vip:'10.20.44.1', owner:'c2'}
+    ],
+    lanPrefix: '10.20.0.0/16'
+  },
+  dn: {
+    name: 'Đà Nẵng (Logistics)', edge: 'DANANG-EDGE-RTR01', edgeShort: 'DANANG-EDGE',
+    c1: 'DANANG-CORE-SW01', c2: 'DANANG-CORE-SW02', asn: 65030,
+    ispaIp: '10.255.3.1', ispbIp: '10.255.3.5',
+    vC1: 'V70 (16K IoT)', vC2: 'V30 V50 V60 V80 V99', vAll: 'ALL 6 VLANS',
+    vlans: [
+      {id:30, grp:30, ip:'10.30.64.2', vip:'10.30.64.1', owner:'c2'},
+      {id:50, grp:50, ip:'10.30.84.2', vip:'10.30.84.1', owner:'c2'},
+      {id:60, grp:60, ip:'10.30.86.2', vip:'10.30.86.1', owner:'c2'},
+      {id:70, grp:70, ip:'10.30.0.2', vip:'10.30.0.1', owner:'c1'},
+      {id:80, grp:80, ip:'10.30.80.2', vip:'10.30.80.1', owner:'c2'},
+      {id:99, grp:99, ip:'10.30.88.2', vip:'10.30.88.1', owner:'c2'}
+    ],
+    lanPrefix: '10.30.0.0/16'
+  }
+};
+
+const simState = {
+  site: 'hcmc',
+  ispa: { hcmc: false, hn: false, dn: false },
+  ispb: { hcmc: false, hn: false, dn: false },
+  tunnel12: false,
+  tunnel13: false,
+  tunnel23: false,
+  coresw01: { hcmc: false, hn: false, dn: false },
+  coresw02: { hcmc: false, hn: false, dn: false },
+  flap: { hcmc: false, hn: false, dn: false },
+  congestion: { hcmc: false, hn: false, dn: false }
+};
+
+let simTimers = [];
+let flapTimer = null;
+let flapPhase = false;
+
+function isSiteIsolated(s){ return !!(simState.ispa[s] && simState.ispb[s]); }
+function isTunnelDown(tun){
+  if(tun === 'tunnel12') return simState.tunnel12 || isSiteIsolated('hcmc') || isSiteIsolated('hn');
+  if(tun === 'tunnel13') return simState.tunnel13 || isSiteIsolated('hcmc') || isSiteIsolated('dn');
+  if(tun === 'tunnel23') return simState.tunnel23 || isSiteIsolated('hn') || isSiteIsolated('dn');
+  return false;
+}
+
+function setSimSite(site){
+  simState.site = site;
+  const s1 = document.getElementById('dash-sim-site');
+  const s2 = document.getElementById('topo-sim-site');
+  if(s1) s1.value = site;
+  if(s2) s2.value = site;
+  updateDashboardUI();
+}
+
+function clearSimTimers(){
+  simTimers.forEach(t => clearTimeout(t));
+  simTimers = [];
+}
+
+function openLogBox(){
+  const box = document.getElementById('failover-log-box');
+  if(box) box.classList.add('show');
+}
+
+function closeLogBox(){
+  const box = document.getElementById('failover-log-box');
+  if(box) box.classList.remove('show');
+}
+
+function addLogEntry(timeStr, message, type = 'info'){
+  const container = document.getElementById('log-entries');
+  if(!container) return;
+  const div = document.createElement('div');
+  div.className = `log-item ${type}`;
+  div.innerHTML = `<div class="log-time">${timeStr}</div><div>${message}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function setTestBadge(id, status){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(status === 'PASS'){
+    el.className = 'badge pass';
+    el.textContent = 'PASS';
+  } else if(status === 'DEGRADED'){
+    el.className = 'badge degraded';
+    el.textContent = 'DEGRADED';
+  } else {
+    el.className = 'badge down';
+    el.textContent = 'FAIL';
+  }
+}
+
+function updateDashboardUI(){
+  const badgeTopo = document.getElementById('sim-status-badge');
+  const badgeDash = document.getElementById('dash-sim-badge');
+  const pill = document.getElementById('sys-status-pill');
+  const site = simState.site;
+
+  // KPI elements
+  const kpiDevCard = document.getElementById('kpi-devices');
+  const kpiTunCard = document.getElementById('kpi-tunnels');
+  const kpiBgpCard = document.getElementById('kpi-bgp');
+  const kpiLacpCard = document.getElementById('kpi-lacp');
+  const kpiRttCard = document.getElementById('kpi-rtt');
+  const kpiBwCard = document.getElementById('kpi-bw');
+  const kpiCpuCard = document.getElementById('kpi-cpu');
+  const kpiTestsCard = document.getElementById('kpi-tests');
+
+  const kpiDevVal = document.querySelector('#kpi-devices .value');
+  const kpiDevLbl = document.querySelector('#kpi-devices .label');
+  const kpiTunVal = document.querySelector('#kpi-tunnels .value');
+  const kpiTunLbl = document.querySelector('#kpi-tunnels .label');
+  const kpiBgpVal = document.querySelector('#kpi-bgp .value');
+  const kpiBgpLbl = document.querySelector('#kpi-bgp .label');
+  const kpiLacpVal = document.querySelector('#kpi-lacp .value');
+  const kpiLacpLbl = document.querySelector('#kpi-lacp .label');
+  const kpiTestsVal = document.querySelector('#kpi-tests .value');
+  const kpiTestsLbl = document.querySelector('#kpi-tests .label');
+
+  // 1. Update BGP, HSRP, SLA tables across ALL 3 sites uniformly
+  let activeBgpPeers = 6;
+  let onlineDevices = 17;
+  let activeLacp = 3;
+  const isolatedSites = [];
+
+  ['hcmc', 'hn', 'dn'].forEach(s => {
+    const info = SITE_INFO[s];
+    const bgpA = document.getElementById(`bgp-${s}-ispa`);
+    const bgpB = document.getElementById(`bgp-${s}-ispb`);
+    const slaRtt = document.getElementById(`sla-${s}-rtt`);
+    const slaTrack = document.getElementById(`sla-${s}-track`);
+    const hsrp1 = document.getElementById(`hsrp-${s}-c1`);
+    const hsrp2 = document.getElementById(`hsrp-${s}-c2`);
+
+    const aDown = simState.ispa[s] || (simState.flap[s] && flapPhase);
+    const bDown = simState.ispb[s];
+    const iso = aDown && bDown;
+    if(iso) isolatedSites.push(info.name);
+
+    if(aDown) activeBgpPeers--;
+    if(bDown) activeBgpPeers--;
+
+    if(bgpA && bgpB){
+      if(iso){
+        bgpA.innerHTML = '<span class="badge down">IDLE (Down)</span>';
+        bgpB.innerHTML = '<span class="badge down">IDLE (Down)</span>';
+      } else if(aDown){
+        bgpA.innerHTML = simState.flap[s]
+          ? '<span class="badge degraded">FLAP (Dampened)</span>'
+          : '<span class="badge down">DOWN / LP 50</span>';
+        bgpB.innerHTML = '<span class="badge primary" style="background:#E8F5EF;color:#19734F">ACTIVE (LP 100 > 50)</span>';
+      } else if(bDown){
+        bgpA.innerHTML = '<span class="badge primary">LP 150 (Primary)</span>';
+        bgpB.innerHTML = '<span class="badge down">DOWN</span>';
+      } else if(simState.congestion[s]){
+        bgpA.innerHTML = '<span class="badge backup">LP 150 (Congested 98%)</span>';
+        bgpB.innerHTML = '<span class="badge backup">LP 100</span>';
+      } else {
+        bgpA.innerHTML = '<span class="badge primary">LP 150 (Primary)</span>';
+        bgpB.innerHTML = '<span class="badge backup">LP 100</span>';
+      }
+    }
+
+    if(slaRtt && slaTrack){
+      if(iso){
+        slaRtt.textContent = 'TIMEOUT';
+        slaTrack.innerHTML = '<span class="badge down">ISOLATED</span>';
+      } else if(aDown){
+        slaRtt.textContent = '4ms (ISP-B)';
+        slaTrack.innerHTML = simState.flap[s]
+          ? '<span class="badge degraded">FLAPPING</span>'
+          : '<span class="badge down">DOWN</span>';
+      } else if(simState.congestion[s]){
+        slaRtt.textContent = '44ms (Drop)';
+        slaTrack.innerHTML = '<span class="badge degraded">HIGH RTT</span>';
+      } else {
+        slaRtt.textContent = (s === 'hn' ? '3ms' : '2ms');
+        slaTrack.innerHTML = '<span class="badge up">UP</span>';
+      }
+    }
+
+    if(simState.coresw01[s]) onlineDevices--;
+    if(simState.coresw02[s]) onlineDevices--;
+    if(simState.coresw01[s] || simState.coresw02[s]) activeLacp--;
+
+    if(hsrp1 && hsrp2){
+      if(simState.coresw01[s] && simState.coresw02[s]){
+        hsrp1.innerHTML = '<span class="badge down">OFFLINE</span>';
+        hsrp2.innerHTML = '<span class="badge down">OFFLINE</span>';
+      } else if(simState.coresw01[s]){
+        hsrp1.innerHTML = '<span class="badge down">OFFLINE</span>';
+        hsrp2.innerHTML = `<span class="badge active" style="background:#FBEAEA;color:#B33232">ACTIVE (${info.vAll})</span>`;
+      } else if(simState.coresw02[s]){
+        hsrp1.innerHTML = `<span class="badge active" style="background:#FBEAEA;color:#B33232">ACTIVE (${info.vAll})</span>`;
+        hsrp2.innerHTML = '<span class="badge down">OFFLINE</span>';
+      } else if(simState.flap[s] && flapPhase){
+        hsrp1.innerHTML = `<span class="badge degraded">JITTER (${info.vC1})</span>`;
+        hsrp2.innerHTML = `<span class="badge degraded">JITTER (${info.vC2})</span>`;
+      } else {
+        hsrp1.innerHTML = `<span class="badge active">${info.vC1}</span>`;
+        hsrp2.innerHTML = `<span class="badge active">${info.vC2}</span>`;
+      }
+    }
+  });
+
+  // 2. Update IPsec Tunnels Table
+  const tunMap = [
+    { key: 'tunnel12', id: 'ipsec-tun12-status', relay: !isTunnelDown('tunnel13') && !isTunnelDown('tunnel23') },
+    { key: 'tunnel13', id: 'ipsec-tun13-status', relay: !isTunnelDown('tunnel12') && !isTunnelDown('tunnel23') },
+    { key: 'tunnel23', id: 'ipsec-tun23-status', relay: !isTunnelDown('tunnel12') && !isTunnelDown('tunnel13') }
+  ];
+  let upTunnels = 0;
+  tunMap.forEach(t => {
+    const el = document.getElementById(t.id);
+    const down = isTunnelDown(t.key);
+    if(!down) upTunnels++;
+    if(el){
+      if(down){
+        el.innerHTML = t.relay
+          ? '<span class="badge down">DOWN (Rerouted)</span>'
+          : '<span class="badge down">DOWN (No Path)</span>';
+      } else {
+        el.innerHTML = '<span class="badge up">UP-ACTIVE</span>';
+      }
+    }
+  });
+
+  // 3. Sync Verification Tests Tab (#panel-tests) & KPI Tests count
+  const anyIspa = simState.ispa.hcmc || simState.ispa.hn || simState.ispa.dn;
+  const anyFlap = simState.flap.hcmc || simState.flap.hn || simState.flap.dn;
+  const anyCong = simState.congestion.hcmc || simState.congestion.hn || simState.congestion.dn;
+  const anyCore = simState.coresw01.hcmc || simState.coresw01.hn || simState.coresw01.dn ||
+                  simState.coresw02.hcmc || simState.coresw02.hn || simState.coresw02.dn;
+  const anyBothCores = (simState.coresw01.hcmc && simState.coresw02.hcmc) ||
+                       (simState.coresw01.hn && simState.coresw02.hn) ||
+                       (simState.coresw01.dn && simState.coresw02.dn);
+
+  const testStatuses = {
+    'test-bgp-01': isolatedSites.length ? 'FAIL' : ((anyIspa || anyFlap) ? 'DEGRADED' : 'PASS'),
+    'test-tun-01': upTunnels < 3 ? (upTunnels === 0 ? 'FAIL' : 'DEGRADED') : 'PASS',
+    'test-tun-02': isolatedSites.length ? 'FAIL' : (upTunnels < 3 ? 'DEGRADED' : 'PASS'),
+    'test-ospf-01': anyBothCores ? 'FAIL' : (anyCore ? 'DEGRADED' : 'PASS'),
+    'test-hsrp-01': anyBothCores ? 'FAIL' : ((anyCore || anyFlap) ? 'DEGRADED' : 'PASS'),
+    'test-lacp-01': activeLacp < 3 ? (anyBothCores ? 'FAIL' : 'DEGRADED') : 'PASS',
+    'test-stp-01': anyBothCores ? 'FAIL' : (anyCore ? 'DEGRADED' : 'PASS'),
+    'test-nat-01': isolatedSites.length ? 'FAIL' : 'PASS',
+    'test-qos-01': anyCong ? 'DEGRADED' : 'PASS',
+    'test-sec-01': 'PASS',
+    'test-sla-01': isolatedSites.length ? 'FAIL' : ((anyIspa || anyFlap) ? 'DEGRADED' : 'PASS')
+  };
+
+  let passCount = 0;
+  Object.keys(testStatuses).forEach(tid => {
+    setTestBadge(tid, testStatuses[tid]);
+    if(testStatuses[tid] === 'PASS') passCount++;
+  });
+
+  // 4. Update Top KPI Cards & Status Badges
+  if(kpiDevCard) kpiDevCard.className = onlineDevices < 17 ? 'kpi err' : 'kpi ok';
+  if(kpiDevVal) kpiDevVal.textContent = `${onlineDevices}/17`;
+  if(kpiDevLbl) kpiDevLbl.textContent = onlineDevices < 17 ? `${onlineDevices}/17 (Node Offline)` : 'Devices Online';
+
+  if(kpiTunCard) kpiTunCard.className = upTunnels === 0 ? 'kpi err' : (upTunnels < 3 ? 'kpi warn' : 'kpi ok');
+  if(kpiTunVal) kpiTunVal.textContent = `${upTunnels}/3`;
+  if(kpiTunLbl) kpiTunLbl.textContent = upTunnels < 3 ? `${upTunnels}/3 UP (Failover)` : 'IPsec Tunnels UP';
+
+  if(kpiBgpCard) kpiBgpCard.className = isolatedSites.length ? 'kpi err' : (activeBgpPeers < 6 ? 'kpi warn' : 'kpi info');
+  if(kpiBgpVal) kpiBgpVal.textContent = `${activeBgpPeers}/6`;
+  if(kpiBgpLbl) kpiBgpLbl.textContent = activeBgpPeers < 6 ? `${activeBgpPeers}/6 Active` : 'BGP Peers Active';
+
+  if(kpiLacpCard) kpiLacpCard.className = activeLacp < 3 ? 'kpi warn' : 'kpi ok';
+  if(kpiLacpVal) kpiLacpVal.textContent = `${activeLacp}/3`;
+  if(kpiLacpLbl) kpiLacpLbl.textContent = activeLacp < 3 ? `${activeLacp}/3 Bundled (Degraded)` : 'LACP Po1 Bundled';
+
+  if(kpiRttCard) kpiRttCard.className = (isolatedSites.length || anyCong) ? 'kpi err' : ((anyIspa || upTunnels < 3 || anyFlap) ? 'kpi warn' : 'kpi info');
+  if(kpiBwCard) kpiBwCard.className = anyCong ? 'kpi err' : ((anyIspa || upTunnels < 3) ? 'kpi warn' : 'kpi info');
+  if(kpiCpuCard) kpiCpuCard.className = (anyCore || anyFlap) ? 'kpi warn' : 'kpi info';
+
+  if(kpiTestsCard) kpiTestsCard.className = passCount < 8 ? 'kpi err' : (passCount < 11 ? 'kpi warn' : 'kpi ok');
+  if(kpiTestsVal) kpiTestsVal.textContent = `${passCount}/11`;
+  if(kpiTestsLbl) kpiTestsLbl.textContent = passCount < 11 ? `${passCount}/11 Passed (Degraded)` : 'Tests Passed';
+
+  let statusText = 'Hệ thống: Bình thường (Normal Baseline)';
+  let statusCls = 'sim-badge';
+  pill.className = 'status-pill';
+  pill.style.color = '#5FD3A0';
+  pill.innerHTML = '<span class="dot"></span> Hệ thống ổn định';
+
+  if(isolatedSites.length){
+    statusCls = 'sim-badge err';
+    statusText = `CÔ LẬP SITE: ${isolatedSites.join(', ')} mất cả 2 ISP!`;
+    pill.style.color = 'var(--err)';
+    pill.innerHTML = `<span class="dot" style="background:var(--err)"></span> Cô lập WAN: ${isolatedSites[0]}`;
+  } else if(anyCore){
+    statusCls = 'sim-badge err';
+    statusText = 'Báo động: Core Switch Offline -> HSRP Failover toàn bộ VLAN';
+    pill.style.color = 'var(--err)';
+    pill.innerHTML = '<span class="dot" style="background:var(--err)"></span> Core Switch Failover Active';
+  } else if(anyCong){
+    statusCls = 'sim-badge warn';
+    statusText = 'Cảnh báo: Tắc nghẽn WAN 98% -> QoS Drop Best-Effort (LLQ giữ 0% loss)';
+    pill.style.color = 'var(--warn)';
+    pill.innerHTML = '<span class="dot" style="background:var(--warn)"></span> WAN Congestion (QoS Active)';
+  } else if(anyFlap){
+    statusCls = 'sim-badge warn';
+    statusText = 'Cảnh báo: Link Flap -> BGP Dampening & HSRP Jitter';
+    pill.style.color = 'var(--warn)';
+    pill.innerHTML = '<span class="dot" style="background:var(--warn)"></span> Link Flapping (Dampened)';
+  } else if(upTunnels < 3){
+    statusCls = 'sim-badge warn';
+    statusText = `Cảnh báo: ${3 - upTunnels} IPsec Tunnel Down -> BGP Reroute Full-Mesh`;
+    pill.style.color = 'var(--warn)';
+    pill.innerHTML = '<span class="dot" style="background:var(--warn)"></span> IPsec Reroute Active';
+  } else if(anyIspa){
+    statusCls = 'sim-badge warn';
+    statusText = 'Cảnh báo: ISP-A Down -> EEM ép chuyển sang ISP-B (< 3s)';
+    pill.style.color = 'var(--warn)';
+    pill.innerHTML = '<span class="dot" style="background:var(--warn)"></span> Failover: ISP-B Active';
+  }
+
+  if(badgeTopo){ badgeTopo.className = statusCls; badgeTopo.textContent = statusText; }
+  if(badgeDash){ badgeDash.className = statusCls; badgeDash.textContent = statusText; }
+
+  // 5. Sync button active states for the currently selected site + global tunnels
+  const btnMap = {
+    ispa: simState.ispa[site] && !simState.ispb[site],
+    dualisp: simState.ispa[site] && simState.ispb[site],
+    tunnel12: simState.tunnel12,
+    tunnel13: simState.tunnel13,
+    tunnel23: simState.tunnel23,
+    core1: simState.coresw01[site],
+    core2: simState.coresw02[site],
+    flap: simState.flap[site],
+    cong: simState.congestion[site]
+  };
+  Object.keys(btnMap).forEach(k => {
+    const bSim = document.getElementById(`btn-sim-${k}`);
+    const bDash = document.getElementById(`btn-dash-${k}`);
+    if(bSim) bSim.classList.toggle('active', !!btnMap[k]);
+    if(bDash) bDash.classList.toggle('active', !!btnMap[k]);
+  });
+
+  tickFluctuations();
+}
+
+function toggleFailover(type, fromAutoDemo = false){
+  clearSimTimers();
+  if(!fromAutoDemo && autoDemoTimer){
+    clearTimeout(autoDemoTimer);
+    autoDemoTimer = null;
+    const bDemo = document.getElementById('btn-auto-demo');
+    if(bDemo) bDemo.textContent = '▶ Auto-Demo';
+  }
+
+  const site = simState.site;
+  const info = SITE_INFO[site];
+
+  openLogBox();
+  const container = document.getElementById('log-entries');
+  container.innerHTML = '';
+
+  if(type === 'ispa'){
+    simState.ispa[site] = !simState.ispa[site];
+    if(!simState.ispa[site]) simState.ispb[site] = false;
+    if(simState.ispa[site]){
+      addSyslog('TRACK', 6, 'STATE', info.edgeShort, `1 ip sla 1 reachability Up -> Down (Target ${info.ispaIp} timeout 3/3)`);
+      addSyslog('HA_EM', 6, 'LOG', info.edgeShort, 'EEM-ISPA-FAIL: Track 1 Down, executing failover sequence');
+      addSyslog('SYS', 5, 'CONFIG_I', info.edgeShort, 'Configured from console by EEM: RM-ISPA-IN set local-pref 150 -> 50');
+      addSyslog('BGP', 5, 'ADJCHANGE', info.edgeShort, `neighbor ${info.ispaIp} (ISP-A) Down (Hold time expired)`);
+      addSyslog('ROUTING', 5, 'BESTPATH', info.edgeShort, `Default route 0.0.0.0/0 switched to ISP-B ${info.ispbIp} (LP 100 > 50)`);
+
+      addLogEntry('T+0.0s', `[${info.name}] Ping probe tới ISP-A (${info.ispaIp}) timeout lần 1`, 'warn');
+      simTimers.push(setTimeout(() => addLogEntry('T+6.0s', `IP SLA retry 3/3 timeout -> Track 1 Down`, 'err'), 400));
+      simTimers.push(setTimeout(() => addLogEntry('T+9.2s', `EEM thực thi: RM-ISPA-IN set local-pref 150 -> 50`, 'warn'), 800));
+      simTimers.push(setTimeout(() => addLogEntry('T+11.5s', `Bestpath 0.0.0.0/0 chuyển sang ISP-B (${info.ispbIp}, LP 100 > 50)`, 'ok'), 1200));
+    } else {
+      addSyslog('TRACK', 6, 'STATE', info.edgeShort, `1 ip sla 1 reachability Down -> Up (Primary ${info.ispaIp} restored)`);
+      addSyslog('BGP', 5, 'ADJCHANGE', info.edgeShort, `neighbor ${info.ispaIp} (ISP-A) Up (LP restored 150)`);
+      addLogEntry('T+0.0s', `[${info.name}] ISP-A phục hồi — Local-Pref khôi phục 150`, 'ok');
+    }
+  } else if(type === 'dualisp'){
+    const nextVal = !(simState.ispa[site] && simState.ispb[site]);
+    simState.ispa[site] = nextVal;
+    simState.ispb[site] = nextVal;
+    if(nextVal){
+      addSyslog('LINK', 3, 'UPDOWN', info.edgeShort, 'Interface GigabitEthernet0/1 (ISP-A) & Gi0/2 (ISP-B) changed state to down');
+      addSyslog('BGP', 5, 'ADJCHANGE', info.edgeShort, `All eBGP peers (${info.ispaIp}, ${info.ispbIp}) Down — WAN Isolated!`);
+      addSyslog('LINEPROTO', 5, 'UPDOWN', info.edgeShort, 'All IPsec VTI Tunnels on this site changed state to down');
+      addLogEntry('T+0.0s', `[${info.name}] MẤT CẢ 2 ĐƯỜNG TRUYỀN ISP-A & ISP-B!`, 'err');
+      addLogEntry('T+1.0s', `Toàn bộ IPsec Tunnel tại ${info.name} ngắt kết nối — Site bị cô lập khỏi WAN!`, 'err');
+    } else {
+      addSyslog('LINK', 3, 'UPDOWN', info.edgeShort, 'Interfaces Gi0/1 & Gi0/2 restored to up; IPsec VTI re-establishing');
+      addLogEntry('T+0.0s', `[${info.name}] Khôi phục kết nối Dual-ISP & IPsec Overlay`, 'ok');
+    }
+  } else if(type === 'tunnel12' || type === 'tunnel13' || type === 'tunnel23'){
+    simState[type] = !simState[type];
+    const tMeta = {
+      tunnel12: { name:'Tunnel12 (HCMC ↔ Hà Nội)', peer:'10.253.12.2', relay:'Đà Nẵng (Tunnel23 + Tunnel13)' },
+      tunnel13: { name:'Tunnel13 (HCMC ↔ Đà Nẵng)', peer:'10.253.13.2', relay:'Hà Nội (Tunnel12 + Tunnel23)' },
+      tunnel23: { name:'Tunnel23 (Hà Nội ↔ Đà Nẵng)', peer:'10.253.23.2', relay:'TP.HCM (Tunnel12 + Tunnel13)' }
+    }[type];
+    if(simState[type]){
+      addSyslog('LINEPROTO', 5, 'UPDOWN', 'WAN-EDGE', `Line protocol on Interface ${type.replace('tunnel','Tunnel')}, changed state to down`);
+      addSyslog('BGP', 5, 'ADJCHANGE', 'WAN-EDGE', `neighbor ${tMeta.peer} Down (${tMeta.name} down)`);
+      addSyslog('BGP', 5, 'REROUTE', 'WAN-EDGE', `Overlay prefixes rerouted via ${tMeta.relay}`);
+      addLogEntry('T+0.0s', `${tMeta.name} bị đứt kết nối`, 'err');
+      simTimers.push(setTimeout(() => addLogEntry('T+1.5s', `BGP Overlay chuyển hướng vòng qua ${tMeta.relay}`, 'ok'), 600));
+    } else {
+      addSyslog('LINEPROTO', 5, 'UPDOWN', 'WAN-EDGE', `Line protocol on Interface ${type.replace('tunnel','Tunnel')}, changed state to up`);
+      addLogEntry('T+0.0s', `${tMeta.name} phục hồi kết nối trực tiếp`, 'ok');
+    }
+  } else if(type === 'coresw01' || type === 'coresw02'){
+    simState[type][site] = !simState[type][site];
+    const deadSw = type === 'coresw01' ? info.c1 : info.c2;
+    const liveSw = type === 'coresw01' ? info.c2 : info.c1;
+    if(simState[type][site]){
+      addSyslog('LINK', 3, 'UPDOWN', liveSw, 'Interface Port-channel1, changed state to down');
+      addSyslog('HSRP', 5, 'STATECHANGE', liveSw, `Standby -> Active (${deadSw} offline, taking over ${info.vAll})`);
+      addLogEntry('T+0.0s', `[${info.name}] ${deadSw} sập nguồn / hỏng phần cứng`, 'err');
+      simTimers.push(setTimeout(() => addLogEntry('T+3.0s', `${liveSw} chiếm quyền HSRP Active cho ${info.vAll}`, 'ok'), 600));
+    } else {
+      addSyslog('HSRP', 5, 'STATECHANGE', liveSw, `${deadSw} online — HSRP Preempt restored load sharing`);
+      addLogEntry('T+0.0s', `[${info.name}] ${deadSw} phục hồi — HSRP cân bằng tải trở lại`, 'ok');
+    }
+  } else if(type === 'flap'){
+    simState.flap[site] = !simState.flap[site];
+    if(flapTimer){ clearInterval(flapTimer); flapTimer = null; flapPhase = false; }
+    if(simState.flap[site]){
+      flapPhase = true;
+      addSyslog('LINK', 3, 'UPDOWN', info.edgeShort, 'Interface GigabitEthernet0/1 flapping (Up/Down instability)');
+      addSyslog('BGP', 4, 'DAMPENING', info.edgeShort, `Suppressing neighbor ${info.ispaIp} (penalty 2150 >= suppress-limit 2000)`);
+      addSyslog('HSRP', 5, 'STATECHANGE', info.c1, 'Frequent Active/Standby transitions detected on Po1');
+      addLogEntry('T+0.0s', `[${info.name}] Kích hoạt Link Flap: BGP Dampening giữ ổn định tuyến & HSRP giật`, 'warn');
+      flapTimer = setInterval(() => {
+        flapPhase = !flapPhase;
+        const stillFlapping = simState.flap.hcmc || simState.flap.hn || simState.flap.dn;
+        if(!stillFlapping){ clearInterval(flapTimer); flapTimer = null; flapPhase = false; return; }
+        addSyslog('LINK', 3, 'UPDOWN', info.edgeShort, `Gi0/1 flap cycle -> ${flapPhase ? 'DOWN (BGP Dampened)' : 'UP (Penalty decaying)'}`);
+        updateDashboardUI();
+        drawTopology();
+      }, 2200);
+    } else {
+      addSyslog('BGP', 5, 'DAMPENING', info.edgeShort, `Unsuppressing neighbor ${info.ispaIp} (penalty below reuse-limit)`);
+      addLogEntry('T+0.0s', `[${info.name}] Hết Link Flap — BGP Dampening giải phóng route`, 'ok');
+    }
+  } else if(type === 'congestion'){
+    simState.congestion[site] = !simState.congestion[site];
+    if(simState.congestion[site]){
+      addSyslog('QOS', 4, 'POLICER_DROP', info.edgeShort, 'Policy PM-WAN-EDGE-QOS class class-default dropped 1,420 pkts (Link 98% saturated)');
+      addSyslog('QOS', 6, 'LLQ_PROTECT', info.edgeShort, 'Class CM-VOICE (20% Priority LLQ) & CM-SIGNALING: 0 drops, jitter < 5ms');
+      addLogEntry('T+0.0s', `[${info.name}] Tắc nghẽn WAN 98%: QoS Drop lớp Best-Effort, bảo vệ 100% Voice/Signal LLQ`, 'warn');
+    } else {
+      addSyslog('QOS', 6, 'CLEAR', info.edgeShort, 'WAN link utilization normalized (< 45%), 0 tail drops');
+      addLogEntry('T+0.0s', `[${info.name}] Lưu lượng WAN trở về mức bình thường`, 'ok');
+    }
+  }
+
+  updateDashboardUI();
+  drawTopology();
+}
+
+function resetAllFailovers(fromAutoDemo = false){
+  clearSimTimers();
+  if(flapTimer){ clearInterval(flapTimer); flapTimer = null; flapPhase = false; }
+  if(!fromAutoDemo && autoDemoTimer){
+    clearTimeout(autoDemoTimer);
+    autoDemoTimer = null;
+    const bDemo = document.getElementById('btn-auto-demo');
+    if(bDemo) bDemo.textContent = '▶ Auto-Demo';
+  }
+  ['hcmc', 'hn', 'dn'].forEach(s => {
+    simState.ispa[s] = false;
+    simState.ispb[s] = false;
+    simState.coresw01[s] = false;
+    simState.coresw02[s] = false;
+    simState.flap[s] = false;
+    simState.congestion[s] = false;
+  });
+  simState.tunnel12 = false;
+  simState.tunnel13 = false;
+  simState.tunnel23 = false;
+
+  addSyslog('SYS', 5, 'RELOAD', 'NOC-ORCHESTRATOR', 'All failover injections cleared — system baseline restored (17/17 Online, 3/3 Tunnels, 6/6 BGP)');
+
+  openLogBox();
+  const container = document.getElementById('log-entries');
+  container.innerHTML = '';
+  addLogEntry('T+0.0s', 'Toàn bộ hệ thống mạng đã được KHÔI PHỤC trạng thái bình thường (Normal Baseline)', 'ok');
+  addLogEntry('T+0.5s', '17/17 Devices Online | 3/3 Tunnels UP | 6/6 BGP Peers Active | 11/11 Tests PASS', 'info');
+
+  updateDashboardUI();
+  drawTopology();
+}
+
+// ══════════════ AUTO-DEMO SCENARIO RUNNER ══════════════
+let autoDemoTimer = null;
+function runAutoDemo(){
+  if(autoDemoTimer){
+    clearTimeout(autoDemoTimer);
+    autoDemoTimer = null;
+  }
+  const btn = document.getElementById('btn-auto-demo');
+  if(btn) btn.textContent = '⏳ Đang Chạy Demo...';
+
+  setSimSite('hcmc');
+  resetAllFailovers(true);
+  addSyslog('DEMO', 6, 'START', 'AUTO-TEST', '=== BẮT ĐẦU CHUỖI KỊCH BẢN TỰ ĐỘNG (AUTO-DEMO) ===');
+
+  autoDemoTimer = setTimeout(() => {
+    addSyslog('DEMO', 5, 'STAGE1', 'AUTO-TEST', '>>> GIAI ĐOẠN 1: Ngắt kết nối ISP-A (Kiểm chứng IP SLA & EEM Auto-Failover < 3s)');
+    toggleFailover('ispa', true);
+
+    autoDemoTimer = setTimeout(() => {
+      addSyslog('DEMO', 5, 'STAGE2', 'AUTO-TEST', '>>> GIAI ĐOẠN 2: Ngắt IPsec Tunnel12 (Kiểm chứng BGP Dynamic Reroute qua Đà Nẵng)');
+      toggleFailover('tunnel12', true);
+
+      autoDemoTimer = setTimeout(() => {
+        addSyslog('DEMO', 5, 'STAGE3', 'AUTO-TEST', '>>> GIAI ĐOẠN 3: Sập nguồn HCMC-CORE-SW01 (HSRP Preempt SW02 gánh 7 VLANs)');
+        toggleFailover('coresw01', true);
+
+        autoDemoTimer = setTimeout(() => {
+          addSyslog('DEMO', 5, 'STAGE4', 'AUTO-TEST', '>>> GIAI ĐOẠN 4: Tắc nghẽn WAN 98% (QoS Drop Best-Effort, giữ LLQ 0% loss)');
+          toggleFailover('congestion', true);
+
+          autoDemoTimer = setTimeout(() => {
+            addSyslog('DEMO', 5, 'STAGE5', 'AUTO-TEST', '>>> GIAI ĐOẠN 5: Khôi phục toàn bộ hạ tầng mạng về Normal Baseline');
+            resetAllFailovers(true);
+            addSyslog('DEMO', 6, 'END', 'AUTO-TEST', '=== HOÀN TẤT CHUỖI KỊCH BẢN AUTO-DEMO THÀNH CÔNG ===');
+            if(btn) btn.textContent = '▶ Auto-Demo';
+            autoDemoTimer = null;
+          }, 4500);
+        }, 4000);
+      }, 4000);
+    }, 4000);
+  }, 2000);
+}
+
+// ══════════════ CISCO IOS SHOW CLI SIMULATOR ══════════════
+const cliHistory = [];
+let cliHistIdx = -1;
+
+function getCliDeviceSite(devId){
+  if(devId.startsWith('hn_')) return 'hn';
+  if(devId.startsWith('dn_')) return 'dn';
+  return 'hcmc';
+}
+
+function updateCliPrompt(){
+  const sel = document.getElementById('cli-device-select');
+  const promptEl = document.getElementById('cli-prompt');
+  if(sel && promptEl){
+    promptEl.textContent = `${sel.options[sel.selectedIndex].text}#`;
+  }
+}
+
+function generateCliOutput(devId, cmdRaw){
+  const cmd = cmdRaw.trim().toLowerCase();
+  const s = getCliDeviceSite(devId);
+  const info = SITE_INFO[s];
+  const isEdge = devId.endsWith('_edge');
+  const aDown = simState.ispa[s] || (simState.flap[s] && flapPhase);
+  const bDown = simState.ispb[s];
+  const iso = isSiteIsolated(s);
+  const cong = simState.congestion[s];
+
+  if(cmd === 'help' || cmd === '?'){
+    return [
+      'Supported Cisco IOS Exec Commands:',
+      '  show ip bgp summary       - BGP neighbor state & prefix counts',
+      '  show standby brief        - HSRPv2 Active/Standby VIP status',
+      '  show crypto session       - IPsec IKEv2/VTI tunnel status',
+      '  show track                - IP SLA tracking object state',
+      '  show ip route             - Routing table & active next-hop',
+      '  show policy-map interface - QoS MQC/LLQ counters & tail drops',
+      '  clear                     - Clear terminal screen'
+    ].join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('bgp')){
+    if(!isEdge) return `% BGP is not enabled on ${info[devId.endsWith('_c1') ? 'c1' : 'c2']} (IGP OSPF Area 0 only).`;
+    const stateA = aDown ? (simState.flap[s] ? 'Idle (Damp)' : 'Idle       ') : '12         ';
+    const stateB = bDown ? 'Idle       ' : '12         ';
+    const tunPeers = {
+      hcmc: [
+        { ip:'10.253.12.2', as:'65020', up: !isTunnelDown('tunnel12') },
+        { ip:'10.253.13.2', as:'65030', up: !isTunnelDown('tunnel13') }
+      ],
+      hn: [
+        { ip:'10.253.12.1', as:'65010', up: !isTunnelDown('tunnel12') },
+        { ip:'10.253.23.2', as:'65030', up: !isTunnelDown('tunnel23') }
+      ],
+      dn: [
+        { ip:'10.253.13.1', as:'65010', up: !isTunnelDown('tunnel13') },
+        { ip:'10.253.23.1', as:'65020', up: !isTunnelDown('tunnel23') }
+      ]
+    }[s];
+    const lines = [
+      `BGP router identifier 10.254.${s === 'hcmc' ? 10 : (s === 'hn' ? 20 : 30)}.1, local AS number ${info.asn}`,
+      'Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd',
+      `${info.ispaIp.padEnd(15)} 4        65100   14210   14198       84    0    0 ${aDown ? '00:00:14' : '04:18:22'} ${stateA} (LP ${aDown ? '50' : '150'})`,
+      `${info.ispbIp.padEnd(15)} 4        65101   14195   14190       84    0    0 ${bDown ? '00:00:10' : '04:18:20'} ${stateB} (LP 100)`
+    ];
+    tunPeers.forEach(p => {
+      lines.push(`${p.ip.padEnd(15)} 4        ${p.as}    8420    8412       84    0    0 ${p.up ? '04:15:09' : '00:00:08'} ${p.up ? '6          ' : 'Idle       '}`);
+    });
+    return lines.join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('standby')){
+    const isSw1 = devId.endsWith('_c1') || isEdge;
+    const swDead = isSw1 ? simState.coresw01[s] : simState.coresw02[s];
+    const peerDead = isSw1 ? simState.coresw02[s] : simState.coresw01[s];
+    if(swDead && !isEdge) return `% Device ${isSw1 ? info.c1 : info.c2} is OFFLINE (Hardware failure simulated).`;
+    const rows = [
+      'Interface   Grp  Pri P State   Active          Standby         Virtual IP',
+      '                     (v2)'
+    ];
+    info.vlans.forEach(v => {
+      let state = 'Standby';
+      let activeIp = 'local';
+      let standbyIp = 'unknown';
+      const isPrimaryOwner = (isSw1 && v.owner === 'c1') || (!isSw1 && v.owner === 'c2');
+      if(peerDead){
+        state = 'Active ';
+        activeIp = 'local';
+        standbyIp = 'unknown';
+      } else if(isPrimaryOwner){
+        state = (simState.flap[s] && flapPhase) ? 'Speak  ' : 'Active ';
+        activeIp = 'local';
+        standbyIp = v.ip.replace(/\.2$/, '.3');
+      } else {
+        state = 'Standby';
+        activeIp = v.ip;
+        standbyIp = 'local';
+      }
+      rows.push(`Vl${String(v.id).padEnd(9)} ${String(v.grp).padEnd(4)} ${isPrimaryOwner ? '110' : '100'} P ${state} ${activeIp.padEnd(15)} ${standbyIp.padEnd(15)} ${v.vip}`);
+    });
+    return rows.join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('crypto')){
+    if(!isEdge) return `% Crypto IPsec VTI is configured on ${info.edge}, not on switch.`;
+    const tList = {
+      hcmc: [{n:'Tunnel12', p:'10.255.2.2', k:'tunnel12'}, {n:'Tunnel13', p:'10.255.3.2', k:'tunnel13'}],
+      hn:   [{n:'Tunnel12', p:'10.255.1.2', k:'tunnel12'}, {n:'Tunnel23', p:'10.255.3.2', k:'tunnel23'}],
+      dn:   [{n:'Tunnel13', p:'10.255.1.2', k:'tunnel13'}, {n:'Tunnel23', p:'10.255.2.2', k:'tunnel23'}]
+    }[s];
+    const out = ['Crypto session current status\n'];
+    tList.forEach(t => {
+      const down = isTunnelDown(t.k);
+      out.push(`Interface: ${t.n}`);
+      out.push(`Profile: IKEV2-PROF-TVI`);
+      out.push(`Session status: ${down ? 'DOWN-IDLE' : 'UP-ACTIVE'}`);
+      out.push(`Peer: ${t.p} port 500`);
+      out.push(`  IKEv2 SA: local ${s === 'hcmc' ? '10.255.1.2' : (s === 'hn' ? '10.255.2.2' : '10.255.3.2')}/500 remote ${t.p}/500 ${down ? 'INACTIVE' : 'Active'}`);
+      out.push(`  IPSEC FLOW: permit ip 0.0.0.0/0 0.0.0.0/0 ${down ? 'Down' : 'Active'} (AES-256-GCM)\n`);
+    });
+    return out.join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('track')){
+    if(!isEdge) return `% IP SLA Track 1 is configured on ${info.edge}.`;
+    return [
+      'Track 1',
+      '  IP SLA 1 reachability',
+      `  Reachability is ${aDown ? 'Down' : 'Up'} (${aDown ? '3 changes, last change 00:00:09' : '1 change, last change 04:18:22'})`,
+      `    Latest operation return code: ${aDown ? 'Timeout' : 'OK'}`,
+      `    Latest RTT (millisecs) ${aDown ? '0 (Target ' + info.ispaIp + ' unreachable)' : (cong ? '44' : '2')}`,
+      '  Tracked by:',
+      '    EEM Applet EEM-ISPA-FAIL'
+    ].join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('ip route')){
+    const defRoute = iso
+      ? '!    0.0.0.0/0 is NOT in table (No valid WAN uplink!)'
+      : (aDown
+          ? `B*   0.0.0.0/0 [20/0] via ${info.ispbIp}, 00:00:12 (ISP-B Active, LP 100 > 50)`
+          : `B*   0.0.0.0/0 [20/0] via ${info.ispaIp}, 04:18:20 (ISP-A Primary, LP 150)`);
+    const lines = [
+      'Codes: C - connected, O - OSPF, B - BGP, * - candidate default\n',
+      defRoute,
+      `O    ${info.lanPrefix} [110/2] via 10.255.${s === 'hcmc' ? 10 : (s === 'hn' ? 20 : 30)}.2, GigabitEthernet0/0`
+    ];
+    if(s !== 'hcmc'){
+      const viaHcmc = isTunnelDown(s === 'hn' ? 'tunnel12' : 'tunnel13')
+        ? (iso ? 'UNREACHABLE (Site Isolated)' : `10.253.23.${s === 'hn' ? 2 : 1} (Rerouted via ${s === 'hn' ? 'Danang' : 'Hanoi'})`)
+        : `10.253.${s === 'hn' ? 12 : 13}.1 (Direct Tunnel)`;
+      lines.push(`B    10.10.0.0/16 [20/0] via ${viaHcmc}`);
+    }
+    if(s !== 'hn'){
+      const viaHn = isTunnelDown(s === 'hcmc' ? 'tunnel12' : 'tunnel23')
+        ? (iso ? 'UNREACHABLE (Site Isolated)' : `10.253.13.${s === 'hcmc' ? 2 : 1} (Rerouted via ${s === 'hcmc' ? 'Danang' : 'HCMC'})`)
+        : `10.253.${s === 'hcmc' ? 12 : 23}.${s === 'hcmc' ? 2 : 1} (Direct Tunnel)`;
+      lines.push(`B    10.20.0.0/16 [20/0] via ${viaHn}`);
+    }
+    if(s !== 'dn'){
+      const viaDn = isTunnelDown(s === 'hcmc' ? 'tunnel13' : 'tunnel23')
+        ? (iso ? 'UNREACHABLE (Site Isolated)' : `10.253.12.${s === 'hcmc' ? 2 : 1} (Rerouted via ${s === 'hcmc' ? 'Hanoi' : 'HCMC'})`)
+        : `10.253.${s === 'hcmc' ? 13 : 23}.2 (Direct Tunnel)`;
+      lines.push(`B    10.30.0.0/16 [20/0] via ${viaDn}`);
+    }
+    return lines.join('\n');
+  }
+
+  if(cmd.startsWith('sh') && cmd.includes('policy-map')){
+    const intf = aDown ? 'GigabitEthernet0/2' : 'GigabitEthernet0/1';
+    return [
+      ` ${intf}`,
+      '  Service-policy output: PM-WAN-EDGE-QOS',
+      '    Class-map: CM-VOICE (match-any) [Priority LLQ 20%]',
+      `      ${cong ? '18420' : '4120'} packets, ${cong ? '2104000' : '494400'} bytes`,
+      '      5 minute offered rate 124000 bps, drop rate 0 bps  <-- 0% LOSS GUARANTEED',
+      '    Class-map: CM-SIGNAL (match-any) [Bandwidth 10%]',
+      '      2110 packets, 198340 bytes, drop rate 0 bps',
+      '    Class-map: class-default (match-any) [Fair-Queue Best-Effort]',
+      `      ${cong ? '984210' : '142100'} packets, 5 minute offered rate ${cong ? '98400000' : '32100000'} bps, drop rate ${cong ? '12450000 bps (TAIL DROP!)' : '0 bps'}`
+    ].join('\n');
+  }
+
+  return `% Invalid input or unsupported command: "${cmdRaw}". Type "help" for supported show commands.`;
+}
+
+function execCliCmd(cmdText){
+  const screen = document.getElementById('cli-screen');
+  const sel = document.getElementById('cli-device-select');
+  if(!screen || !sel) return;
+  const cmd = cmdText.trim();
+  if(!cmd) return;
+
+  if(cmd.toLowerCase() === 'clear'){
+    screen.innerHTML = '';
+    return;
+  }
+
+  cliHistory.push(cmd);
+  cliHistIdx = cliHistory.length;
+
+  const devName = sel.options[sel.selectedIndex].text;
+  const output = generateCliOutput(sel.value, cmd);
+
+  const block = document.createElement('div');
+  block.innerHTML = `<div class="cli-entry-cmd">${devName}# ${cmd}</div><pre class="cli-entry-out">${output}</pre>`;
+  screen.appendChild(block);
+  screen.scrollTop = screen.scrollHeight;
+}
+
+const cliInputEl = document.getElementById('cli-input');
+if(cliInputEl){
+  cliInputEl.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){
+      execCliCmd(cliInputEl.value);
+      cliInputEl.value = '';
+    } else if(e.key === 'ArrowUp' && cliHistory.length){
+      cliHistIdx = Math.max(0, cliHistIdx - 1);
+      cliInputEl.value = cliHistory[cliHistIdx];
+      e.preventDefault();
+    } else if(e.key === 'ArrowDown' && cliHistory.length){
+      cliHistIdx = Math.min(cliHistory.length, cliHistIdx + 1);
+      cliInputEl.value = cliHistory[cliHistIdx] || '';
+      e.preventDefault();
+    }
+  });
+}
+
+function getEdgePoint(from, to, curve, t){
+  if(curve){
+    const midX = (from.x + to.x) / 2;
+    const midY = (from.y + to.y) / 2 + curve;
+    const inv = 1 - t;
+    const x = inv * inv * from.x + 2 * inv * t * midX + t * t * to.x;
+    const y = inv * inv * from.y + 2 * inv * t * midY + t * t * to.y;
+    return {x, y};
+  } else {
+    return {
+      x: from.x + (to.x - from.x) * t,
+      y: from.y + (to.y - from.y) * t
+    };
+  }
+}
+
+function drawPackets(animTime){
+  if(!packetsEnabled) return;
+
+  edges.forEach((e, edgeIdx) => {
+    const from = nodeMap[e.from];
+    const to = nodeMap[e.to];
+    if(!from || !to) return;
+
+    // Check layer filter: only show packets on matching layer
+    if(activeLayer !== 'all' && e.layer !== activeLayer) return;
+
+    let count = e.count || 2;
+    let speed = e.speed || 0.35;
+    let color = e.color || '#2F6FDE';
+
+    // Site-aware simulation overrides for packet flow:
+    for(const s of ['hcmc', 'hn', 'dn']){
+      const edgeId = `${s}_edge`;
+      const c1Id = `${s}_c1`;
+      const c2Id = `${s}_c2`;
+      const aDown = simState.ispa[s] || (simState.flap[s] && flapPhase);
+      const bDown = simState.ispb[s];
+      const iso = aDown && bDown;
+
+      if(e.from === 'ispa' && e.to === edgeId){
+        if(aDown) count = 0;
+        else if(simState.congestion[s]){ count = 6; speed = 0.20; color = '#D98A12'; }
+      } else if(e.from === 'ispb' && e.to === edgeId){
+        if(iso || !aDown) count = 0;
+        else { count = 4; speed = 0.48; color = '#1F9D6B'; }
+      }
+
+      if(simState.coresw01[s] && (e.from === c1Id || e.to === c1Id)) count = 0;
+      else if(simState.coresw01[s] && (e.from === c2Id || e.to === c2Id)){ count = Math.min(count + 2, 5); speed *= 1.25; }
+
+      if(simState.coresw02[s] && (e.from === c2Id || e.to === c2Id)) count = 0;
+      else if(simState.coresw02[s] && (e.from === c1Id || e.to === c1Id)){ count = Math.min(count + 2, 5); speed *= 1.25; }
+    }
+
+    // Tunnel overrides & Full-Mesh reroute traffic
+    const t12Down = isTunnelDown('tunnel12');
+    const t13Down = isTunnelDown('tunnel13');
+    const t23Down = isTunnelDown('tunnel23');
+
+    const isT12 = (e.from === 'hcmc_edge' && e.to === 'hn_edge') || (e.from === 'hn_edge' && e.to === 'hcmc_edge');
+    const isT13 = (e.from === 'hcmc_edge' && e.to === 'dn_edge') || (e.from === 'dn_edge' && e.to === 'hcmc_edge');
+    const isT23 = (e.from === 'hn_edge' && e.to === 'dn_edge') || (e.from === 'dn_edge' && e.to === 'hn_edge');
+
+    if(isT12){
+      if(t12Down) count = 0;
+      else if(t13Down || t23Down){ count = 4; speed = 0.45; color = '#D98A12'; }
+    } else if(isT13){
+      if(t13Down) count = 0;
+      else if(t12Down || t23Down){ count = 4; speed = 0.45; color = '#D98A12'; }
+    } else if(isT23){
+      if(t23Down) count = 0;
+      else if(t12Down || t13Down){ count = 4; speed = 0.45; color = '#D98A12'; }
+    }
+
+    if(count <= 0) return;
+
+    const inTrace = (activeTracePath.length > 1 && isEdgeInPath(e.from, e.to, activeTracePath));
+
+    for(let i = 0; i < count; i++){
+      const offset = (i / count);
+      let t = (animTime * speed + offset + edgeIdx * 0.19) % 1.0;
+
+      // Bidirectional flow for normal links (even forward, odd reverse)
+      let actualT = t;
+      if(!inTrace && (i % 2 === 1)){
+        actualT = 1.0 - t;
+      }
+
+      // If in trace, flow in trace direction
+      if(inTrace){
+        const fromIdx = activeTracePath.indexOf(e.from);
+        const toIdx = activeTracePath.indexOf(e.to);
+        if(fromIdx !== -1 && toIdx !== -1 && fromIdx > toIdx){
+          actualT = 1.0 - t;
+        }
+      }
+
+      const pt = getEdgePoint(from, to, e.curve, actualT);
+
+      ctx.save();
+      if(inTrace){
+        // Glowing bright red/white pulse for path trace
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = '#FF2A55';
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FF2A55';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Standard packet dot
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 5;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  });
+}
+
+function drawTopology(animTime = animTimestamp){
+  if(!width || !height || isNaN(width) || isNaN(height) || width <= 10 || height <= 10){
+    const rect = canvas.getBoundingClientRect();
+    const parent = canvas.parentElement;
+    width = rect.width || (parent ? parent.clientWidth : 0) || window.innerWidth || 1200;
+    height = rect.height || (parent ? parent.clientHeight : 0) || (window.innerHeight - 180) || 650;
+  }
   ctx.save();
   ctx.clearRect(0, 0, width, height);
 
@@ -385,10 +2504,95 @@ function drawTopology(){
     const to = nodeMap[e.to];
     if(!from || !to) return;
 
+    let strokeColor = e.color;
+    let strokeWidth = e.width;
+    let strokeDash = (e.style === 'dashed');
+    let edgeLabel = e.label;
+
+    // Site-aware simulation overrides for edges
+    for(const s of ['hcmc', 'hn', 'dn']){
+      const edgeId = `${s}_edge`;
+      const c1Id = `${s}_c1`;
+      const c2Id = `${s}_c2`;
+      const aDown = simState.ispa[s] || (simState.flap[s] && flapPhase);
+      const bDown = simState.ispb[s];
+      const iso = aDown && bDown;
+
+      if(e.from === 'ispa' && e.to === edgeId){
+        if(aDown){
+          strokeColor = simState.flap[s] ? '#E65100' : '#D64545';
+          strokeDash = true;
+          strokeWidth = 3;
+          edgeLabel = simState.flap[s] ? 'Gi0/1 FLAP (Dampened)' : 'Gi0/1 DOWN (Timeout)';
+        } else if(simState.congestion[s]){
+          strokeColor = '#B45309';
+          strokeWidth = 5;
+          edgeLabel = 'Gi0/1 98% (QoS Drop)';
+        }
+      } else if(e.from === 'ispb' && e.to === edgeId){
+        if(bDown){
+          strokeColor = '#D64545';
+          strokeDash = true;
+          strokeWidth = 3;
+          edgeLabel = 'Gi0/2 DOWN';
+        } else if(aDown){
+          strokeColor = '#1F9D6B';
+          strokeDash = false;
+          strokeWidth = 5;
+          edgeLabel = 'Gi0/2 ACTIVE (LP 100 > 50)';
+        }
+      }
+
+      if((simState.coresw01[s] && (e.from === c1Id || e.to === c1Id)) ||
+         (simState.coresw02[s] && (e.from === c2Id || e.to === c2Id))){
+        strokeColor = '#D64545';
+        strokeDash = true;
+        strokeWidth = 2;
+        if((e.from === c1Id && e.to === c2Id) || (e.from === c2Id && e.to === c1Id)) edgeLabel = 'Po1 DOWN';
+      }
+    }
+
+    const t12Down = isTunnelDown('tunnel12');
+    const t13Down = isTunnelDown('tunnel13');
+    const t23Down = isTunnelDown('tunnel23');
+    const isT12 = (e.from === 'hcmc_edge' && e.to === 'hn_edge') || (e.from === 'hn_edge' && e.to === 'hcmc_edge');
+    const isT13 = (e.from === 'hcmc_edge' && e.to === 'dn_edge') || (e.from === 'dn_edge' && e.to === 'hcmc_edge');
+    const isT23 = (e.from === 'hn_edge' && e.to === 'dn_edge') || (e.from === 'dn_edge' && e.to === 'hn_edge');
+
+    if(isT12){
+      if(t12Down){ strokeColor = '#D64545'; strokeDash = true; strokeWidth = 3; edgeLabel = 'Tunnel12 DOWN'; }
+      else if(t13Down || t23Down){ strokeColor = '#D98A12'; strokeDash = false; strokeWidth = 4; }
+    } else if(isT13){
+      if(t13Down){ strokeColor = '#D64545'; strokeDash = true; strokeWidth = 3; edgeLabel = 'Tunnel13 DOWN'; }
+      else if(t12Down || t23Down){ strokeColor = '#D98A12'; strokeDash = false; strokeWidth = 4; }
+    } else if(isT23){
+      if(t23Down){ strokeColor = '#D64545'; strokeDash = true; strokeWidth = 3; edgeLabel = 'Tunnel23 DOWN'; }
+      else if(t12Down || t13Down){ strokeColor = '#D98A12'; strokeDash = false; strokeWidth = 4; }
+    }
+
+    // Layer Filter & Path Trace dimming/highlighting
+    const isEdgeInTrace = (activeTracePath.length > 1 && isEdgeInPath(e.from, e.to, activeTracePath));
+    let isDimmed = false;
+    if(activeLayer !== 'all' && e.layer !== activeLayer){
+      isDimmed = true;
+    }
+    if(activeTracePath.length > 1 && !isEdgeInTrace){
+      isDimmed = true;
+    }
+
+    if(isEdgeInTrace){
+      strokeColor = '#E63946';
+      strokeWidth = Math.max(strokeWidth, 4);
+      strokeDash = false;
+    } else if(isDimmed){
+      strokeColor = 'rgba(160, 175, 195, 0.22)';
+      strokeWidth = 1;
+    }
+
     ctx.save();
-    ctx.strokeStyle = e.color;
-    ctx.lineWidth = e.width;
-    if(e.style === 'dashed'){
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = strokeWidth;
+    if(strokeDash){
       ctx.setLineDash([8, 6]);
     }
 
@@ -402,32 +2606,35 @@ function drawTopology(){
       ctx.stroke();
 
       // Label on curve
-      if(e.label){
+      if(edgeLabel && !isDimmed){
         ctx.setLineDash([]);
-        ctx.fillStyle = e.color;
+        ctx.fillStyle = strokeColor;
         ctx.font = '10px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(e.label, midX, midY - 6);
+        ctx.fillText(edgeLabel, midX, midY - 6);
       }
     } else {
       ctx.moveTo(from.x, from.y);
       ctx.lineTo(to.x, to.y);
       ctx.stroke();
 
-      if(e.label){
+      if(edgeLabel && !isDimmed){
         const midX = (from.x + to.x) / 2;
         const midY = (from.y + to.y) / 2;
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
         ctx.fillRect(midX - 35, midY - 8, 70, 16);
-        ctx.fillStyle = e.color;
+        ctx.fillStyle = strokeColor;
         ctx.font = '9px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(e.label, midX, midY + 4);
+        ctx.fillText(edgeLabel, midX, midY + 4);
       }
     }
     ctx.restore();
   });
+
+  // 1.5 Draw Traveling Packets along Active Links
+  drawPackets(animTime);
 
   // 2. Draw Nodes
   nodes.forEach(n => {
@@ -436,30 +2643,89 @@ function drawTopology(){
     const boxW = 110;
     const boxH = 46;
 
+    let nColor = n.color;
+    let nLabel = n.label;
+    let nSub = n.sub;
+    let dotColor = '#1F9D6B';
+
+    for(const s of ['hcmc', 'hn', 'dn']){
+      const info = SITE_INFO[s];
+      if(simState.coresw01[s] && n.id === `${s}_c1`){
+        nColor = '#A0AAB4';
+        nLabel = 'CORE-SW01 (OFFLINE)';
+        nSub = 'HARDWARE FAILED';
+        dotColor = '#D64545';
+      } else if(simState.coresw01[s] && n.id === `${s}_c2`){
+        nSub = 'Core L3 (HSRP ALL ACTIVE)';
+        nColor = '#8E33B0';
+      } else if(simState.coresw02[s] && n.id === `${s}_c2`){
+        nColor = '#A0AAB4';
+        nLabel = 'CORE-SW02 (OFFLINE)';
+        nSub = 'HARDWARE FAILED';
+        dotColor = '#D64545';
+      } else if(simState.coresw02[s] && n.id === `${s}_c1`){
+        nSub = 'Core L3 (HSRP ALL ACTIVE)';
+        nColor = '#8E33B0';
+      } else if(n.id === `${s}_edge`){
+        if(isSiteIsolated(s)){
+          nColor = '#D64545';
+          nSub = `AS ${info.asn} | WAN ISOLATED`;
+          dotColor = '#D64545';
+        } else if(simState.ispa[s]){
+          nSub = `AS ${info.asn} | ISP-B Active`;
+        } else if(simState.congestion[s]){
+          nSub = `AS ${info.asn} | QoS Drop (98%)`;
+          dotColor = '#D98A12';
+        } else if(simState.flap[s]){
+          nSub = `AS ${info.asn} | BGP Dampened`;
+          dotColor = '#D98A12';
+        }
+      }
+    }
+
+    // Layer Filter & Path Trace dimming/highlighting for Nodes
+    const isNodeInTrace = (activeTracePath.length > 0 && activeTracePath.includes(n.id));
+    let isDimmed = false;
+    if(activeLayer !== 'all' && !(n.layers && n.layers.includes(activeLayer))){
+      isDimmed = true;
+    }
+    if(activeTracePath.length > 0 && !isNodeInTrace){
+      isDimmed = true;
+    }
+
+    if(isDimmed){
+      ctx.globalAlpha = 0.22;
+    }
+
+    if(isNodeInTrace){
+      ctx.shadowColor = 'rgba(230, 57, 70, 0.65)';
+      ctx.shadowBlur = 12;
+    }
+
     // Node Box Body
     ctx.fillStyle = isHover ? '#EEF4FC' : '#FFFFFF';
-    ctx.strokeStyle = n.color;
-    ctx.lineWidth = isHover ? 2 : 1.25;
+    ctx.strokeStyle = isNodeInTrace ? '#E63946' : nColor;
+    ctx.lineWidth = (isHover || isNodeInTrace) ? 2.5 : 1.25;
 
     roundRect(ctx, n.x - boxW/2, n.y - boxH/2, boxW, boxH, 6, true, true);
 
     // Left color accent bar
-    ctx.fillStyle = n.color;
+    ctx.fillStyle = isNodeInTrace ? '#E63946' : nColor;
     roundRect(ctx, n.x - boxW/2, n.y - boxH/2, 5, boxH, {tl:6, bl:6, tr:0, br:0}, true, false);
 
     // Main Label
     ctx.fillStyle = '#0F2A43';
     ctx.font = 'bold 10px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(n.label, n.x + 2, n.y - 4);
+    ctx.fillText(nLabel, n.x + 2, n.y - 4);
 
     // Subtitle Label
-    ctx.fillStyle = n.color;
+    ctx.fillStyle = isNodeInTrace ? '#E63946' : nColor;
     ctx.font = '9px "Segoe UI", sans-serif';
-    ctx.fillText(n.sub, n.x + 2, n.y + 12);
+    ctx.fillText(nSub, n.x + 2, n.y + 12);
 
     // Online status dot
-    ctx.fillStyle = '#1F9D6B';
+    ctx.fillStyle = isNodeInTrace ? '#E63946' : dotColor;
     ctx.beginPath();
     ctx.arc(n.x + boxW/2 - 8, n.y - boxH/2 + 8, 3, 0, Math.PI*2);
     ctx.fill();
@@ -504,15 +2770,19 @@ function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
   if (stroke) ctx.stroke();
 }
 
-// ── Interactive Controls (Drag, Zoom, Hover) ──
+// ── Interactive Controls (Drag, Zoom, Hover, Click, Touch) ──
+let dragDistance = 0;
+
 canvas.addEventListener('mousedown', e => {
   isDragging = true;
+  dragDistance = 0;
   dragStartX = e.clientX - panX;
   dragStartY = e.clientY - panY;
 });
 
 window.addEventListener('mousemove', e => {
   if(isDragging){
+    dragDistance += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
     panX = e.clientX - dragStartX;
     panY = e.clientY - dragStartY;
     drawTopology();
@@ -545,14 +2815,33 @@ window.addEventListener('mousemove', e => {
       const hostRect = canvas.parentElement.getBoundingClientRect();
       tooltip.style.left = (e.clientX - hostRect.left + 14) + 'px';
       tooltip.style.top = (e.clientY - hostRect.top + 14) + 'px';
-      tooltip.innerHTML = `<strong>${hoveredNode.label}</strong><br><span style="color:${hoveredNode.color}">${hoveredNode.sub}</span><br><p style="margin-top:4px;color:#64788C">${hoveredNode.desc}</p>`;
+      tooltip.innerHTML = `<strong>${hoveredNode.label}</strong><br><span style="color:${hoveredNode.color}">${hoveredNode.sub}</span><br><p style="margin-top:4px;color:#64788C">${hoveredNode.desc}</p><p style="margin-top:4px;font-size:10px;color:var(--accent)">👉 Click để xem chi tiết Interfaces & Routing</p>`;
     } else {
       tooltip.style.display = 'none';
     }
   }
 });
 
-window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+
+canvas.addEventListener('click', e => {
+  if(dragDistance > 6) return; // Ignore drag release
+  const rect = canvas.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+  const worldX = (mouseX - (width/2 + panX)) / zoom;
+  const worldY = (mouseY - (height/2 + panY)) / zoom;
+
+  for(let i = nodes.length - 1; i >= 0; i--){
+    const n = nodes[i];
+    if(Math.abs(worldX - n.x) <= 55 && Math.abs(worldY - n.y) <= 23){
+      openNodeDrawer(n.id);
+      return;
+    }
+  }
+});
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -560,6 +2849,68 @@ canvas.addEventListener('wheel', e => {
   zoom = Math.max(0.4, Math.min(2.5, zoom * zoomFactor));
   drawTopology();
 }, {passive:false});
+
+// Touch interactions for Mobile (1-finger pan, 2-finger pinch-to-zoom, tap)
+let touchStartX = 0, touchStartY = 0;
+let touchStartDist = 0;
+let touchDragDist = 0;
+let isTouchZooming = false;
+
+canvas.addEventListener('touchstart', e => {
+  if(e.touches.length === 1){
+    isTouchZooming = false;
+    touchDragDist = 0;
+    touchStartX = e.touches[0].clientX - panX;
+    touchStartY = e.touches[0].clientY - panY;
+  } else if(e.touches.length === 2){
+    isTouchZooming = true;
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    touchStartDist = Math.hypot(dx, dy);
+  }
+}, {passive:false});
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(e.touches.length === 1 && !isTouchZooming){
+    panX = e.touches[0].clientX - touchStartX;
+    panY = e.touches[0].clientY - touchStartY;
+    touchDragDist += 3;
+    drawTopology();
+  } else if(e.touches.length === 2){
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const curDist = Math.hypot(dx, dy);
+    if(touchStartDist > 0){
+      const factor = curDist / touchStartDist;
+      zoom = Math.max(0.4, Math.min(2.5, zoom * factor));
+      touchStartDist = curDist;
+      drawTopology();
+    }
+  }
+}, {passive:false});
+
+canvas.addEventListener('touchend', e => {
+  if(!isTouchZooming && touchDragDist < 10 && e.changedTouches.length === 1){
+    const touch = e.changedTouches[0];
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = touch.clientX - rect.left;
+    const mouseY = touch.clientY - rect.top;
+    const worldX = (mouseX - (width/2 + panX)) / zoom;
+    const worldY = (mouseY - (height/2 + panY)) / zoom;
+
+    for(let i = nodes.length - 1; i >= 0; i--){
+      const n = nodes[i];
+      if(Math.abs(worldX - n.x) <= 55 && Math.abs(worldY - n.y) <= 23){
+        openNodeDrawer(n.id);
+        break;
+      }
+    }
+  }
+  if(e.touches.length === 0){
+    isTouchZooming = false;
+  }
+});
 
 function resetView(){
   zoom = 0.88;
@@ -570,10 +2921,63 @@ function resetView(){
 function zoomIn(){ zoom = Math.min(2.5, zoom * 1.2); drawTopology(); }
 function zoomOut(){ zoom = Math.max(0.4, zoom * 0.8); drawTopology(); }
 
+// ── Packet Animation Loop with requestAnimationFrame ──
+let packetsEnabled = true;
+let animTimestamp = 0;
+let animReqId = null;
+
+function animateTopology(timestamp){
+  animTimestamp = timestamp * 0.001; // convert ms to seconds
+  const topoView = document.getElementById('view-topology');
+  if(topoView && topoView.classList.contains('active')){
+    if(!width || !height || width <= 10 || canvas.width <= 10){
+      resizeCanvas();
+    }
+    if(packetsEnabled){
+      drawTopology(animTimestamp);
+    }
+  }
+  animReqId = requestAnimationFrame(animateTopology);
+}
+
+function togglePacketAnimation(){
+  packetsEnabled = !packetsEnabled;
+  const btn = document.getElementById('btn-toggle-packets');
+  if(btn){
+    btn.innerHTML = packetsEnabled ? '⏸ Gói tin: Bật' : '▶ Gói tin: Tắt';
+    btn.style.color = packetsEnabled ? 'inherit' : 'var(--muted)';
+  }
+  if(!packetsEnabled){
+    drawTopology(0);
+  }
+}
+
 // Initial startup
 setTimeout(() => {
   resizeCanvas();
+  populateTraceSelects();
   resetView();
+  requestAnimationFrame(animateTopology);
+
+  // Initial sparklines & KPI baseline
+  tickFluctuations();
+  updateDashboardUI();
+  updateCliPrompt();
+  execCliCmd('show ip bgp summary');
+
+  // Initial Syslog entries
+  addSyslog('SYS', 5, 'RELOAD', 'HCMC-EDGE', 'System restarted by reload — Cisco IOS Software (VIOS-ADVENTERPRISEK9-M), Version 15.9(3)M6');
+  addSyslog('LINK', 3, 'UPDOWN', 'HCMC-EDGE', 'Interface GigabitEthernet0/1 (ISP-A), changed state to up');
+  addSyslog('LINK', 3, 'UPDOWN', 'HCMC-EDGE', 'Interface GigabitEthernet0/2 (ISP-B), changed state to up');
+  addSyslog('LINEPROTO', 5, 'UPDOWN', 'HCMC-EDGE', 'Line protocol on Interface Tunnel12, changed state to up');
+  addSyslog('LINEPROTO', 5, 'UPDOWN', 'HCMC-EDGE', 'Line protocol on Interface Tunnel13, changed state to up');
+  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.1 Up (Primary ISP-A AS 65100 session Established)');
+  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.5 Up (Backup ISP-B AS 65101 session Established)');
+  addSyslog('TRACK', 6, 'STATE', 'HCMC-EDGE', '1 ip sla 1 reachability Up (Target 10.255.1.1 RTT=2.1ms)');
+  addSyslog('HSRP', 5, 'STATECHANGE', 'HCMC-CORE-SW01', 'Vlan10 Grp 10 state Standby -> Active (Virtual IP 10.10.48.1)');
+  addSyslog('HSRP', 5, 'STATECHANGE', 'HCMC-CORE-SW01', 'Vlan40 Grp 40 state Standby -> Active (Virtual IP 10.10.0.1)');
+  addSyslog('OSPF', 5, 'ADJCHANGE', 'HCMC-CORE-SW01', 'Process 100, Nbr 10.10.30.2 on Gi0/0/1 from LOADING to FULL, Loading Done');
+  addSyslog('SEC', 6, 'IPACCESSLOGP', 'HCMC-ACC-SW01', 'list ACL-GUEST-ISOLATION denied tcp 10.10.42.55(51200) -> 10.10.32.10(80)');
 }, 100);
 </script>
 </body>
