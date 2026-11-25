@@ -4,13 +4,13 @@ TVI ENTERPRISE NETWORK — FIRST-HOP REDUNDANCY (HSRPv2) LOAD SHARING
 
 --- [HCMC-CORE-SW01] show standby brief ---
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
-Vl10        10   110 P Active  local           10.10.40.3      10.10.40.1
-Vl40        40   110 P Active  local           10.10.44.3      10.10.44.1
-Vl50        50   90  P Standby 10.10.48.3      local           10.10.48.1
-Vl60        60   110 P Active  local           10.10.52.3      10.10.52.1
-Vl70        70   90  P Standby 10.10.56.3      local           10.10.56.1
+Vl10        10   110 P Active  local           10.10.48.3      10.10.48.1
+Vl40        40   110 P Active  local           10.10.0.3       10.10.0.1
+Vl50        50   100   Standby 10.10.40.3      local           10.10.40.1
+Vl60        60   110 P Active  local           10.10.42.3      10.10.42.1
+Vl70        70   100   Standby 10.10.36.3      local           10.10.36.1
 Vl80        80   110 P Active  local           10.10.32.3      10.10.32.1
-Vl99        99   90  P Standby 10.10.45.3      local           10.10.45.1
+Vl99        99   100   Standby 10.10.44.3      local           10.10.44.1
 
 --- [HANOI-CORE-SW01] show standby brief ---
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
