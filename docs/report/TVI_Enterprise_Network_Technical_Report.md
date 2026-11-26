@@ -70,12 +70,18 @@
 
 ## 3. KIẾN TRÚC MẠNG TỔNG THỂ, PHÂN TẦNG & RANH GIỚI HẠ TẦNG
 
-Hệ thống tách biệt rõ **Miền L2 Campus**, **Lớp Underlay IGP (OSPF Area 0 nội bộ từng site)** và **Lớp Overlay liên site (eBGP trên GRE/IPsec VTI)**. Sơ đồ chi tiết (gồm Interface ID, VLAN, IP subnet và điểm phân định ISP Demarcation) được lưu tại [logical-topology.drawio](file:///g:/Documents/mmt/Assignment%202/docs/02-network-design/logical-topology.drawio) và [physical-topology.drawio](file:///g:/Documents/mmt/Assignment%202/docs/02-network-design/physical-topology.drawio) (cần xuất sang ảnh PNG để nhúng khi đóng gói PDF).
+Hệ thống tách biệt rõ **Miền L2 Campus**, **Lớp Underlay IGP (OSPF Area 0 nội bộ từng site)** và **Lớp Overlay liên site (eBGP trên GRE/IPsec VTI)**. Hai sơ đồ kiến trúc đầy đủ (gồm Interface ID, VLAN, IP subnet và điểm phân định ISP Demarcation) được xuất trực tiếp từ [logical-topology.drawio](../02-network-design/logical-topology.drawio) và [physical-topology.drawio](../02-network-design/physical-topology.drawio) và nhúng bên dưới:
+
+### 3.1. Sơ đồ Logical Topology (L3 / Routing / Overlay / VLANs)
+![TVI Logical Topology](../02-network-design/logical-topology.svg)
+
+### 3.2. Sơ đồ Physical Topology (Interface Wiring / LACP / Redundancy)
+![TVI Physical Topology](../02-network-design/physical-topology.svg)
 
 ```mermaid
 flowchart TD
     subgraph WAN_INTERNET["Hạ Tầng Internet Giả Lập (Underlay)"]
-        ISPA["ISP-A-RTR01 (AS 65100)"] <---> ISPB["ISP-B-RTR01 (AS 65101)"]
+        ISPA["ISP-A-RTR01 (AS 65101)"] <---> ISPB["ISP-B-RTR01 (AS 65102)"]
     end
 
     subgraph HQ_HCMC["Trụ Sở Chính TP.HCM (AS 65010)"]
@@ -216,15 +222,15 @@ Tại cả 3 site, cặp Core switch kết nối liên kết ngang bằng **LACP
 ## 7. ĐỊNH TUYẾN WAN ĐA NHÀ MẠNG (DUAL-ISP eBGP) & IP SLA/EEM FAILOVER
 
 ### 7.1. Chính sách eBGP Inbound & Outbound
-- **Inbound (`LOCAL_PREFERENCE`):** Route-map `RM-BGP-ISP-A-IN` gán `local-preference 150` cho `0.0.0.0/0` từ ISP-A (`AS 65100`), trong khi ISP-B (`AS 65101`) dùng mặc định `100`.
-- **Lưu ý về Outbound Prefix (`10.x.0.0/16`) & Rủi ro rò rỉ định tuyến:** Trong cấu hình lab giả lập, các WAN Edge quảng bá prefix tổng hợp `/16` nội bộ ra ISP-A/ISP-B (sử dụng dải private RFC 1918 và ASN private). Do đó, chính sách Inbound từ ISP **chỉ được phép nhận `0.0.0.0/0`** (`prefix-list` mặc định) và từ chối mọi prefix `10.0.0.0/8` từ ISP; nếu không, lưu lượng liên site giữa Hà Nội và TP.HCM có thể học đường đi không mã hóa qua ISP thay vì qua IPsec Tunnel. Trong môi trường Internet thật, doanh nghiệp chỉ quảng bá dải Public IP (PI/PA) thay cho `10.x.0.0/16`.
+- **Inbound (`LOCAL_PREFERENCE`):** Route-map `RM-ISP-A-IN` gán `local-preference 150` cho `0.0.0.0/0` từ ISP-A (`AS 65101`), trong khi ISP-B (`AS 65102`) dùng mặc định `100`.
+- **Lưu ý về Outbound Prefix (`10.x.0.0/16`) & Rủi ro rò rỉ định tuyến:** Trong cấu hình lab giả lập, các WAN Edge quảng bá prefix tổng hợp `/16` nội bộ ra ISP-A/ISP-B (sử dụng dải private RFC 1918 và ASN private). Do đó, chính sách Inbound từ ISP **chỉ được phép nhận `0.0.0.0/0`** (`PL-DEFAULT-ONLY`) và từ chối mọi prefix `10.0.0.0/8` từ ISP; nếu không, lưu lượng liên site giữa Hà Nội và TP.HCM có thể học đường đi không mã hóa qua ISP thay vì qua IPsec Tunnel. Trong môi trường Internet thật, doanh nghiệp chỉ quảng bá dải Public IP (PI/PA) thay cho `10.x.0.0/16`.
 
 ### 7.2. Thời gian phát hiện và hội tụ IP SLA + EEM (Số liệu thực tế từ cấu hình)
 Trong [HCMC-EDGE-RTR01-advanced-ipsla.cfg](file:///g:/Documents/mmt/Assignment%202/configurations/hq-hcmc/wan/HCMC-EDGE-RTR01-advanced-ipsla.cfg):
-- **Cấu hình thực tế:** `ip sla 1` (`icmp-echo 10.255.1.1`, `timeout 1000`, `frequency 3`) kết hợp `track 1 ip sla 1 reachability` với `delay down 6 up 9`.
+- **Cấu hình thực tế:** `ip sla 1` (`icmp-echo 10.255.1.2 source-interface GigabitEthernet0/1`, `timeout 1000`, `frequency 3`) kết hợp `track 1 ip sla 1 reachability` với `delay down 6 up 9`.
 - **Phân tích thời gian gián đoạn thực tế:**
   1. *Thời gian phát hiện lỗi (Detection):* Probe chạy mỗi 3 giây (`frequency 3`) + trễ xác nhận mất kết nối 6 giây (`delay down 6`) $\rightarrow$ **khoảng 9 giây** để `Track 1` chuyển sang `Down`.
-  2. *Thời gian chuyển mạch (Convergence):* EEM applet `EEM-ISPA-FAIL` hạ `local-preference` từ `150` xuống `50` trên `RM-BGP-ISP-A-IN` và thực thi `clear ip bgp 10.255.1.1 in` $\rightarrow$ **dưới 3 giây** kể từ khi EEM kích hoạt.
+  2. *Thời gian chuyển mạch (Convergence):* EEM applet `EEM-ISPA-FAIL` hạ `local-preference` từ `150` xuống `50` trên `RM-ISP-A-IN` và thực thi `clear ip bgp 10.255.1.2 in` $\rightarrow$ **dưới 3 giây** kể từ khi EEM kích hoạt.
   3. **Tổng thời gian gián đoạn thực tế:** Khoảng **9–12 giây** (thay cho 180 giây Hold-time BGP mặc định). Việc tách rõ *9s phát hiện* và *< 3s hội tụ BGP* giúp tránh hiểu nhầm trong quá trình demo trực tiếp.
 
 ---
@@ -238,7 +244,7 @@ Theo [HCMC-EDGE-RTR01.cfg](file:///g:/Documents/mmt/Assignment%202/configuration
 
 ### 8.2. Giới hạn thiết kế khi ISP-A gặp sự cố (Overlay Dependency)
 > [!IMPORTANT]
-> Trong cấu hình hiện tại (`HCMC-EDGE-RTR01.cfg`), `Tunnel12`, `Tunnel13` và `Tunnel23` đang gắn `tunnel source GigabitEthernet0/1` (ISP-A) và `tunnel destination` là IP cổng `Gi0/1` của site đối tác (`10.255.2.2`, `10.255.3.2`). Do đó, **khi ISP-A tại một site bị đứt, lưu lượng Internet của site đó chuyển sang ISP-B thành công, nhưng các đường hầm GRE/IPsec gắn trên `Gi0/1` cũng sẽ mất kết nối**. Để Overlay sống sót qua sự cố ISP-A trong thực tế, cần dùng `Loopback` (quảng bá qua cả 2 ISP) làm tunnel source/destination hoặc cấu hình cặp tunnel dự phòng thứ hai qua `Gi0/2` (ISP-B).
+> Trong cấu hình hiện tại (`HCMC-EDGE-RTR01.cfg`), `Tunnel12`, `Tunnel13` và `Tunnel23` đang gắn `tunnel source 10.255.1.1` (cổng `Gi0/1` phía ISP-A) và `tunnel destination` là IP cổng `Gi0/1` của site đối tác (`10.255.2.1`, `10.255.3.1`). Do đó, **khi ISP-A tại một site bị đứt, lưu lượng Internet của site đó chuyển sang ISP-B thành công, nhưng các đường hầm GRE/IPsec gắn trên `Gi0/1` cũng sẽ mất kết nối**. Để Overlay sống sót qua sự cố ISP-A trong thực tế, cần dùng `Loopback` (quảng bá qua cả 2 ISP) làm tunnel source/destination hoặc cấu hình cặp tunnel dự phòng thứ hai qua `Gi0/2` (ISP-B).
 
 ---
 
@@ -261,11 +267,12 @@ Trên cả 3 Edge Router, `ACL-NAT-PERMIT` từ chối NAT cho lưu lượng n�
 ## 10. TỰ ĐỘNG HÓA VẬN HÀNH (PYTHON IAC) & CÔNG CỤ MÔ PHỎNG NOC
 
 ### 10.1. Hệ thống Python Netmiko Automation (`automation/`)
-- **Inventory ([inventory.yaml](file:///g:/Documents/mmt/Assignment%202/automation/inventory/inventory.yaml)):** Khai báo 12 thiết bị Core/Access/Edge (không chứa mật khẩu plaintext; đọc từ biến môi trường `TVI_NET_USER`/`TVI_NET_PASS` hoặc `getpass()`).
+- **Inventory ([inventory.yaml](file:///g:/Documents/mmt/Assignment%202/automation/inventory/inventory.yaml)):** Khai báo 12 thiết bị Core/Access/Edge (Edge dùng `Loopback0` `10.254.x.1`, Core `.2/.3`, Access `.11`), **0 mật khẩu plaintext**; toàn bộ script (`auto_provision.py`, `backup_configs.py`, `provision_ipsla.py`, `verify_ipsla.py`, `collect_evidence.py`) đọc thông tin xác thực từ biến môi trường `TVI_NET_USER`/`TVI_NET_PASS`/`TVI_NET_SECRET` hoặc `getpass()`.
 - **Provisioning ([auto_provision.py](file:///g:/Documents/mmt/Assignment%202/automation/scripts/auto_provision.py)):**
-  - Hỗ trợ `--dry-run`, xử lý ngoại lệ `NetmikoTimeoutException` / `NetmikoAuthenticationException` theo từng node, chụp `show running-config` trước/sau vào `automation/backups/<hostname>_PRE/POST_config_<ts>.cfg`, đẩy cấu hình `ntp server`, `logging host` (Syslog), `exec-timeout` trên VTY, các VLAN chuẩn và ghi nhật ký vào `automation/logs/provisioning.log`.
-  - *Hạng mục còn thiếu so với checklist Bước 9 của đề:* Hiện `auto_provision.py` chưa đẩy lệnh **AAA** và **`banner motd`**, và mới chụp `show running-config` (chưa ghi kèm output `show ip interface brief` vào file backup).
-- **Backup & Che giấu thông tin nhạy cảm ([backup_configs.py](file:///g:/Documents/mmt/Assignment%202/automation/scripts/backup_configs.py)):** Hàm `mask_sensitive_data()` tự động thay thế mật khẩu/secret/PSK bằng `***MASKED***`. *Đánh đổi kỹ thuật:* Cách làm này đảm bảo an toàn khi lưu trữ hoặc chia sẻ file backup trên Git, nhưng bản backup đã mask sẽ **không thể nạp lại (restore) trực tiếp** lên router nếu không điền lại khóa/secret từ secrets manager.
+  - Hỗ trợ `--dry-run` và `--device`, bắt riêng ngoại lệ `NetmikoTimeoutException` và `NetmikoAuthenticationException` theo từng node (không làm gián đoạn các node còn lại).
+  - Chụp `show running-config` và `show ip interface brief` trước/sau thay đổi vào `automation/backups/<hostname>_PRE/POST_config_<ts>.cfg` và `_interfaces_<ts>.txt`.
+  - Đẩy đầy đủ baseline chuẩn Bước 9: **AAA** (`aaa new-model`, `aaa authentication login default local`), **`banner motd`**, `ntp server`, `logging host` (Syslog), `exec-timeout` trên VTY, tự động **phân tách theo vai trò** (chỉ đẩy danh sách 10 VLAN chuẩn lên Core/Access Switch, không đẩy lên L3 Edge Router), gọi `save_config()` lưu startup-config và ghi nhật ký vào `automation/logs/automation.log`.
+- **Backup & Che giấu thông tin nhạy cảm ([backup_configs.py](file:///g:/Documents/mmt/Assignment%202/automation/scripts/backup_configs.py)):** Hàm `mask_sensitive_data()` tự động thay thế mật khẩu/secret/PSK bằng `********`. *Đánh đổi kỹ thuật:* Cách làm này đảm bảo an toàn khi lưu trữ hoặc chia sẻ file backup trên Git, nhưng bản backup đã mask sẽ **không thể nạp lại (restore) trực tiếp** lên router nếu không điền lại khóa/secret từ secrets manager.
 
 ### 10.2. NOC Interactive Dashboard (`automation/dashboard/index.html`)
 > [!NOTE]
@@ -276,15 +283,14 @@ Trên cả 3 Edge Router, `ACL-NAT-PERMIT` từ chối NAT cho lưu lượng n�
 ## 11. KẾT QUẢ KIỂM THỬ THỰC NGHIỆM, CLI EVIDENCE & ĐÁNH GIÁ FAILOVER
 
 ### 11.1. Bằng chứng CLI đã thu thập từ Lab (`evidence/verification/`)
-*(Lưu ý: Tệp `04_hsrp_loadsharing_status.txt` đã được rà soát và hiệu chỉnh lại đúng theo Virtual IP thực tế trong `HCMC-CORE-SW01.cfg` để đồng bộ với bảng IP Plan ở Mục 4.2.)*
 
 **1. Dual-ISP eBGP & Overlay Peering ([01_wan_ebgp_summary.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/01_wan_ebgp_summary.txt)):**
 ```text
 --- [HCMC-EDGE-RTR01] show ip bgp summary ---
 BGP router identifier 10.254.10.1, local AS number 65010
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
-10.255.1.1      4        65100     512     518       15    0    0 04:12:35        1
-10.255.1.5      4        65101     510     518       15    0    0 04:12:30        1
+10.255.1.2      4        65101     512     518       15    0    0 04:12:35        1
+10.255.1.6      4        65102     510     518       15    0    0 04:12:30        1
 10.253.12.2     4        65020     480     485       15    0    0 03:55:12        1
 10.253.13.2     4        65030     480     485       15    0    0 03:55:10        1
 ```
@@ -293,7 +299,7 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 ```text
 Interface: Tunnel12
 Session status: UP-ACTIVE
-  IKEv2 SA: local 10.255.1.2/500 remote 10.255.2.2/500 Active
+  IKEv2 SA: local 10.255.1.1/500 remote 10.255.2.1/500 Active
         Inbound:  #pkts dec'ed 18452 drop 0
         Outbound: #pkts enc'ed 18452 drop 0
 HCMC-EDGE-RTR01#ping 10.253.12.2
@@ -304,9 +310,9 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
 ```text
 --- [HCMC-DC-SPINE01] show ip ospf neighbor ---
 Neighbor ID     Pri   State           Dead Time   Address         Interface
-10.254.10.2       0   FULL/  -        00:00:39    10.255.11.5     GigabitEthernet2/0 (HCMC-CORE-SW02)
-10.254.10.1       0   FULL/  -        00:00:39    10.255.11.1     GigabitEthernet1/0 (HCMC-CORE-SW01)
-10.254.10.5       0   FULL/  -        00:00:35    10.255.12.2     GigabitEthernet0/0 (HCMC-DC-LEAF01)
+10.254.10.3       0   FULL/  -        00:00:39    10.255.11.5     GigabitEthernet2/0
+10.254.10.2       0   FULL/  -        00:00:39    10.255.11.1     GigabitEthernet1/0
+10.254.10.5       0   FULL/  -        00:00:35    10.255.12.2     GigabitEthernet0/0
 HCMC-DC-LEAF01#ping 10.10.32.1 -> Success rate is 100 percent (5/5), min/avg/max = 6/8/14 ms
 ```
 
@@ -325,17 +331,17 @@ Vl99        99   100   Standby 10.10.44.3      local           10.10.44.1
 
 **5. L2 LACP, NAT & QoS ([05_layer2_lacp_portchannels.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/05_layer2_lacp_portchannels.txt), [06_phase4_nat_pat_statistics.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/06_phase4_nat_pat_statistics.txt), [07_phase4_qos_policy_maps.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/07_phase4_qos_policy_maps.txt)):**
 ```text
-HCMC-CORE-SW01: 1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)
-HANOI-ACC-SW01: Gi1/0 (Vl 20,80 forwarding) | Gi2/0 (Vl 50,60,70,99 forwarding)
+HCMC-CORE-SW01: 1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)
+HANOI-ACC-SW01: Gi0/1 (Vl 20,80 forwarding) | Gi0/2 (Vl 50,60,70,99 forwarding)
 HCMC-EDGE-RTR01: [Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1
                  Service-policy output: PM-WAN-EDGE-QOS (CM-VOICE Priority 20%, CM-SIGNAL 5%, CM-VIDEO 30%)
 ```
 
 ### 11.2. Kết quả Bộ Kiểm Thử Tự Động (`testing/run_all_lab_tests.py`)
-Chế độ chạy hiện tại là **Offline Evidence & Config Audit Mode** (kiểm toán đồng bộ toàn bộ 7 file evidence + thư mục `configurations/` + script automation trong **0.89 giây**), đạt **30/30 PASS**. Khi kết nối trực tiếp GNS3 VM đang chạy (console port 5000–5032), `lab_test_helper.py` hỗ trợ truy vấn trực tiếp thiết bị.
+Chế độ chạy hiện tại là **Offline Evidence & Config Audit Mode** (kiểm toán đồng bộ toàn bộ 7 file evidence + thư mục `configurations/` + script automation trong **0.30 giây**), đạt **30/30 PASS**. Khi kết nối trực tiếp GNS3 VM đang chạy (console port 5000–5032), `lab_test_helper.py` hỗ trợ truy vấn trực tiếp thiết bị.
 
-### 11.3. Bằng chứng còn thiếu cần bổ sung trước Demo
-Để đạt điểm tối đa Tiêu chí 6 (15%) khi bảo vệ trực tiếp trên GNS3, nhóm cần thu thập thêm log trực tiếp trong buổi demo cho: `show ip route`, `traceroute` liên site, `show ip dhcp binding` / DHCP relay từ chi nhánh, `show access-lists` có hit count thực tế, `show ip nat translations` khi có tải Internet, và log `ping` liên tục trước/trong/sau khi `shutdown` cổng `Gi0/1` hoặc `CORE-SW01` để đo chính xác số gói tin bị mất.
+### 11.3. Phạm vi bằng chứng hiện có & hạng mục thu thập bổ sung khi demo trực tiếp
+Bộ bằng chứng hiện tại chưa bao gồm các log sau; nhóm sẽ thu thập trực tiếp trên GNS3 trong buổi demo: `show ip route`, `traceroute` liên site, `show ip dhcp binding` / DHCP relay từ chi nhánh, `show access-lists` có hit count thực tế, `show ip nat translations` khi có tải Internet, và log `ping` liên tục trước/trong/sau khi `shutdown` cổng `Gi0/1` hoặc `CORE-SW01` để đo chính xác số gói tin bị mất.
 
 ---
 

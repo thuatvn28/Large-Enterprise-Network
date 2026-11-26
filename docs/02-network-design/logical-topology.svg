@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 10 1520 780" width="1520" height="780" style="background:#ffffff;font-family:Segoe UI,Arial,sans-serif;">
+<defs>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450"/>
+  </marker>
+  <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+  </filter>
+</defs>
+<rect x="540.0" y="40.0" width="560.0" height="130.0" rx="48" ry="48" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2" filter="url(#shadow)"/>
+<text x="820.0" y="62.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">PUBLIC WAN &amp; INTERNET UNDERLAY</text>
+<text x="820.0" y="80.0" text-anchor="middle" font-size="12" font-weight="400" fill="#1e293b">Dual ISP Transit (eBGP AS 65101 / AS 65102)</text>
+<rect x="80.0" y="240.0" width="460.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
+<rect x="80.0" y="240.0" width="460.0" height="44" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
+<text x="310.0" y="258.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HCMC HQ (AS 65010)</text>
+<text x="310.0" y="274.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0f172a">Prefix: 10.10.0.0/16 | 2001:db8:10::/48</text>
+<rect x="600.0" y="240.0" width="440.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
+<rect x="600.0" y="240.0" width="440.0" height="44" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
+<text x="820.0" y="258.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HANOI R&amp;D (AS 65020)</text>
+<text x="820.0" y="274.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0f172a">Prefix: 10.20.0.0/16 | 2001:db8:20::/48</text>
+<rect x="1100.0" y="240.0" width="440.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
+<rect x="1100.0" y="240.0" width="440.0" height="44" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
+<text x="1320.0" y="258.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">DANANG LOGISTICS (AS 65030)</text>
+<text x="1320.0" y="274.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0f172a">Prefix: 10.30.0.0/16 | 2001:db8:30::/48</text>
+<rect x="630.0" y="80.0" width="120.0" height="60.0" rx="8" ry="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="690.0" y="100.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">ISP-A-RTR01</text>
+<text x="690.0" y="114.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">AS 65101</text>
+<text x="690.0" y="128.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">10.254.101.1</text>
+<rect x="890.0" y="80.0" width="120.0" height="60.0" rx="8" ry="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="950.0" y="100.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">ISP-B-RTR01</text>
+<text x="950.0" y="114.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">AS 65102</text>
+<text x="950.0" y="128.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">10.254.102.1</text>
+<rect x="220.0" y="280.0" width="180.0" height="60.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="310.0" y="293.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-EDGE-RTR01</text>
+<text x="310.0" y="307.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Loopback: 10.254.10.1</text>
+<text x="310.0" y="321.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">NAT/PAT Breakout</text>
+<text x="310.0" y="335.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">IPsec Terminator</text>
+<rect x="120.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="200.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-CORE-SW01</text>
+<text x="200.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .2 (Pri VLAN chẵn)</text>
+<text x="200.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="340.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="420.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-CORE-SW02</text>
+<text x="420.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .3 (Pri VLAN lẻ)</text>
+<text x="420.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="120.0" y="510.0" width="170.0" height="60.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="205.0" y="530.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-ACC-SW01</text>
+<text x="205.0" y="544.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">VLAN 10, 40, 50, 60, 70, 99</text>
+<text x="205.0" y="558.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">DHCP Snooping / DAI</text>
+<rect x="350.0" y="510.0" width="150.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="425.0" y="537.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-DC-SPINE01</text>
+<text x="425.0" y="551.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">BGP / OSPF Fabric</text>
+<rect x="350.0" y="620.0" width="150.0" height="50.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="425.0" y="642.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-DC-LEAF01</text>
+<text x="425.0" y="656.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">DC Services / VTEP Target</text>
+<rect x="340.0" y="690.0" width="170.0" height="50.0" rx="8" ry="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="425.0" y="705.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">CENTRAL SERVICES</text>
+<text x="425.0" y="719.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">DHCP Server: 10.10.32.10</text>
+<text x="425.0" y="733.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">DNS Server: 10.10.32.11</text>
+<rect x="730.0" y="280.0" width="180.0" height="60.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="820.0" y="300.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-EDGE-RTR01</text>
+<text x="820.0" y="314.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Loopback: 10.254.20.1</text>
+<text x="820.0" y="328.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Local Breakout / IPsec</text>
+<rect x="630.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="710.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-CORE-SW01</text>
+<text x="710.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .2 (Pri VLAN 20,80)</text>
+<text x="710.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="850.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="930.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-CORE-SW02</text>
+<text x="930.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .3 (Pri VLAN 50,60,70)</text>
+<text x="930.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="730.0" y="510.0" width="180.0" height="60.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="820.0" y="530.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-ACC-SW01</text>
+<text x="820.0" y="544.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">VLAN 20 (R&amp;D), 50, 60, 70, 99</text>
+<text x="820.0" y="558.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Relay → 10.10.32.10</text>
+<rect x="1230.0" y="280.0" width="180.0" height="60.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="1320.0" y="300.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-EDGE-RTR01</text>
+<text x="1320.0" y="314.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Loopback: 10.254.30.1</text>
+<text x="1320.0" y="328.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Local Breakout / IPsec</text>
+<rect x="1130.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="1210.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-CORE-SW01</text>
+<text x="1210.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .2 (Pri VLAN 70)</text>
+<text x="1210.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="1350.0" y="390.0" width="160.0" height="60.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="1430.0" y="410.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-CORE-SW02</text>
+<text x="1430.0" y="424.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">HSRP .3 (Pri VLAN 30,50,60)</text>
+<text x="1430.0" y="438.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">OSPF Area 0</text>
+<rect x="1230.0" y="510.0" width="180.0" height="60.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
+<text x="1320.0" y="530.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-ACC-SW01</text>
+<text x="1320.0" y="544.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">VLAN 70 (10k+ IoT), 30, 50, 60</text>
+<text x="1320.0" y="558.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Relay → 10.10.32.10</text>
+<path d="M 310.0 280.0 L 660.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 310.0 280.0 L 920.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 820.0 280.0 L 690.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 820.0 280.0 L 950.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 1320.0 280.0 L 720.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 1320.0 280.0 L 980.0 140.0" fill="none" stroke="#d79b00" stroke-width="2"/>
+<path d="M 400.0 310.0 L 730.0 310.0" fill="none" stroke="#b85450" stroke-width="3" stroke-dasharray="8,5" marker-end="url(#arrow-red)" marker-start="url(#arrow-red)"/>
+<rect x="495.0" y="289.0" width="140.0" height="15" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="565.0" y="300.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b85450">IPsec + eBGP Overlay</text>
+<path d="M 400.0 310.0 L 400.0 210.0 L 1240.0 210.0 L 1230.0 310.0" fill="none" stroke="#b85450" stroke-width="3" stroke-dasharray="8,5" marker-end="url(#arrow-red)" marker-start="url(#arrow-red)"/>
+<rect x="750.0" y="189.0" width="140.0" height="15" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="820.0" y="200.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b85450">IPsec + eBGP Overlay</text>
+</svg>

@@ -50,7 +50,8 @@ class TestRedundancyAndHA(unittest.TestCase):
         out = res["output"]
         # Core1 should be Active for Vlan10, Vlan40, Vlan60, Vlan80
         self.assertIn("Active", out, "No Active HSRP groups on Core1")
-        self.assertIn("10.10.40.1", out, "Vlan10 VIP 10.10.40.1 missing")
+        self.assertIn("10.10.48.1", out, "Vlan10 VIP 10.10.48.1 missing")
+        self.assertIn("10.10.40.1", out, "Vlan50 VIP 10.10.40.1 missing")
         self.assertIn("10.10.32.1", out, "Vlan80 VIP 10.10.32.1 missing")
         
         # Verify preempt is configured in Core switch

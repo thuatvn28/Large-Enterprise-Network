@@ -2,18 +2,17 @@
 
 Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
 
-## Trạng thái hiện tại (cập nhật 2026-11-20)
+## Trạng thái hiện tại (cập nhật 2026-11-26)
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Phase 0 – Yêu cầu, ma trận tương thích giao thức | Xong | `docs/01-requirement-analysis/` |
-| Phase 1 – Kiến trúc, topology, IP/VLAN | Xong | `docs/02-network-design/`, `docs/03-ip-addressing/` |
-| Phase 2 – L2, HSRP, DHCP | Static audit của revision trước | Cấu hình cổng server/SSH vừa được chỉnh; cần chạy lại kiểm tra |
-| Phase 3 – OSPF, BGP, WAN/overlay | Đã chỉnh route OSPF và MP-BGP IPv4/IPv6 | Chưa chạy lại validator hoặc runtime; kiểm tra cú pháp trên image đã chọn |
-| Phase 4 – Security, NAT, QoS, Automation | Kết quả static/mock là revision trước | Chưa chạy lại sau các thay đổi quản trị |
-| **Runtime trên EVE-NG/GNS3** | **0% – chưa chạy** | **Blocker lớn nhất** |
-| Bằng chứng (`evidence/`) | Chưa có | Phụ thuộc runtime |
-| Báo cáo PDF | Chưa hoàn tất | Cần ảnh CLI thật |
+| Phase 1 – Kiến trúc, topology, IP/VLAN | Xong (PASS) | `validate_ip_plan.py`: 34/34 subnets, 0% overlap |
+| Phase 2 – L2, HSRP, DHCP | Xong (PASS) | Đã bổ sung `ip helper-address` HCMC Core & sửa trùng IPv6 DC Spine |
+| Phase 3 – OSPF, BGP, WAN/overlay | Xong (PASS) | `validate_phase3_configs.py`: 42/42 checks PASS; đã sửa IP SLA/EEM (`10.255.x.2`, `RM-ISP-A-IN`) |
+| Phase 4 – Security, NAT, QoS, Automation | Xong (PASS) | `validate_phase4_configs.py`: 51/51 PASS; đã sửa Access DAI/Port-Security, gỡ 100% hardcoded secret, thêm AAA/banner/`automation.log` |
+| **Lab GNS3 (`TVI-Lab.gns3`) & Evidence thật** | **Cần chạy thu log thật trước Demo** | Đã dựng 17 node; cần nâng `HQ-SERVICES-SRV01` (từ VPCS sang IOS/Linux), thêm VPCS client & Cloud/Automation node, rồi chạy `collect_evidence.py` live |
+| Báo cáo PDF (`technical-report.pdf`) | **Cần xuất PDF cuối** | Bản Markdown [TVI_Enterprise_Network_Technical_Report.md](docs/report/TVI_Enterprise_Network_Technical_Report.md) đã đồng bộ; cần nhúng ảnh PNG từ Draw.io + CLI thật và xuất PDF |
 
 > **Nguyên tắc:** kết quả "PASS" hiện nay là kiểm toán tĩnh và mock test, **không phải bằng chứng vận hành**. Rubric (tiêu chí 6, 15%) và demo chỉ chấp nhận CLI output/ảnh chụp từ lab chạy thật. Không ghi "đã kiểm chứng" vào báo cáo cho tới khi có evidence tương ứng. Nếu báo cáo ghi failover thành công mà demo không tái hiện được, điểm xác minh bị trừ tới 10 điểm.
 

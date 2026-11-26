@@ -76,3 +76,8 @@ lab/gns3/**/project-files/captures/
 .idea/
 *.sublime-project
 *.sublime-workspace
+
+# Diagram Backups & Submission Archives
+*.drawio.bkp
+*.pdf.tmp
+TVI_Project_*.zip

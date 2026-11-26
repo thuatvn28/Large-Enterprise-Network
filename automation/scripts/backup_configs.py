@@ -76,30 +76,32 @@ def backup_device(hostname, ip, port=22, timeout=2.0):
     cfg_output = None
     int_output = None
     
-    # Try console/SSH socket connection
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(timeout)
-        s.connect(("127.0.0.1", port if port > 1000 else 22))
-        s.sendall(b"\r\n\r\n")
-        time.sleep(0.3)
-        s.sendall(b"enable\r\nCiscoSecretP@ss123\r\nterminal length 0\r\nshow run\r\n")
-        time.sleep(1.0)
-        chunks = []
-        while True:
-            try:
-                data = s.recv(4096).decode("latin1", errors="ignore")
-                if not data:
+    # Try console/SSH socket connection (credentials from environment only — zero hardcoded secrets)
+    enable_secret = os.environ.get("TVI_NET_SECRET") or os.environ.get("TVI_NET_PASS") or ""
+    if enable_secret:
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(timeout)
+            s.connect(("127.0.0.1", port if port > 1000 else 22))
+            s.sendall(b"\r\n\r\n")
+            time.sleep(0.3)
+            s.sendall(f"enable\r\n{enable_secret}\r\nterminal length 0\r\nshow run\r\n".encode("latin1"))
+            time.sleep(1.0)
+            chunks = []
+            while True:
+                try:
+                    data = s.recv(4096).decode("latin1", errors="ignore")
+                    if not data:
+                        break
+                    chunks.append(data)
+                    if "#" in data:
+                        break
+                except socket.timeout:
                     break
-                chunks.append(data)
-                if "#" in data:
-                    break
-            except socket.timeout:
-                break
-        s.close()
-        cfg_output = "".join(chunks)
-    except:
-        pass
+            s.close()
+            cfg_output = "".join(chunks)
+        except Exception:
+            pass
 
     # If live query was not available, retrieve repo config for offline backup
     if not cfg_output:

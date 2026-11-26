@@ -23,23 +23,23 @@ EVIDENCE_FAILOVER_DIR = REPO_ROOT / "evidence" / "failover"
 CONFIGS_DIR = REPO_ROOT / "configurations"
 
 DEVICE_MAP = {
-    "ISP-A-RTR01":       {"console_port": 5000, "mgt_ip": "10.255.1.1",  "site": "ISP",   "role": "ISP-Core"},
-    "ISP-B-RTR01":       {"console_port": 5002, "mgt_ip": "10.255.1.5",  "site": "ISP",   "role": "ISP-Core"},
-    "HCMC-EDGE-RTR01":   {"console_port": 5004, "mgt_ip": "10.10.44.1",   "site": "HCMC",  "role": "WAN-Edge"},
+    "ISP-A-RTR01":       {"console_port": 5000, "mgt_ip": "10.255.1.2",  "site": "ISP",   "role": "ISP-Core"},
+    "ISP-B-RTR01":       {"console_port": 5002, "mgt_ip": "10.255.1.6",  "site": "ISP",   "role": "ISP-Core"},
+    "HCMC-EDGE-RTR01":   {"console_port": 5004, "mgt_ip": "10.254.10.1",  "site": "HCMC",  "role": "WAN-Edge"},
     "HCMC-CORE-SW01":    {"console_port": 5006, "mgt_ip": "10.10.44.2",   "site": "HCMC",  "role": "Core-Switch"},
     "HCMC-CORE-SW02":    {"console_port": 5008, "mgt_ip": "10.10.44.3",   "site": "HCMC",  "role": "Core-Switch"},
-    "HCMC-ACC-SW01":     {"console_port": 5010, "mgt_ip": "10.10.44.10",  "site": "HCMC",  "role": "Access-Switch"},
-    "HCMC-DC-SPINE01":   {"console_port": 5012, "mgt_ip": "10.10.44.4",   "site": "HCMC",  "role": "DC-Spine"},
-    "HCMC-DC-LEAF01":    {"console_port": 5014, "mgt_ip": "10.10.44.5",   "site": "HCMC",  "role": "DC-Leaf"},
+    "HCMC-ACC-SW01":     {"console_port": 5010, "mgt_ip": "10.10.44.11",  "site": "HCMC",  "role": "Access-Switch"},
+    "HCMC-DC-SPINE01":   {"console_port": 5012, "mgt_ip": "10.254.10.4",  "site": "HCMC",  "role": "DC-Spine"},
+    "HCMC-DC-LEAF01":    {"console_port": 5014, "mgt_ip": "10.254.10.5",  "site": "HCMC",  "role": "DC-Leaf"},
     "HQ-SERVICES-SRV01": {"console_port": 5016, "mgt_ip": "10.10.32.10",  "site": "HCMC",  "role": "DC-Service"},
-    "HANOI-EDGE-RTR01":  {"console_port": 5018, "mgt_ip": "10.20.44.1",   "site": "Hanoi", "role": "WAN-Edge"},
+    "HANOI-EDGE-RTR01":  {"console_port": 5018, "mgt_ip": "10.254.20.1",  "site": "Hanoi", "role": "WAN-Edge"},
     "HANOI-CORE-SW01":   {"console_port": 5020, "mgt_ip": "10.20.44.2",   "site": "Hanoi", "role": "Core-Switch"},
     "HANOI-CORE-SW02":   {"console_port": 5022, "mgt_ip": "10.20.44.3",   "site": "Hanoi", "role": "Core-Switch"},
-    "HANOI-ACC-SW01":    {"console_port": 5024, "mgt_ip": "10.20.44.10",  "site": "Hanoi", "role": "Access-Switch"},
-    "DANANG-EDGE-RTR01": {"console_port": 5026, "mgt_ip": "10.30.88.1",   "site": "Danang","role": "WAN-Edge"},
+    "HANOI-ACC-SW01":    {"console_port": 5024, "mgt_ip": "10.20.44.11",  "site": "Hanoi", "role": "Access-Switch"},
+    "DANANG-EDGE-RTR01": {"console_port": 5026, "mgt_ip": "10.254.30.1",  "site": "Danang","role": "WAN-Edge"},
     "DANANG-CORE-SW01":  {"console_port": 5028, "mgt_ip": "10.30.88.2",   "site": "Danang","role": "Core-Switch"},
     "DANANG-CORE-SW02":  {"console_port": 5030, "mgt_ip": "10.30.88.3",   "site": "Danang","role": "Core-Switch"},
-    "DANANG-ACC-SW01":   {"console_port": 5032, "mgt_ip": "10.30.88.10",  "site": "Danang","role": "Access-Switch"},
+    "DANANG-ACC-SW01":   {"console_port": 5032, "mgt_ip": "10.30.88.11",  "site": "Danang","role": "Access-Switch"},
 }
 
 _EVIDENCE_CACHE = {}
@@ -83,15 +83,25 @@ def query_live_console(port, cmds, timeout=1.5):
         except:
             pass
             
+        user = os.environ.get("TVI_NET_USER", "")
+        password = os.environ.get("TVI_NET_PASS", "")
+        secret = os.environ.get("TVI_NET_SECRET", password)
+
         if "Username:" in prompt:
-            s.sendall(b"admin\r\n")
+            if not user or not password:
+                s.close()
+                return None
+            s.sendall(f"{user}\r\n".encode("latin1"))
             time.sleep(0.2)
-            s.sendall(b"CiscoSecretP@ss123\r\n")
+            s.sendall(f"{password}\r\n".encode("latin1"))
             time.sleep(0.3)
         elif ">" in prompt:
+            if not secret:
+                s.close()
+                return None
             s.sendall(b"enable\r\n")
             time.sleep(0.2)
-            s.sendall(b"CiscoSecretP@ss123\r\n")
+            s.sendall(f"{secret}\r\n".encode("latin1"))
             time.sleep(0.3)
             
         s.sendall(b"terminal length 0\r\n")

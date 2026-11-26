@@ -61,8 +61,10 @@ class TestNetworkAutomation(unittest.TestCase):
         self.assertTrue(self.payload_file.exists(), "vlan_payload.yaml does not exist")
         payload = load_yaml(self.payload_file)
         
-        # Verify baseline commands
+        # Verify baseline commands (AAA, NTP, Syslog, Banner)
         b_cmds = generate_baseline_commands(payload)
+        self.assertTrue(any("aaa new-model" in cmd for cmd in b_cmds))
+        self.assertTrue(any("banner motd" in cmd for cmd in b_cmds))
         self.assertTrue(any("ntp server" in cmd for cmd in b_cmds))
         self.assertTrue(any("logging host" in cmd for cmd in b_cmds))
         
@@ -85,8 +87,8 @@ class TestNetworkAutomation(unittest.TestCase):
         self.assertNotIn("VerySecretKey!", masked, "Pre-shared key not masked!")
         self.assertIn("********", masked, "Masking placeholder missing")
 
-        # Run backup on HCMC-EDGE-RTR01
-        ok = backup_device("HCMC-EDGE-RTR01", "10.10.44.1")
+        # Run backup on HCMC-EDGE-RTR01 (Loopback0 management IP)
+        ok = backup_device("HCMC-EDGE-RTR01", "10.254.10.1")
         self.assertTrue(ok, "Backup failed for HCMC-EDGE-RTR01")
         
         # Verify backup file created

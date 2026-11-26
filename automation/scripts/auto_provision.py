@@ -27,7 +27,7 @@ BACKUPS_DIR = REPO_ROOT / "automation" / "backups"
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
 
-log_file = LOGS_DIR / "provisioning.log"
+log_file = LOGS_DIR / "automation.log"
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -37,6 +37,21 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger("TVI-AutoProvision")
+
+try:
+    from netmiko import (
+        ConnectHandler,
+        NetmikoTimeoutException,
+        NetmikoAuthenticationException,
+    )
+except ImportError:
+    ConnectHandler = None
+
+    class NetmikoTimeoutException(Exception):
+        pass
+
+    class NetmikoAuthenticationException(Exception):
+        pass
 
 
 def load_yaml(file_path):
@@ -70,13 +85,21 @@ def get_credentials():
 
 
 def generate_baseline_commands(payload):
-    """Generates commands for baseline settings."""
-    cmds = []
+    """Generates commands for baseline settings (AAA, NTP, Syslog, Banner, VTY)."""
+    cmds = [
+        "aaa new-model",
+        "aaa authentication login default local",
+    ]
     baseline = payload.get("baseline_settings", {})
     if "ntp_server" in baseline:
         cmds.append(f"ntp server {baseline['ntp_server']}")
     if "syslog_server" in baseline:
         cmds.append(f"logging host {baseline['syslog_server']}")
+    if "banner" in baseline:
+        banner_line = " ".join(
+            line.strip() for line in str(baseline["banner"]).splitlines() if line.strip()
+        )
+        cmds.append(f"banner motd ^C {banner_line} ^C")
     if "exec_timeout_minutes" in baseline:
         t = baseline["exec_timeout_minutes"]
         cmds.extend([
@@ -96,6 +119,15 @@ def generate_vlan_commands(payload):
         vname = vlan["name"]
         cmds.append(f"vlan {vid}")
         cmds.append(f" name {vname}")
+    return cmds
+
+
+def build_device_commands(device, payload):
+    """Builds role-aware command set (VLANs only pushed to L2/L3 switches)."""
+    cmds = list(generate_baseline_commands(payload))
+    role = str(device.get("role", "")).lower()
+    if "switch" in role or not role:
+        cmds.extend(generate_vlan_commands(payload))
     return cmds
 
 
@@ -148,7 +180,8 @@ def process_device(device, creds, commands_to_push, dry_run=False, connector=Non
         if connector:
             net_connect = connector(device_params)
         else:
-            from netmiko import ConnectHandler
+            if ConnectHandler is None:
+                raise RuntimeError("netmiko is not installed. Run: pip install -r automation/requirements.txt")
             net_connect = ConnectHandler(**device_params)
             net_connect.enable()
 
@@ -161,8 +194,13 @@ def process_device(device, creds, commands_to_push, dry_run=False, connector=Non
         # Step 2: Push commands
         logger.info(f"[{hostname}] Applying {len(commands_to_push)} configuration commands...")
         output = net_connect.send_config_set(commands_to_push)
+        logger.debug(f"[{hostname}] Config output:\n{output}")
 
-        # Step 3: Post-change backup
+        # Step 3: Save running-config to startup-config
+        if hasattr(net_connect, "save_config"):
+            net_connect.save_config()
+
+        # Step 4: Post-change backup
         logger.info(f"[{hostname}] Capturing post-change running-config...")
         post_cfg = net_connect.send_command("show running-config")
         post_int = net_connect.send_command("show ip interface brief")
@@ -171,6 +209,12 @@ def process_device(device, creds, commands_to_push, dry_run=False, connector=Non
         logger.info(f"[{hostname}] SUCCESSFULLY PROVISIONED!")
         return True
 
+    except NetmikoTimeoutException as e:
+        logger.error(f"[{hostname}] TIMEOUT connecting to {ip}: {e}")
+        return False
+    except NetmikoAuthenticationException as e:
+        logger.error(f"[{hostname}] AUTHENTICATION FAILED for {ip}: {e}")
+        return False
     except Exception as e:
         logger.error(f"[{hostname}] FAILED: {str(e)}")
         return False
@@ -205,11 +249,6 @@ def main():
             logger.error(f"Target device {args.device} not found in inventory!")
             sys.exit(1)
 
-    # Compile commands
-    commands = []
-    commands.extend(generate_baseline_commands(payload))
-    commands.extend(generate_vlan_commands(payload))
-
     creds = None
     if not args.dry_run:
         creds = get_credentials()
@@ -218,7 +257,8 @@ def main():
     fail_count = 0
 
     for dev in devices:
-        ok = process_device(dev, creds, commands, dry_run=args.dry_run)
+        dev_commands = build_device_commands(dev, payload)
+        ok = process_device(dev, creds, dev_commands, dry_run=args.dry_run)
         if ok:
             success_count += 1
         else:

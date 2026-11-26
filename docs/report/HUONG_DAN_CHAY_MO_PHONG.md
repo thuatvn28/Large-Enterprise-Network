@@ -69,15 +69,21 @@ Giao diện Dashboard vẫn hoạt động đầy đủ tính năng tương tác
 - **KPI Summary:** Bảng theo dõi 6 chỉ số vận hành tổng thể (17 Devices Online, 3 Tunnels UP, 6 BGP Peers, v.v.).
 - **BGP & IPsec Matrix:** Bảng trạng thái Local-Preference và các đường hầm VPN liên site.
 - **HSRPv2 Matrix:** Ma trận phân chia VLAN Active/Standby giữa các Core Switch.
-- **IP SLA & EEM Failover:** Giám sát thời gian thực probe ISP-A và cơ chế tự động chuyển mạch trong < 3 giây khi mất gói.
+- **IP SLA & EEM Failover:** Giám sát probe ISP-A (`10.255.x.2`) và cơ chế tự động chuyển mạch tổng thời gian **9–12 giây** (phát hiện 9s + chuyển mạch BGP < 3s).
 - **VLAN & Subnet Explorer:** Tra cứu 34 dải subnet theo từng khu vực TP.HCM, Hà Nội, Đà Nẵng.
-- **Test Results:** Bảng kết quả 11 bài kiểm thử tự động đạt 100% PASS.
+- **Test Results:** Bảng kết quả **30/30 bài kiểm thử tự động** đạt 100% PASS (`testing/run_all_lab_tests.py`).
 
 ---
 
 ## 5. CÁC LỆNH TỰ ĐỘNG HÓA HỖ TRỢ (SCRIPTS REFERENCE)
 
-- **Thu thập bằng chứng kiểm thử tự động:**
+Thiết lập biến môi trường xác thực trước khi chạy live (tuyệt đối không hardcode mật khẩu trong code):
+```powershell
+$env:TVI_NET_USER="admin"
+$env:TVI_NET_PASS="<lab_password>"
+```
+
+- **Thu thập bằng chứng kiểm thử trực tiếp từ GNS3:**
   ```powershell
   python automation/scripts/collect_evidence.py
   ```
@@ -88,4 +94,8 @@ Giao diện Dashboard vẫn hoạt động đầy đủ tính năng tương tác
 - **Kiểm tra trạng thái IP SLA:**
   ```powershell
   python automation/scripts/verify_ipsla.py
+  ```
+- **Chạy đẩy baseline & VLAN (thêm `--dry-run` để kiểm thử an toàn):**
+  ```powershell
+  python automation/scripts/auto_provision.py --dry-run
   ```

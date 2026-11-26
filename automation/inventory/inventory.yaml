@@ -6,7 +6,7 @@
 devices:
   # --- HCMC HQ ---
   - hostname: HCMC-EDGE-RTR01
-    ip: 10.10.44.1
+    ip: 10.254.10.1
     site: HCMC-HQ
     role: WAN-Edge
     device_type: cisco_ios
@@ -27,7 +27,7 @@ devices:
     ssh_port: 22
 
   - hostname: HCMC-ACC-SW01
-    ip: 10.10.44.10
+    ip: 10.10.44.11
     site: HCMC-HQ
     role: Access-Switch
     device_type: cisco_ios
@@ -35,7 +35,7 @@ devices:
 
   # --- Hanoi Branch ---
   - hostname: HANOI-EDGE-RTR01
-    ip: 10.20.44.1
+    ip: 10.254.20.1
     site: Hanoi-RND
     role: WAN-Edge
     device_type: cisco_ios
@@ -56,7 +56,7 @@ devices:
     ssh_port: 22
 
   - hostname: HANOI-ACC-SW01
-    ip: 10.20.44.10
+    ip: 10.20.44.11
     site: Hanoi-RND
     role: Access-Switch
     device_type: cisco_ios
@@ -64,7 +64,7 @@ devices:
 
   # --- Da Nang Branch ---
   - hostname: DANANG-EDGE-RTR01
-    ip: 10.30.88.1
+    ip: 10.254.30.1
     site: Danang-Logistics
     role: WAN-Edge
     device_type: cisco_ios
@@ -85,7 +85,7 @@ devices:
     ssh_port: 22
 
   - hostname: DANANG-ACC-SW01
-    ip: 10.30.88.10
+    ip: 10.30.88.11
     site: Danang-Logistics
     role: Access-Switch
     device_type: cisco_ios
