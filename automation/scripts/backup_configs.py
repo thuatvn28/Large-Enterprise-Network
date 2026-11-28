@@ -8,7 +8,7 @@ Features:
 - Timestamped configuration backups into automation/backups/
 - Captures 'show running-config' and 'show ip interface brief'
 - Automatic redaction of passwords, secrets and hashes (Zero Leakage)
-- Graceful offline fallback & fault tolerance
+- Explicit per-device failure handling when a live backup is unavailable
 - Clean audit logging in automation/logs/backup.log
 """
 
@@ -16,9 +16,8 @@ import os
 import sys
 import yaml
 import logging
-import socket
-import time
 import re
+import getpass
 from datetime import datetime
 from pathlib import Path
 
@@ -64,71 +63,73 @@ def load_inventory(path=INVENTORY_PATH):
         return yaml.safe_load(f)
 
 
-def backup_device(hostname, ip, port=22, timeout=2.0):
+def get_credentials():
+    """Read SSH credentials from environment or prompt securely."""
+    username = os.environ.get("TVI_NET_USER") or input("Enter SSH Username: ").strip()
+    password = os.environ.get("TVI_NET_PASS") or getpass.getpass("Enter SSH Password: ")
+    secret = os.environ.get("TVI_NET_SECRET") or password
+    return username, password, secret
+
+
+def backup_device(
+    hostname,
+    ip,
+    port=22,
+    timeout=15,
+    device_type="cisco_ios",
+    creds=None,
+    connector=None,
+):
     """
-    Backs up a single device configuration.
-    Attempts live query first, falls back to saved configs for offline verification.
+    Back up a device over SSH; never substitute repository configs for live output.
     """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     logger.info(f"--- Processing Backup for {hostname} ({ip}) ---")
-    
-    # Check if there is an active console or SSH socket
-    cfg_output = None
-    int_output = None
-    
-    # Try console/SSH socket connection (credentials from environment only — zero hardcoded secrets)
-    enable_secret = os.environ.get("TVI_NET_SECRET") or os.environ.get("TVI_NET_PASS") or ""
-    if enable_secret:
-        try:
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(timeout)
-            s.connect(("127.0.0.1", port if port > 1000 else 22))
-            s.sendall(b"\r\n\r\n")
-            time.sleep(0.3)
-            s.sendall(f"enable\r\n{enable_secret}\r\nterminal length 0\r\nshow run\r\n".encode("latin1"))
-            time.sleep(1.0)
-            chunks = []
-            while True:
-                try:
-                    data = s.recv(4096).decode("latin1", errors="ignore")
-                    if not data:
-                        break
-                    chunks.append(data)
-                    if "#" in data:
-                        break
-                except socket.timeout:
-                    break
-            s.close()
-            cfg_output = "".join(chunks)
-        except Exception:
-            pass
 
-    # If live query was not available, retrieve repo config for offline backup
-    if not cfg_output:
-        config_files = list((REPO_ROOT / "configurations").rglob(f"{hostname}*.cfg"))
-        if config_files:
-            combined = []
-            for cf in config_files:
-                combined.append(f"! === Source: {cf.name} ===\n" + cf.read_text(encoding="utf-8", errors="ignore"))
-            cfg_output = "\n".join(combined)
-            int_output = f"Interface status snapshot for {hostname} (Offline Verified)"
-        else:
-            logger.warning(f"[{hostname}] No configuration found to backup.")
-            return False
+    if creds is None:
+        creds = get_credentials()
+    username, password, secret = creds
+    device_params = {
+        "device_type": device_type,
+        "host": ip,
+        "username": username,
+        "password": password,
+        "secret": secret,
+        "port": port,
+        "timeout": timeout,
+    }
+    net_connect = None
+    try:
+        if connector is None:
+            try:
+                from netmiko import ConnectHandler
+            except ImportError as exc:
+                raise RuntimeError(
+                    "netmiko is not installed. Run: pip install -r automation/requirements.txt"
+                ) from exc
+            connector = ConnectHandler
 
-    # Mask sensitive credentials
-    sanitized_cfg = mask_sensitive_data(cfg_output)
-    
-    # Save files
-    cfg_file = BACKUPS_DIR / f"{hostname}_config_{timestamp}.cfg"
-    cfg_file.write_text(sanitized_cfg, encoding="utf-8")
-    
-    if int_output:
+        net_connect = connector(**device_params)
+        if hasattr(net_connect, "enable"):
+            net_connect.enable()
+
+        cfg_output = net_connect.send_command("show running-config")
+        int_output = net_connect.send_command("show ip interface brief")
+        if not cfg_output.strip() or not int_output.strip():
+            raise RuntimeError(f"{hostname} returned empty backup command output.")
+
+        cfg_file = BACKUPS_DIR / f"{hostname}_config_{timestamp}.cfg"
         int_file = BACKUPS_DIR / f"{hostname}_interfaces_{timestamp}.txt"
+        cfg_file.write_text(mask_sensitive_data(cfg_output), encoding="utf-8")
         int_file.write_text(int_output, encoding="utf-8")
-        
-    logger.info(f"[{hostname}] Backup saved successfully -> {cfg_file.name}")
-    return True
+        logger.info(f"[{hostname}] Live backup saved successfully -> {cfg_file.name}")
+        return True
+    except Exception as exc:
+        logger.error(f"[{hostname}] Live backup failed: {exc}")
+        return False
+    finally:
+        if net_connect is not None and hasattr(net_connect, "disconnect"):
+            net_connect.disconnect()
 
 
 def run_all_backups():
@@ -136,12 +137,19 @@ def run_all_backups():
     data = load_inventory()
     devices = data.get("devices", [])
     logger.info(f"Loaded {len(devices)} devices from inventory. Starting backups...")
-    
+
+    creds = get_credentials() if devices else None
     success_count = 0
     for dev in devices:
         h = dev["hostname"]
         ip = dev["ip"]
-        if backup_device(h, ip):
+        if backup_device(
+            h,
+            ip,
+            port=dev.get("ssh_port", 22),
+            device_type=dev.get("device_type", "cisco_ios"),
+            creds=creds,
+        ):
             success_count += 1
             
     logger.info(f"Backup job completed: {success_count}/{len(devices)} successful.")
@@ -149,4 +157,5 @@ def run_all_backups():
 
 
 if __name__ == "__main__":
-    run_all_backups()
+    total = len(load_inventory().get("devices", []))
+    sys.exit(0 if run_all_backups() == total else 1)

@@ -31,14 +31,15 @@ class TestNetworkConnectivity(unittest.TestCase):
         # Query HCMC-EDGE-RTR01
         res = query_device(
             "HCMC-EDGE-RTR01",
-            ["ping 10.255.1.1", "ping 10.255.1.5"],
-            evidence_file="01_wan_ebgp_summary.txt"
+            ["ping 10.255.1.2", "ping 10.255.1.6"]
         )
         out = res["output"]
         self.assertTrue(len(out) > 0, "No response or evidence for HCMC-EDGE-RTR01")
-        # In evidence/live, BGP neighbor 10.255.1.1 and 10.255.1.5 are established and UP
-        self.assertIn("10.255.1.1", out, "ISP-A neighbor 10.255.1.1 missing")
-        self.assertIn("10.255.1.5", out, "ISP-B neighbor 10.255.1.5 missing")
+        self.assertGreaterEqual(
+            out.count("Success rate is 100 percent"),
+            2,
+            "Both ISP transit links must return successful ping results.",
+        )
         print(f"  [PASS] T-CONN-01: WAN Transit P2P verified ({res['mode']} mode)")
 
     def test_conn_02_ipsec_vti_tunnel_reachability(self):
@@ -51,12 +52,23 @@ class TestNetworkConnectivity(unittest.TestCase):
         out = res["output"]
         # Verify Tunnel12 and Tunnel13 are UP-ACTIVE
         self.assertIn("UP-ACTIVE", out, "IPsec session status is not UP-ACTIVE")
+        self.assertIn(
+            "IKEv2 SA: local 10.255.1.1/500 remote 10.255.2.1/500",
+            out,
+            "Tunnel12 underlay endpoints do not match the current edge configuration.",
+        )
+        self.assertIn(
+            "IKEv2 SA: local 10.255.1.1/500 remote 10.255.3.1/500",
+            out,
+            "Tunnel13 underlay endpoints do not match the current edge configuration.",
+        )
         self.assertIn("10.253.12.2", out, "Tunnel 12 (HCMC-Hanoi) ping/target not found")
         self.assertIn("10.253.13.2", out, "Tunnel 13 (HCMC-Danang) ping/target not found")
-        
-        # Verify 100% success rate
-        if "Success rate" in out:
-            self.assertIn("Success rate is 100 percent", out)
+        self.assertGreaterEqual(
+            out.count("Success rate is 100 percent"),
+            2,
+            "Both inter-site tunnel pings must return successful results.",
+        )
         print(f"  [PASS] T-CONN-02: IPsec VTI Tunnels UP & Ping 100% ({res['mode']} mode)")
 
     def test_conn_03_dc_spine_leaf_fabric_reachability(self):
@@ -81,7 +93,7 @@ class TestNetworkConnectivity(unittest.TestCase):
         )
         out = res["output"]
         # In evidence/live, Core SW01 has Active SVIs with .1 VIPs
-        self.assertIn("10.10.40.1", out, "HCMC Vl10 VIP 10.10.40.1 not found in HSRP status")
+        self.assertIn("10.10.0.1", out, "HCMC VLAN 40 VIP 10.10.0.1 not found in HSRP status")
         self.assertIn("10.10.32.1", out, "HCMC Vl80 VIP 10.10.32.1 not found in HSRP status")
         print(f"  [PASS] T-CONN-04: Inter-VLAN Gateway SVIs verified ({res['mode']} mode)")
 
@@ -89,13 +101,15 @@ class TestNetworkConnectivity(unittest.TestCase):
         """T-CONN-05: Verify Central Services Server (DHCP/DNS) reachability."""
         res = query_device(
             "HCMC-CORE-SW01",
-            ["show standby brief"],
-            evidence_file="04_hsrp_loadsharing_status.txt"
+            ["ping 10.10.32.10", "ping 10.10.32.11"],
         )
         out = res["output"]
-        # Verify central server gateway 10.10.32.1 is present in HSRP table
-        self.assertIn("10.10.32.1", out, "Server gateway 10.10.32.1 not found")
-        print(f"  [PASS] T-CONN-05: Central Services Server reachability verified ({res['mode']} mode)")
+        self.assertGreaterEqual(
+            out.count("Success rate is 100 percent"),
+            2,
+            "DHCP/DNS server ping results are missing or unsuccessful",
+        )
+        print(f"  [PASS] T-CONN-05: Central services pinged ({res['mode']} mode)")
 
 
 if __name__ == "__main__":

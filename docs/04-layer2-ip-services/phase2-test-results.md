@@ -21,7 +21,7 @@
 | **T-L3-02** | Địa chỉ IPv6 SVI & Gateway | **PASSED (Mathematically Verified)** | Kiểm tra phân cấp IPv6 `/64` và Virtual GW `::1` | `docs/03-ip-addressing/vlan-allocation.md` |
 | **T-FHRP-01**| Cấu hình HSRPv2 Virtual IP & Pri | **PASSED (Static Verified)** | Cấu hình standby v2 group, priority 110/100, preempt đầy đủ | `configurations/` source files |
 | **T-FHRP-02**| Failover chuyển đổi dự phòng HSRP | `PENDING LAB EXECUTION` | Yêu cầu ngắt link vật lý trên EVE-NG/GNS3 để chụp log | Sẽ lưu vào `lab/evidence/phase2/hsrp-failover.png` |
-| **T-DHCP-01**| Cấp phát IP động tại HQ | `PENDING LAB EXECUTION` | Yêu cầu bật máy ảo HQ-SERVICES-SRV01 và client để nhận lease | Sẽ lưu vào `lab/evidence/phase2/dhcp-hq-lease.png` |
+| **T-DHCP-01**| Cấp phát IP động tại HQ | `BLOCKED - SERVICE VM MISSING` | Node `HQ-SERVICES-SRV01` hiện là VPCS placeholder, không phải máy chủ DHCP; cần service VM và client để nhận lease | Chưa có bằng chứng; sau khi bổ sung VM, lưu vào `lab/evidence/phase2/dhcp-hq-lease.png` |
 | **T-DHCP-02**| Cấp phát IP qua DHCP Relay Branch | `PENDING LAB EXECUTION` | Cần có định tuyến inter-site (Phase 3) để gói tin relay thông | Sẽ lưu vào `lab/evidence/phase2/dhcp-relay-branch.png` |
 | **T-DNS-01** | Phân giải tên miền DNS | `PENDING LAB EXECUTION` | Yêu cầu bật dịch vụ BIND/DNS trên server HQ | Sẽ lưu vào `lab/evidence/phase2/dns-resolution.png` |
 | **T-IP-01**  | Kết nối Ping Gateway cục bộ | `PENDING LAB EXECUTION` | Yêu cầu chạy lệnh `ping` từ endpoint thực tế lên Gateway `.1` | Sẽ lưu vào `lab/evidence/phase2/ping-gateway.png` |

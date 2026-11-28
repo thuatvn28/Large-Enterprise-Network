@@ -41,7 +41,7 @@ Tài liệu này hướng dẫn thứ tự các bước nạp cấu hình Layer 
    - Cấu hình `standby version 2`, khai báo Virtual IP `.1` cho IPv4 và `::1` cho IPv6.
    - Cấu hình `standby <id> priority 110` kèm `standby <id> preempt` trên Core Switch chính.
 9. **Bước 9 - Cấu hình DHCP Services:**
-   - Nạp DHCP Pools trên Server tập trung tại HQ (`HQ-SERVICES-SRV01` hoặc cấu hình pool tham chiếu trên router HQ).
+   - Nạp DHCP Pools trên service VM tập trung tại HQ sau khi bổ sung appliance phù hợp. Node GNS3 hiện mang nhãn `HQ-SERVICES-SRV01` là VPCS placeholder; không nạp DHCP server config lên node này.
    - Khai báo `ip helper-address 10.10.32.10` trên toàn bộ các SVI client tại Hanoi và Da Nang.
 
 ---

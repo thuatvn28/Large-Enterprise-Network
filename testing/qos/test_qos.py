@@ -65,6 +65,11 @@ class TestQualityOfService(unittest.TestCase):
         self.assertIn("Class-map: CM-VOICE", out)
         self.assertIn("Class-map: CM-VIDEO", out)
         self.assertIn("Class-map: class-default", out)
+        self.assertRegex(
+            out.lower(),
+            r"\b\d+\s+packets\b",
+            "Policy output has no packet counters; QoS classification has not been demonstrated.",
+        )
         print(f"  [PASS] T-QOS-04: QoS Policy-Map Statistics & Counters verified ({res['mode']} mode)")
 
 

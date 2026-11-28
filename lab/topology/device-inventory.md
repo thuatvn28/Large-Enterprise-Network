@@ -67,7 +67,7 @@ Các link OSPFv3 nội bộ dùng IPv6 link-local để lập láng giềng; pre
 | `HCMC-CORE-SW01` Gi1/0 | `HCMC-DC-SPINE01` Gi0/1 | Routed Link L3 (`10.255.11.0/30`) | OSPF Underlay to DC |
 | `HCMC-CORE-SW02` Gi1/0 | `HCMC-DC-SPINE01` Gi0/2 | Routed Link L3 (`10.255.11.4/30`) | OSPF Underlay to DC |
 | `HCMC-DC-SPINE01` Gi0/0 | `HCMC-DC-LEAF01` Gi0/0 | Routed Link L3 (`10.255.12.0/30`) | Spine-Leaf Fabric Underlay |
-| `HCMC-CORE-SW01` Gi1/1 | `HQ-SERVICES-SRV01` Eth0 | Access VLAN 80 | DHCP Server (`10.10.32.10`), DNS (`10.10.32.11`); SVI gateway remains on the HCMC core pair |
+| `HCMC-CORE-SW01` Gi1/1 | `HQ-SERVICES-SRV01` Eth0 | Access VLAN 80 | VPCS placeholder only; no DHCP/DNS service. Planned addresses `10.10.32.10` (DHCP) and `.11` (DNS) require a service VM/appliance |
 
 ### 2.3. Hanoi R&D Internal Links
 

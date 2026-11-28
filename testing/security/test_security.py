@@ -87,6 +87,11 @@ class TestNetworkSecurity(unittest.TestCase):
         out = res["output"]
         self.assertIn("PHASE 4 NAT/PAT & VPN BYPASS", out)
         self.assertIn("Outside interfaces", out)
+        self.assertRegex(
+            out,
+            r"Total active translations:\s*[1-9]\d*",
+            "No active NAT translations were captured; test internet PAT separately from VPN exemption.",
+        )
         
         cfg = get_all_config_text("HCMC-EDGE-RTR01")
         self.assertIn("ACL-NAT-PERMIT", cfg)

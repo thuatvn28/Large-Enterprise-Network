@@ -131,14 +131,69 @@ def build_device_commands(device, payload):
     return cmds
 
 
+def _context_children(config_lines, context):
+    """Return indented commands under an IOS configuration context."""
+    for index, line in enumerate(config_lines):
+        if line.strip() != context:
+            continue
+        children = set()
+        for child in config_lines[index + 1:]:
+            if child.startswith((" ", "\t")):
+                children.add(child.strip())
+            elif child.strip() and not child.lstrip().startswith("!"):
+                break
+        return children
+    return None
+
+
+def generate_delta_commands(commands, running_config):
+    """Return only desired IOS commands missing from the current configuration."""
+    config_lines = running_config.splitlines()
+    current_global = {
+        line.strip()
+        for line in config_lines
+        if line.strip() and not line.lstrip().startswith("!")
+    }
+    delta = []
+    index = 0
+
+    while index < len(commands):
+        command = commands[index].strip()
+        if command.startswith(("vlan ", "line vty ")):
+            context = command
+            index += 1
+            children = []
+            while index < len(commands) and commands[index][:1].isspace():
+                children.append(commands[index].strip())
+                index += 1
+
+            existing_children = _context_children(config_lines, context)
+            missing_children = [
+                child for child in children
+                if existing_children is None or child not in existing_children
+            ]
+            if missing_children:
+                delta.append(context)
+                delta.extend(f" {child}" for child in missing_children)
+            continue
+
+        if command not in current_global:
+            delta.append(commands[index])
+        index += 1
+
+    return delta
+
+
 def save_backup(hostname, phase_tag, running_cfg, int_brief):
     """Saves timestamped backup files."""
+    from backup_configs import mask_sensitive_data
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     cfg_file = BACKUPS_DIR / f"{hostname}_{phase_tag}_config_{timestamp}.cfg"
     int_file = BACKUPS_DIR / f"{hostname}_{phase_tag}_interfaces_{timestamp}.txt"
 
     with open(cfg_file, "w", encoding="utf-8") as f:
-        f.write(running_cfg)
+        f.write(mask_sensitive_data(running_cfg))
     with open(int_file, "w", encoding="utf-8") as f:
         f.write(int_brief)
 
@@ -191,14 +246,17 @@ def process_device(device, creds, commands_to_push, dry_run=False, connector=Non
         pre_int = net_connect.send_command("show ip interface brief")
         save_backup(hostname, "PRE", pre_cfg, pre_int)
 
-        # Step 2: Push commands
-        logger.info(f"[{hostname}] Applying {len(commands_to_push)} configuration commands...")
-        output = net_connect.send_config_set(commands_to_push)
-        logger.debug(f"[{hostname}] Config output:\n{output}")
+        # Step 2: Push only configuration that is not already present.
+        delta_commands = generate_delta_commands(commands_to_push, pre_cfg)
+        if delta_commands:
+            logger.info(f"[{hostname}] Applying {len(delta_commands)} missing configuration commands...")
+            output = net_connect.send_config_set(delta_commands)
+            logger.debug(f"[{hostname}] Config output:\n{output}")
 
-        # Step 3: Save running-config to startup-config
-        if hasattr(net_connect, "save_config"):
-            net_connect.save_config()
+            if hasattr(net_connect, "save_config"):
+                net_connect.save_config()
+        else:
+            logger.info(f"[{hostname}] Already compliant; skipping configuration push.")
 
         # Step 4: Post-change backup
         logger.info(f"[{hostname}] Capturing post-change running-config...")

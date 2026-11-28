@@ -14,7 +14,6 @@ Provides:
 import os
 import socket
 import time
-import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +42,11 @@ DEVICE_MAP = {
 }
 
 _EVIDENCE_CACHE = {}
+QUERY_MODE_COUNTS = {"LIVE": 0, "EVIDENCE": 0, "CONFIG": 0}
+
+
+class LiveDeviceUnavailable(RuntimeError):
+    """Raised when a live query is required but its GNS3 console is unavailable."""
 
 def get_evidence_text(filename):
     """Loads text evidence file from evidence/verification or failover directory."""
@@ -130,26 +134,36 @@ def query_live_console(port, cmds, timeout=1.5):
     except (socket.error, ConnectionRefusedError, socket.timeout):
         return None
 
-def query_device(hostname, cmds, evidence_file=None):
+def query_device(hostname, cmds, evidence_file=None, require_live=None):
     """
-    Dual-mode query:
-    1. If GNS3 lab is online, query the live console.
-    2. Otherwise, fallback seamlessly to verified evidence log and configuration files.
+    Query the live console, then optionally fall back to saved evidence or config.
     """
+    if require_live is None:
+        require_live = os.environ.get("TVI_REQUIRE_LIVE") == "1"
+
     dev_info = DEVICE_MAP.get(hostname, {})
     port = dev_info.get("console_port")
     
     if port:
         live_out = query_live_console(port, cmds)
         if live_out:
+            QUERY_MODE_COUNTS["LIVE"] += 1
             return {"mode": "LIVE", "output": live_out}
+
+    if require_live:
+        raise LiveDeviceUnavailable(
+            f"Live GNS3 console unavailable for {hostname}; "
+            "start the lab or run without --require-live for an offline audit."
+        )
             
     # Fallback to evidence
     if evidence_file:
         ev_text = get_evidence_text(evidence_file)
         if ev_text:
+            QUERY_MODE_COUNTS["EVIDENCE"] += 1
             return {"mode": "EVIDENCE", "output": ev_text}
             
     # Fallback to config
     cfg_text = get_all_config_text(hostname)
+    QUERY_MODE_COUNTS["CONFIG"] += 1
     return {"mode": "CONFIG", "output": cfg_text}

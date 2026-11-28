@@ -19,14 +19,16 @@ Tài liệu này hướng dẫn chi tiết quy trình khởi động mô phỏng
    ```text
    lab/gns3/project-files/TVI-Lab/TVI-Lab.gns3
    ```
-3. Trên thanh công cụ của GNS3, nhấn nút **Start / Play** (biểu tượng tam giác màu xanh) để khởi động toàn bộ 17 thiết bị mạng:
+3. Trên thanh công cụ của GNS3, nhấn nút **Start / Play** (biểu tượng tam giác màu xanh) để khởi động topology 17 node:
    - **2 Router ISP:** `ISP-A-RTR01`, `ISP-B-RTR01`
    - **3 WAN Edge Routers:** `HCMC-EDGE-RTR01`, `HANOI-EDGE-RTR01`, `DANANG-EDGE-RTR01`
    - **6 Core Switches L3:** Core 01/02 tại TP.HCM, Hà Nội và Đà Nẵng
    - **3 Access Switches L2:** Access 01 tại 3 chi nhánh
    - **2 Data Center Switches:** `HCMC-DC-SPINE01`, `HCMC-DC-LEAF01`
-   - **1 Dịch vụ:** `HQ-SERVICES-SRV01`
+   - **1 VPCS test endpoint:** node đang có nhãn `HQ-SERVICES-SRV01`; đây **không phải** DHCP/DNS server.
 4. Đợi khoảng 1 - 2 phút để hệ thống router/switch boot hoàn tất và các tiến trình định tuyến (eBGP, OSPF, HSRP, IPsec) hội tụ đầy đủ.
+
+> **Giới hạn cần xử lý trước demo:** GNS3 project hiện không có service VM chạy DHCP/DNS. Cấu hình trong `configurations/shared/services/central-dhcp-services.cfg` là mẫu Cisco IOS, không thể nạp lên VPCS. Không trình bày DHCP/DNS/relay là hoạt động cho đến khi thêm service node phù hợp và xác minh lease/query từ client.
 
 ---
 
@@ -66,12 +68,12 @@ Giao diện Dashboard vẫn hoạt động đầy đủ tính năng tương tác
   - **Cuộn chuột (Scroll wheel):** Phóng to / Thu nhỏ mạng lưới.
   - **Di chuột (Hover):** Phát sáng node và hiển thị chi tiết vai trò, ASN, cấu hình HSRP/LACP, IP.
   - **Nhận diện trực quan:** Các đường IPsec VTI hiển thị dạng nét đứt phát sáng xanh lá, liên kết gộp kênh LACP `Po1` hiển thị nét đôi đậm.
-- **KPI Summary:** Bảng theo dõi 6 chỉ số vận hành tổng thể (17 Devices Online, 3 Tunnels UP, 6 BGP Peers, v.v.).
+- **KPI Summary:** Các chỉ số mô phỏng (17 node, tunnels, BGP peers); đây không phải trạng thái online hoặc telemetry trực tiếp.
 - **BGP & IPsec Matrix:** Bảng trạng thái Local-Preference và các đường hầm VPN liên site.
 - **HSRPv2 Matrix:** Ma trận phân chia VLAN Active/Standby giữa các Core Switch.
-- **IP SLA & EEM Failover:** Giám sát probe ISP-A (`10.255.x.2`) và cơ chế tự động chuyển mạch tổng thời gian **9–12 giây** (phát hiện 9s + chuyển mạch BGP < 3s).
+- **IP SLA & EEM Failover:** Dashboard minh họa kịch bản mô phỏng. Timer trong cấu hình cho phép ước lượng detection; thời gian hội tụ 9–12 giây chưa được đo trên lab.
 - **VLAN & Subnet Explorer:** Tra cứu 34 dải subnet theo từng khu vực TP.HCM, Hà Nội, Đà Nẵng.
-- **Test Results:** Bảng kết quả **30/30 bài kiểm thử tự động** đạt 100% PASS (`testing/run_all_lab_tests.py`).
+- **Test Results:** Không tuyên bố kết quả **30/30 PASS**. Runner mặc định là offline audit; evidence cũ chưa nhất quán nên một số kiểm tra chủ động thất bại cho đến khi thu output mới từ lab. Xem [`testing/README.md`](../../testing/README.md).
 
 ---
 

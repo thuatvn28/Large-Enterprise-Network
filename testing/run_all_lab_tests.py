@@ -16,6 +16,7 @@ import sys
 import os
 import time
 import unittest
+import argparse
 from pathlib import Path
 
 # Add current testing directory to path
@@ -32,7 +33,10 @@ from qos.test_qos import TestQualityOfService
 from automation.test_automation import TestNetworkAutomation
 
 
-def run_all_suites():
+def run_all_suites(require_live=False):
+    if require_live:
+        os.environ["TVI_REQUIRE_LIVE"] = "1"
+
     start_time = time.time()
     
     suites = [
@@ -50,8 +54,12 @@ def run_all_suites():
     results_matrix = []
 
     print("=" * 80)
-    print(" TECHVIET INNOVATIONS (TVI) — ENTERPRISE NETWORK LAB TEST SUITE ")
-    print(" Advanced Enterprise Network Design & Implementation Verification ")
+    print(" TECHVIET INNOVATIONS (TVI) — NETWORK CHECK SUITES ")
+    print(
+        " Mode: LIVE DEVICE QUERIES REQUIRED"
+        if require_live
+        else " Mode: OFFLINE AUDIT (saved evidence/config may be used)"
+    )
     print("=" * 80)
     print()
 
@@ -77,17 +85,22 @@ def run_all_suites():
     elapsed = time.time() - start_time
 
     print("\n" + "=" * 80)
-    print("                     LAB TEST EXECUTION SUMMARY MATRIX                         ")
+    print("                     CHECK SUITE SUMMARY MATRIX                                ")
     print("=" * 80)
     print(f"{'Category / Test Suite':<45} | {'Tests':<6} | {'Pass':<6} | {'Fail':<6} | {'Status'}")
     print("-" * 80)
     for cat, t_count, p_count, f_count, status in results_matrix:
         print(f"{cat:<45} | {t_count:<6} | {p_count:<6} | {f_count:<6} | {status}")
     print("-" * 80)
-    print(f"{'TOTAL COMPREHENSIVE CHECKS':<45} | {total_tests:<6} | {total_passed:<6} | {total_failed:<6} | {'100% PASS' if total_failed == 0 else 'FAIL'}")
+    print(f"{'TOTAL CHECKS':<45} | {total_tests:<6} | {total_passed:<6} | {total_failed:<6} | {'PASS' if total_failed == 0 else 'FAIL'}")
     print("=" * 80)
     print(f"Execution Time: {elapsed:.2f} seconds")
-    print(f"Overall Result: {'SUCCESS — ALL TESTS PASSED' if total_failed == 0 else 'FAILURE — CHECK ERRORS'}")
+    if total_failed:
+        print("Overall Result: CHECKS FAILED — review stale evidence and failures above")
+    elif require_live:
+        print("Overall Result: PASSED — live device queries ran; static checks are included")
+    else:
+        print("Overall Result: OFFLINE AUDIT PASSED — this does not verify live lab behavior")
     print("=" * 80)
     print()
 
@@ -95,4 +108,11 @@ def run_all_suites():
 
 
 if __name__ == "__main__":
-    sys.exit(run_all_suites())
+    parser = argparse.ArgumentParser(description="Run TVI network checks.")
+    parser.add_argument(
+        "--require-live",
+        action="store_true",
+        help="Fail device-query checks instead of falling back to saved evidence/config.",
+    )
+    args = parser.parse_args()
+    sys.exit(run_all_suites(require_live=args.require_live))

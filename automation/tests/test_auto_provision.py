@@ -29,11 +29,11 @@ class TestTVIAutomationEngine(unittest.TestCase):
         self.payload_file = REPO_ROOT / "automation" / "playbooks" / "vlan_payload.yaml"
 
     def test_inventory_loading_and_schema(self):
-        """Test that inventory loads correctly and contains 12 devices with unique IPs."""
+        """Test that inventory covers all 16 routers/switches with unique IPs."""
         data = auto_provision.load_yaml(self.inventory_file)
         self.assertIn("devices", data)
         devices = data["devices"]
-        self.assertGreaterEqual(len(devices), 12)
+        self.assertEqual(len(devices), 16)
 
         # Check unique hostnames and IPs
         hostnames = [d["hostname"] for d in devices]
@@ -93,6 +93,29 @@ class TestTVIAutomationEngine(unittest.TestCase):
         )
         self.assertTrue(result)
         self.assertEqual(mock_conn.send_command.call_count, 4)
+        mock_conn.disconnect.assert_called_once()
+
+    def test_compliant_device_skips_configuration_push(self):
+        """Test that an already compliant device is not reconfigured."""
+        mock_conn = MagicMock()
+        mock_conn.send_command.side_effect = [
+            "hostname MOCK-SWITCH\nvlan 10\n name EXEC_FINANCE\n",
+            "Interface IP-Address OK? Status\n",
+            "hostname MOCK-SWITCH\nvlan 10\n name EXEC_FINANCE\n",
+            "Interface IP-Address OK? Status\n",
+        ]
+        device = {"hostname": "MOCK-TEST-SW", "ip": "192.0.2.1"}
+
+        result = auto_provision.process_device(
+            device,
+            ("admin", "pass", "secret"),
+            ["vlan 10", " name EXEC_FINANCE"],
+            connector=lambda params: mock_conn,
+        )
+
+        self.assertTrue(result)
+        mock_conn.send_config_set.assert_not_called()
+        mock_conn.save_config.assert_not_called()
         mock_conn.disconnect.assert_called_once()
 
     def test_fault_tolerance_on_single_device_failure(self):

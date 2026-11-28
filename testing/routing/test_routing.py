@@ -29,20 +29,21 @@ class TestRoutingProtocols(unittest.TestCase):
     """Automated & Evidence-backed Routing Protocols Test Suite."""
 
     def test_rout_01_wan_ebgp_peering(self):
-        """T-ROUT-01: Verify Dual-ISP eBGP sessions to ISP-A (65100) and ISP-B (65101)."""
+        """T-ROUT-01: Verify sessions to ISP-A (65101) and ISP-B (65102)."""
         res = query_device(
             "HCMC-EDGE-RTR01",
             ["show ip bgp summary"],
             evidence_file="01_wan_ebgp_summary.txt"
         )
         out = res["output"]
-        self.assertIn("65100", out, "ISP-A AS 65100 not found in BGP summary")
-        self.assertIn("65101", out, "ISP-B AS 65101 not found in BGP summary")
-        # In evidence, State/PfxRcd is 1 (established and received prefix)
+        self.assertIn("65101", out, "ISP-A AS 65101 not found in BGP summary")
+        self.assertIn("65102", out, "ISP-B AS 65102 not found in BGP summary")
         self.assertTrue(
-            "10.255.1.1" in out and "10.255.1.5" in out,
+            "10.255.1.2" in out and "10.255.1.6" in out,
             "ISP peering IPs missing in summary"
         )
+        self.assertRegex(out, r"10\.255\.1\.2\s+4\s+65101\s+.*\s+1\s*$")
+        self.assertRegex(out, r"10\.255\.1\.6\s+4\s+65102\s+.*\s+1\s*$")
         print(f"  [PASS] T-ROUT-01: Dual-ISP eBGP Peering established ({res['mode']} mode)")
 
     def test_rout_02_overlay_ebgp_intersite(self):

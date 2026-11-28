@@ -14,8 +14,10 @@ Test Cases:
 import unittest
 import os
 import sys
+import tempfile
 import yaml
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 # Add testing directory and automation scripts to path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -32,6 +34,8 @@ from auto_provision import (
     generate_vlan_commands,
     process_device
 )
+import auto_provision
+import backup_configs
 from backup_configs import backup_device, mask_sensitive_data
 
 
@@ -44,11 +48,11 @@ class TestNetworkAutomation(unittest.TestCase):
         self.backups_dir = REPO_ROOT / "automation" / "backups"
 
     def test_auto_01_inventory_credential_security(self):
-        """T-AUTO-01: Verify Inventory contains 12 enterprise devices and ZERO plaintext secrets."""
+        """T-AUTO-01: Verify all 16 network devices are inventoried without plaintext secrets."""
         self.assertTrue(self.inventory_file.exists(), "inventory.yaml does not exist")
         data = load_yaml(self.inventory_file)
         devices = data.get("devices", [])
-        self.assertEqual(len(devices), 12, "Expected 12 devices in enterprise inventory")
+        self.assertEqual(len(devices), 16, "Expected 16 routers and switches in enterprise inventory")
         
         # Verify no password or secret field in inventory file
         raw_text = self.inventory_file.read_text(encoding="utf-8")
@@ -87,13 +91,45 @@ class TestNetworkAutomation(unittest.TestCase):
         self.assertNotIn("VerySecretKey!", masked, "Pre-shared key not masked!")
         self.assertIn("********", masked, "Masking placeholder missing")
 
-        # Run backup on HCMC-EDGE-RTR01 (Loopback0 management IP)
-        ok = backup_device("HCMC-EDGE-RTR01", "10.254.10.1")
+        mock_conn = MagicMock()
+        mock_conn.send_command.side_effect = [
+            sample_config,
+            "Interface IP-Address OK? Status\nGi0/1 10.1.1.1 YES up",
+        ]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.object(backup_configs, "BACKUPS_DIR", Path(temp_dir)):
+                ok = backup_device(
+                    "MOCK-EDGE-RTR01",
+                    "192.0.2.1",
+                    creds=("admin", "pass", "secret"),
+                    connector=lambda **params: mock_conn,
+                )
+                backups = list(Path(temp_dir).glob("MOCK-EDGE-RTR01_config_*.cfg"))
+                interfaces = list(Path(temp_dir).glob("MOCK-EDGE-RTR01_interfaces_*.txt"))
+                self.assertEqual(len(backups), 1)
+                self.assertEqual(len(interfaces), 1)
+                self.assertNotIn("PlaintextPass123", backups[0].read_text(encoding="utf-8"))
+
         self.assertTrue(ok, "Backup failed for HCMC-EDGE-RTR01")
-        
-        # Verify backup file created
-        backups = list(self.backups_dir.glob("HCMC-EDGE-RTR01_config_*.cfg"))
-        self.assertTrue(len(backups) > 0, "No backup file found in automation/backups/")
+        mock_conn.disconnect.assert_called_once()
+
+        def fail_connector(**params):
+            raise TimeoutError("Simulated SSH connection failure")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.object(backup_configs, "BACKUPS_DIR", Path(temp_dir)):
+                ok = backup_device(
+                    "MOCK-OFFLINE-RTR",
+                    "192.0.2.2",
+                    creds=("admin", "pass", "secret"),
+                    connector=fail_connector,
+                )
+                self.assertFalse(ok, "Unreachable devices must fail backup explicitly.")
+                self.assertEqual(
+                    list(Path(temp_dir).iterdir()),
+                    [],
+                    "Failed live backup must not create placeholder files.",
+                )
         print("  [PASS] T-AUTO-03: Automated Backup & Credential Masking verified")
 
     def test_auto_04_provisioning_idempotency(self):
@@ -102,7 +138,37 @@ class TestNetworkAutomation(unittest.TestCase):
         cmds_run1 = generate_vlan_commands(payload)
         cmds_run2 = generate_vlan_commands(payload)
         self.assertEqual(cmds_run1, cmds_run2, "Commands changed across subsequent runs!")
+        current = "\n".join(
+            f"vlan {vlan['id']}\n name {vlan['name']}"
+            for vlan in payload["standard_vlans"]
+        )
+        self.assertEqual(
+            auto_provision.generate_delta_commands(cmds_run1, current),
+            [],
+            "Compliant running config should produce no changes.",
+        )
         print("  [PASS] T-AUTO-04: Provisioning Idempotency verified")
+
+    def test_auto_06_provisioning_backups_redact_secrets(self):
+        """T-AUTO-06: Verify provisioning backups redact plaintext credentials."""
+        sample_config = (
+            "username admin password 0 MockPlaintextSecret\n"
+            "crypto ikev2 keyring KR-WAN\n"
+            " pre-shared-key local MockPlaintextSecret\n"
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.object(auto_provision, "BACKUPS_DIR", Path(temp_dir)):
+                config_path, _ = auto_provision.save_backup(
+                    "MOCK-EDGE-RTR01",
+                    "PRE",
+                    sample_config,
+                    "Interface IP-Address OK? Status",
+                )
+                saved_config = config_path.read_text(encoding="utf-8")
+
+        self.assertNotIn("MockPlaintextSecret", saved_config)
+        self.assertIn("********", saved_config)
+        print("  [PASS] T-AUTO-06: Provisioning Backup Secret Redaction verified")
 
     def test_auto_05_fault_tolerance(self):
         """T-AUTO-05: Verify unreachable node does not crash automation execution."""

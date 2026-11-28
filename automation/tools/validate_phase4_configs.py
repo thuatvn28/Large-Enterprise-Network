@@ -17,7 +17,7 @@ Verifies:
    - DSCP EF (Voice) and AF31 (Video) class-maps and policy-maps defined.
    - Policy-map attached to WAN egress interfaces.
 5. Automation:
-   - Inventory YAML exists, has 12 devices, unique hostnames and IPs.
+   - Inventory YAML exists, has all 16 routers/switches, unique hostnames and IPs.
    - VLAN payload YAML exists and contains all 10 standard VLANs.
    - No plaintext secrets or passwords in tracked files.
 """
@@ -176,10 +176,10 @@ def check_automation_artifacts(checks, errors):
         with open(inv_file, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
         devices = data.get("devices", [])
-        if len(devices) >= 12:
+        if len(devices) == 16:
             checks.append(f"PASS | Inventory contains {len(devices)} devices")
         else:
-            errors.append(f"FAIL | Inventory has fewer than 12 devices ({len(devices)})")
+            errors.append(f"FAIL | Expected 16 router/switch devices, found {len(devices)}")
 
     payload_file = REPO_ROOT / "automation/playbooks/vlan_payload.yaml"
     if payload_file.exists():

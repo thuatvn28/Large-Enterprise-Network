@@ -1,6 +1,6 @@
 # HỆ THỐNG KIỂM THỬ PHÒNG LAB TOÀN DIỆN (TVI LAB TEST SUITE)
 
-Tài liệu này tổng hợp toàn bộ kế hoạch, danh mục 30 kịch bản kiểm thử (Test Cases), cơ chế vận hành và hướng dẫn chạy kiểm thử tự động cho phòng Lab 17 thiết bị mạng **TechViet Innovations (TVI Enterprise Network)**.
+Tài liệu này tổng hợp 30 check cho topology GNS3 gồm 17 node (16 router/switch và 1 VPCS). Test suite gồm kiểm tra cấu hình, kiểm tra logic automation và các truy vấn runtime; chỉ truy vấn live mới xác minh hành vi lab.
 
 ---
 
@@ -23,11 +23,17 @@ testing/
 
 ---
 
-## 2. Cơ chế hoạt động kép (Dual-Mode Execution)
+## 2. Chế độ chạy và giới hạn kết quả
 
-Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///g:/Documents/mmt/Assignment%202/testing/lab_test_helper.py) hỗ trợ hai chế độ linh hoạt:
-1. **Live Lab Mode (Khi phòng lab GNS3 đang chạy):** Tự động kết nối qua socket Telnet tới console ports (`5000` đến `5032`) của 17 thiết bị cục bộ, gửi lệnh trực tiếp vào CLI thiết bị và kiểm tra phản hồi tức thời.
-2. **Evidence Audit Mode (Khi lab tắt / Chấm bài Offline):** Tự động nạp log bằng chứng thực tế tại `evidence/verification/`, `evidence/failover/` và kiểm toán cấu hình trong `configurations/`. Đảm bảo người đánh giá có thể chạy kiểm chứng 100% kịch bản mà không bắt buộc phải bật máy ảo GNS3.
+Mặc định, `testing/run_all_lab_tests.py` chạy **offline audit**: test truy vấn có thể dùng file evidence/config làm đầu vào. Kết quả này không phải lab runtime và không nên được báo cáo là “30/30 lab tests passed”. Các file evidence hiện có còn mâu thuẫn với ASN/peer trong cấu hình nên các assertion được siết lại để phát hiện dữ liệu cũ.
+
+Chạy với lab thực:
+
+```powershell
+python testing\run_all_lab_tests.py --require-live
+```
+
+Chế độ này không fallback sang evidence/config khi console của thiết bị không truy cập được. Các test chỉ kiểm tra cấu hình tĩnh vẫn là static checks; test failover yêu cầu lab live và thao tác failover được thực hiện riêng trong buổi kiểm chứng.
 
 ---
 
@@ -36,7 +42,7 @@ Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///
 ### 3.1. Phân hệ 1: Connectivity & P2P Reachability (`test_connectivity.py`)
 | Test ID | Hạng mục kiểm tra | Thiết bị mục tiêu | Lệnh / Thao tác kiểm chứng | Tiêu chí ĐẠT (Pass Criteria) |
 |---|---|---|---|---|
-| **T-CONN-01** | WAN Transit P2P Reachability | Edge Routers, ISP Routers | `ping 10.255.1.1`, `ping 10.255.1.5` | 100% ping thành công tới cả 2 nhà mạng ISP-A và ISP-B trên mọi site. |
+| **T-CONN-01** | WAN Transit P2P Reachability | HCMC Edge Router | `ping 10.255.1.2`, `ping 10.255.1.6` | Ping thành công tới hai peer ISP-A/ISP-B; phải đọc kết quả ping, không chỉ tìm địa chỉ trong log BGP. |
 | **T-CONN-02** | IPsec VTI Full-Mesh Inter-Site | 3 Edge Routers | `ping 10.253.12.2`, `ping 10.253.13.2` | Tunnels 12, 13, 23 ở trạng thái `UP-ACTIVE`, tỷ lệ ping thành công 100% (RTT < 5ms). |
 | **T-CONN-03** | DC Spine-Leaf Fabric Reachability | HCMC Spine & Leaf | `ping 10.254.10.5`, `show ip ospf neighbor` | Kết nối L3 Spine-Leaf đạt trạng thái OSPF FULL, ping thông suốt toàn fabric. |
 | **T-CONN-04** | Inter-VLAN Gateway Connectivity | Core Switches | `show standby brief`, `ping <VIP>` | Toàn bộ Virtual Gateway `.1` phản hồi ping với độ trễ < 2ms. |
@@ -47,7 +53,7 @@ Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///
 ### 3.2. Phân hệ 2: Routing Protocols (`test_routing.py`)
 | Test ID | Hạng mục kiểm tra | Thiết bị mục tiêu | Lệnh / Thao tác kiểm chứng | Tiêu chí ĐẠT (Pass Criteria) |
 |---|---|---|---|---|
-| **T-ROUT-01** | Dual-ISP eBGP Peering | Edge Routers | `show ip bgp summary` | 6 phiên eBGP tới ISP-A (AS 65100) và ISP-B (AS 65101) đạt trạng thái `Established`. |
+| **T-ROUT-01** | Dual-ISP eBGP Peering | Edge Routers | `show ip bgp summary` | 6 phiên eBGP tới ISP-A (AS 65101) và ISP-B (AS 65102) đạt trạng thái `Established`. |
 | **T-ROUT-02** | Overlay Inter-Site eBGP | Edge Routers | `show ip bgp summary` | Thiết lập phiên BGP qua IPsec Tunnel (Tunnel12, Tunnel13, Tunnel23), trao đổi prefix các site. |
 | **T-ROUT-03** | BGP Local-Preference Policy | Edge Routers | `show ip bgp 0.0.0.0` | Lưu lượng ưu tiên đi qua ISP-A (Local-Pref 150), dự phòng qua ISP-B (Local-Pref 100). |
 | **T-ROUT-04** | Internal OSPF Area 0 Full Adjacency | Core Switches, DC Spine/Leaf | `show ip ospf neighbor` | 100% các liên kết transit L3 đạt trạng thái `FULL/ -`, không có flapping. |
@@ -62,7 +68,7 @@ Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///
 | **T-RED-01** | LACP EtherChannel Aggregation | Core Switches | `show etherchannel summary` | Port-Channel 1 đạt cờ `(SU)` (Layer 2, In-use), các cổng thành viên mang cờ `(P)` (bundled). |
 | **T-RED-02** | HSRPv2 Active/Standby Load-Sharing | Core Switches | `show standby brief` | Core 1 Active cho VLAN 10, 40, 60, 80; Core 2 Active cho VLAN 50, 70, 99. Preempt kích hoạt. |
 | **T-RED-03** | Rapid-PVST+ Root Bridge Distribution | Core Switches | `show spanning-tree root` | Phân chia Root Bridge theo VLAN, tối ưu đường truyền không bị chặn (blocked) trên liên kết chính. |
-| **T-RED-04** | IP SLA & EEM WAN Fast Failover | Edge Routers | `show ip sla summary`, `show track` | Khi đường ISP-A mất kết nối probe, EEM tự động chuyển default route sang ISP-B trong < 3 giây. |
+| **T-RED-04** | WAN Failover | Edge Routers | Ping liên tục, `show ip route`, log IP SLA/BGP khi ngắt ISP-A | Phải chứng minh chuyển đường và đo thời gian bằng lab; log mô phỏng/lưu cũ không được tính. |
 
 ---
 
@@ -91,7 +97,7 @@ Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///
 ### 3.6. Phân hệ 6: Infrastructure Automation (`test_automation.py`)
 | Test ID | Hạng mục kiểm tra | Thiết bị mục tiêu | Lệnh / Thao tác kiểm chứng | Tiêu chí ĐẠT (Pass Criteria) |
 |---|---|---|---|---|
-| **T-AUTO-01** | Inventory & Credential Protection | Automation Host | `test_auto_01_inventory_credential_security` | File `inventory.yaml` nạp 12 thiết bị, không chứa mật khẩu hay chuỗi secret plaintext. |
+| **T-AUTO-01** | Inventory & Credential Protection | Automation Host | `test_auto_01_inventory_credential_security` | Inventory bao gồm 16 router/switch, không chứa mật khẩu hay secret plaintext. VPCS test endpoint không dùng SSH quản trị và không phải DHCP/DNS server. |
 | **T-AUTO-02** | Baseline & Dynamic VLAN Payload | Automation Host | `test_auto_02_baseline_and_vlan_payload` | Phân tích cú pháp file `vlan_payload.yaml` và sinh lệnh cấu hình VLAN/NTP/Syslog chuẩn xác. |
 | **T-AUTO-03** | Automated Backup & Masking | Automation Host | `backup_configs.py` | Tạo tệp sao lưu cấu hình có timestamp trong `automation/backups/`, tự động che mật khẩu bằng `********`. |
 | **T-AUTO-04** | Provisioning Idempotency | Automation Host | `test_auto_04_provisioning_idempotency` | Chạy lại lệnh nhiều lần không làm thay đổi trạng thái mong muốn hoặc sinh thêm cấu hình thừa. |
@@ -101,12 +107,14 @@ Toàn bộ các test suite đều kế thừa từ [lab_test_helper.py](file:///
 
 ## 4. Hướng dẫn thực thi kiểm thử
 
-### 4.1. Chạy toàn bộ 30 bài kiểm thử (Master Runner)
+### 4.1. Chạy offline audit (không chứng minh lab runtime)
 Chạy lệnh sau tại thư mục gốc của dự án:
 
 ```powershell
-& "C:\Users\LENOVO\AppData\Local\Programs\Python\Python312\python.exe" testing/run_all_lab_tests.py
+python testing\run_all_lab_tests.py
 ```
+
+Để yêu cầu truy vấn thiết bị live, dùng `python testing\run_all_lab_tests.py --require-live`. Các test có thể báo lỗi nếu GNS3 chưa chạy hoặc bằng chứng offline chưa khớp; đó là trạng thái cần điều tra, không nên bỏ qua để lấy tổng PASS.
 
 ### 4.2. Chạy từng bộ kiểm thử chuyên biệt
 Khi muốn cô lập và kiểm tra sâu một phân hệ cụ thể:

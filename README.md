@@ -2,19 +2,19 @@
 
 Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
 
-## Trạng thái hiện tại (cập nhật 2026-11-26)
+## Trạng thái hiện tại (cập nhật 2026-11-28)
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Phase 0 – Yêu cầu, ma trận tương thích giao thức | Xong | `docs/01-requirement-analysis/` |
-| Phase 1 – Kiến trúc, topology, IP/VLAN | Xong (PASS) | `validate_ip_plan.py`: 34/34 subnets, 0% overlap |
-| Phase 2 – L2, HSRP, DHCP | Xong (PASS) | Đã bổ sung `ip helper-address` HCMC Core & sửa trùng IPv6 DC Spine |
-| Phase 3 – OSPF, BGP, WAN/overlay | Xong (PASS) | `validate_phase3_configs.py`: 42/42 checks PASS; đã sửa IP SLA/EEM (`10.255.x.2`, `RM-ISP-A-IN`) |
-| Phase 4 – Security, NAT, QoS, Automation | Xong (PASS) | `validate_phase4_configs.py`: 51/51 PASS; đã sửa Access DAI/Port-Security, gỡ 100% hardcoded secret, thêm AAA/banner/`automation.log` |
-| **Lab GNS3 (`TVI-Lab.gns3`) & Evidence thật** | **Cần chạy thu log thật trước Demo** | Đã dựng 17 node; cần nâng `HQ-SERVICES-SRV01` (từ VPCS sang IOS/Linux), thêm VPCS client & Cloud/Automation node, rồi chạy `collect_evidence.py` live |
-| Báo cáo PDF (`technical-report.pdf`) | **Cần xuất PDF cuối** | Bản Markdown [TVI_Enterprise_Network_Technical_Report.md](docs/report/TVI_Enterprise_Network_Technical_Report.md) đã đồng bộ; cần nhúng ảnh PNG từ Draw.io + CLI thật và xuất PDF |
+| Phase 1 – Kiến trúc, topology, IP/VLAN | Kiểm tra tĩnh PASS | `validate_ip_plan.py`: 34 subnet IPv4, không overlap; chưa có evidence IPv6 runtime |
+| Phase 2 – L2, HSRP, DHCP | Kiểm tra cấu hình tĩnh PASS | DHCP, relay và failover chưa được xác minh bằng client chạy trong lab |
+| Phase 3 – OSPF, BGP, WAN/overlay | Kiểm tra cấu hình tĩnh PASS; evidence chưa đạt | Bằng chứng BGP/IPsec lưu hiện không khớp peer/ASN của cấu hình hiện tại; cần thu lại từ lab |
+| Phase 4 – Security, NAT, QoS, Automation | Kiểm tra tĩnh/unit test cục bộ | QoS/NAT runtime chưa chứng minh; automation chưa chạy trên thiết bị lab |
+| **Lab GNS3 (`TVI-Lab.gns3`) & evidence runtime** | **Chưa hoàn tất** | Project có 17 node/28 link; node tên `HQ-SERVICES-SRV01` thực chất là VPCS, không chạy dịch vụ DHCP/DNS. Chưa có console live/evidence runtime hợp lệ |
+| Báo cáo PDF (`technical-report.pdf`) | **Cần tái xuất** | Cần đồng bộ với Markdown hiện tại; không được xem là bản nộp cho đến khi xuất lại |
 
-> **Nguyên tắc:** kết quả "PASS" hiện nay là kiểm toán tĩnh và mock test, **không phải bằng chứng vận hành**. Rubric (tiêu chí 6, 15%) và demo chỉ chấp nhận CLI output/ảnh chụp từ lab chạy thật. Không ghi "đã kiểm chứng" vào báo cáo cho tới khi có evidence tương ứng. Nếu báo cáo ghi failover thành công mà demo không tái hiện được, điểm xác minh bị trừ tới 10 điểm.
+> **Nguyên tắc:** PASS của validator/unit test chỉ xác nhận cấu hình tĩnh hoặc logic với mock, **không chứng minh lab đang chạy**. Offline audit hiện đạt 23/30; strict live run hiện không kết nối được console. Không sửa evidence cũ để ép PASS; chỉ cập nhật claim runtime sau khi thu output thật, nhất quán với cấu hình hiện tại.
 
 ## Mục tiêu và phạm vi
 
@@ -118,7 +118,7 @@ TVI_Project_GroupXX/
 
 - [ ] Hostname đúng quy ước (HCMC-CORE-SW01, HANOI-RND-RTR01, DANANG-LOG-SW01…).
 - [ ] Mọi cấu hình trong zip là `running-config` xuất từ lab thật, khớp bảng IP và sơ đồ.
-- [ ] Evidence có: `show ip route`, `show ip bgp summary`, ping/traceroute, OSPF neighbor, ACL hit count, NAT translation, policy-map, failover.
+- [ ] Evidence mới, khớp cấu hình: `show ip route`, `show ip bgp summary`, ping/traceroute, OSPF neighbor, ACL hit count, NAT translation, QoS counters và failover.
 - [ ] Failover làm lại được trên demo, hội tụ < 3 phút.
 - [ ] Script chạy sạch, có xử lý timeout/auth, không mật khẩu plaintext, log và backup sinh ra đúng chỗ.
 - [ ] Báo cáo PDF có mục lục, số trang, sơ đồ độ phân giải cao, giải thích giới hạn của EVPN-VXLAN/SD-WAN/ZTNA/CAPWAP.

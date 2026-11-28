@@ -12,6 +12,20 @@ devices:
     device_type: cisco_ios
     ssh_port: 22
 
+  - hostname: HCMC-DC-SPINE01
+    ip: 10.254.10.4
+    site: HCMC-HQ
+    role: DC-Spine
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: HCMC-DC-LEAF01
+    ip: 10.254.10.5
+    site: HCMC-HQ
+    role: DC-Leaf
+    device_type: cisco_ios
+    ssh_port: 22
+
   - hostname: HCMC-CORE-SW01
     ip: 10.10.44.2
     site: HCMC-HQ
@@ -88,5 +102,20 @@ devices:
     ip: 10.30.88.11
     site: Danang-Logistics
     role: Access-Switch
+    device_type: cisco_ios
+    ssh_port: 22
+
+  # --- ISP transit routers ---
+  - hostname: ISP-A-RTR01
+    ip: 10.254.101.1
+    site: ISP
+    role: ISP-Router
+    device_type: cisco_ios
+    ssh_port: 22
+
+  - hostname: ISP-B-RTR01
+    ip: 10.254.102.1
+    site: ISP
+    role: ISP-Router
     device_type: cisco_ios
     ssh_port: 22

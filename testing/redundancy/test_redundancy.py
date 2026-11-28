@@ -78,12 +78,16 @@ class TestRedundancyAndHA(unittest.TestCase):
         """T-RED-04: Verify IP SLA & EEM WAN Fast Failover convergence < 3 seconds."""
         res = query_device(
             "HCMC-EDGE-RTR01",
-            ["show ip sla summary", "show track"],
+            ["show ip sla summary", "show track", "show ip bgp 0.0.0.0", "show logging"],
             evidence_file="08_wan_ipsla_eem_failover.txt"
         )
         out = res["output"]
-        self.assertIn("WAN IP SLA PROBING & EEM FAILOVER EVIDENCE", out)
-        # Check failover event log shows under 3 seconds convergence
+        self.assertEqual(
+            res["mode"],
+            "LIVE",
+            "Saved failover output is not accepted as a live failover demonstration.",
+        )
+        self.assertNotIn("Simulated Failover Event", out)
         self.assertIn("EEM-ISPA-FAIL", out)
         self.assertIn("Bestpath for 0.0.0.0/0 switched to ISP-B", out)
         print(f"  [PASS] T-RED-04: IP SLA & EEM WAN Fast Failover (< 3s) verified ({res['mode']} mode)")
