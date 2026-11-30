@@ -85,6 +85,7 @@ def _strip_iac(b: bytes) -> str:
 
 def query_live_console(port, cmds, timeout=1.5):
     """Attempts to connect to GNS3 console socket and execute commands."""
+    s = None
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(timeout)
@@ -108,7 +109,6 @@ def query_live_console(port, cmds, timeout=1.5):
 
         if "Username:" in prompt:
             if not user or not password:
-                s.close()
                 return None
             s.sendall(f"{user}\r\n".encode("latin1"))
             time.sleep(0.3)
@@ -116,7 +116,6 @@ def query_live_console(port, cmds, timeout=1.5):
             time.sleep(0.5)
         elif ">" in prompt and "#" not in prompt:
             if not secret:
-                s.close()
                 return None
             s.sendall(b"enable\r\n")
             time.sleep(0.3)
@@ -150,10 +149,15 @@ def query_live_console(port, cmds, timeout=1.5):
                     if buf.strip():
                         break
             output += buf + "\n"
-        s.close()
         return output
     except (socket.error, ConnectionRefusedError, socket.timeout):
         return None
+    finally:
+        if s is not None:
+            try:
+                s.close()
+            except OSError:
+                pass
 
 
 def query_device(hostname, cmds, evidence_file=None):

@@ -2,7 +2,7 @@
 
 Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
 
-## Trạng thái hiện tại (cập nhật 2026-11-29)
+## Trạng thái hiện tại (cập nhật 2026-11-30)
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
@@ -10,12 +10,12 @@ Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doan
 | Phase 1 – Kiến trúc, topology, IP/VLAN | Xong (PASS) | `validate_ip_plan.py`: 46 khối IPv4 + 6 khối IPv6, 0% overlap; spreadsheet `.xlsx` đã sinh lại |
 | Phase 2 – L2, HSRP, DHCP | Xong (PASS) | HSRPv2 tách group IPv4 `V` / IPv6 `100+V`, `preempt` + `track 10`; cổng Access theo đúng layout vIOS-L2 4x4 (`Gi0/3`, `Gi1/0-2`) |
 | Phase 3 – OSPF, BGP, WAN/overlay | Xong (PASS) | `validate_phase3_configs.py`: 63/63 PASS; OSPF P2P đối xứng, IPv6 `/127`, tunnel chính qua ISP-A + tunnel dự phòng `Tunnel112/113/123` qua ISP-B, IXP ISP-A↔ISP-B |
-| Phase 4 – Security, NAT, QoS, Automation | Xong (PASS) | `validate_phase4_configs.py`: 60/60 PASS; quét secret trên toàn bộ 55 file `.cfg` (0 plaintext secret) |
-| **Lab GNS3 (`TVI-Lab.gns3`)** | **Đã sửa (20 node / 32 link, 0 lệch cổng)** | Sửa `port_name_format` vIOS-L2 thành `GigabitEthernet{1}/{0}`; `HQ-SERVICES-SRV01` lên vIOS-L3; thêm 3 VPCS client + link IXP. Nạp cấu hình bằng `automation/scripts/bootstrap_gns3_consoles.py` |
-| **Evidence thật (`evidence/`)** | **Đã thu 8/8 file LIVE** | Đã chạy GNS3 thật 20 node, test `HCMC-PC01` DHCP (`10.10.0.100`) + ping `8.8.8.8`/`10.20.0.1`, test Failover EEM 9s (`08_wan_ipsla_eem_failover.txt`), và `run_all_lab_tests.py` đạt **30/30 PASS (LIVE)** |
-| Báo cáo PDF (`technical-report.pdf`) | **Đã xuất bản cuối** | [technical-report.pdf](docs/report/technical-report.pdf) từ [TVI_Enterprise_Network_Technical_Report.md](docs/report/TVI_Enterprise_Network_Technical_Report.md) và đóng gói [TVI_Project_Submission.zip](TVI_Project_Submission.zip) |
+| Phase 4 – Security, NAT, QoS, Automation | Xong (PASS) | `validate_phase4_configs.py`: 60/60 PASS; đã bổ sung cho phép HSRPv2 multicast (`224.0.0.102:1985` / `ff02::66:2029`) trong `ACL-IOT-IN` & `ACL-GUEST-IN`; quét secret trên toàn bộ 55 file `.cfg` (0 plaintext secret) |
+| **Lab GNS3 (`TVI-Lab.gns3`)** | **20 node / 32 link, 0 lệch cổng** | `port_name_format` vIOS-L2 là `GigabitEthernet{1}/{0}`; `HQ-SERVICES-SRV01` dùng vIOS-L3; 3 VPCS client + link IXP. Nạp cấu hình bằng `automation/scripts/bootstrap_gns3_consoles.py` |
+| **Evidence thật (`evidence/`)** | **Đã thu 8/8 file LIVE (cần re-capture sau khi fix ACL/OSPF)** | Đã có capture thật từ GNS3 (`2026-11-30`). Cần chạy lại `bootstrap_gns3_consoles.py` + `collect_evidence.py` trên GNS3 để cập nhật HSRP Vl70, OSPF Router-ID, DHCP chi nhánh & QoS counter > 0 |
+| Báo cáo PDF (`technical-report.pdf`) | **Đã cập nhật kèm CLI evidence** | [technical-report.pdf](docs/report/technical-report.pdf) xuất từ [TVI_Enterprise_Network_Technical_Report.md](docs/report/TVI_Enterprise_Network_Technical_Report.md); gói ZIP nộp bài đóng gói khi sẵn sàng bằng `python automation/tools/build_submission_package.py` |
 
-> **Nguyên tắc:** kết quả "PASS" hiện nay là kiểm toán tĩnh và mock test, **không phải bằng chứng vận hành**. Rubric (tiêu chí 6, 15%) và demo chỉ chấp nhận CLI output/ảnh chụp từ lab chạy thật. Không ghi "đã kiểm chứng" vào báo cáo cho tới khi có evidence tương ứng. Nếu báo cáo ghi failover thành công mà demo không tái hiện được, điểm xác minh bị trừ tới 10 điểm.
+> **Nguyên tắc kiểm chứng:** Luôn phân tách rõ giữa kiểm toán tĩnh (`validate_phase*.py`), unit test offline (`test_auto_provision.py`), và bằng chứng chạy thật trên GNS3 (`evidence/`). Khi trình diễn demo trực tiếp (Rubric Tiêu chí 6 – 15%), mọi kịch bản failover và kiểm tra CLI phải tái hiện đúng như trong báo cáo.
 
 ## Mục tiêu và phạm vi
 

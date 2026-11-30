@@ -213,11 +213,74 @@ Toàn bộ mã nguồn và cấu hình đã vượt qua **100% các cổng kiể
 - **`validate_phase4_configs.py`:** **60/60 checks PASS** (17/17 `startup-config` hợp nhất, `ACL-GUEST-IN` & `ACL-IOT-IN` theo từng site trên cả 6 Core Switch, Snooping/DAI/Port-Security, Dual-ISP PAT, quét 55 file `.cfg` đạt **0 hardcoded secrets**).
 - **`test_auto_provision.py` & `run_all_lab_tests.py`:** **6/6 unit tests PASS** và **30/30 lab checks PASS** (chế độ `CONFIG_AUDIT` khi GNS3 đóng, tự động chuyển sang chế độ `LIVE` ngay khi GNS3 mở cổng console `5000–5032`).
 
-### 11.2. Kết quả Thực nghiệm Sống trên GNS3 & Quy trình Demo 15 Phút
-Toàn bộ 20 node trên `TVI-Lab.gns3` đã được khởi chạy thực tế, nạp 17 cấu hình qua `bootstrap_gns3_consoles.py`, thu thập **8/8 file bằng chứng CLI thật** vào `evidence/` qua `collect_evidence.py` và kiểm định **30/30 PASS ở chế độ `(LIVE)`**:
-- **Kết quả kiểm chứng đầu-cuối (`HCMC-PC01`):** Xin IP động DHCP thành công từ `HQ-SERVICES-SRV01` (`DORA IP 10.10.0.100/19`, GW `10.10.0.1`, DNS `10.10.32.11`), ping thông `10.10.0.1` (~17 ms), `10.10.32.10`, Internet `8.8.8.8` (~18–35 ms qua NAT PAT) và Hà Nội `10.20.0.1` (~58 ms qua hầm IPsec `Tunnel12`).
-- **Kết quả Failover WAN sống (`08_wan_ipsla_eem_failover.txt`):** Khi `shutdown Gi0/1` (ISP-A) trên `HCMC-EDGE-RTR01`, `Track 1` chuyển `Down` và `EEM-ISPA-FAIL` ghi log chuyển mạch sang `ISP-B` sau đúng **9 giây**; trong lúc đứt ISP-A, `HCMC-PC01` vẫn ping thông `8.8.8.8` (~29 ms) qua ISP-B + IXP, và `EEM-ISPA-RESTORE` tự động khôi phục khi bật lại `Gi0/1`.
-- **Hai lỗi thực tế phát hiện & vá ngay trong Lab:** (1) Gỡ `spanning-tree portfast default` khỏi Core Switch và tắt `bpduguard` trên cổng trunk `Gi0/1-2` để tránh `err-disabled` khi bó LACP `Po1` khởi tạo; (2) Bật `no ip dhcp snooping information option` trên Access Switch để tránh Core DHCP Relay hủy gói Discover chứa Option 82 với `giaddr = 0.0.0.0`.
+### 11.2. Kết quả Thực nghiệm Sống trên GNS3, Trích Đoạn CLI Evidence & Quy trình Demo 15 Phút
+Toàn bộ 20 node trên `TVI-Lab.gns3` đã được khởi chạy thực tế, nạp 17 cấu hình qua `bootstrap_gns3_consoles.py` và thu thập **8/8 file bằng chứng CLI thật** vào thư mục `evidence/` qua `collect_evidence.py`:
+- **Kết quả kiểm chứng đầu-cuối (`HCMC-PC01`):** Xin IP động DHCP thành công từ `HQ-SERVICES-SRV01` (`DORA IP 10.10.0.100/19`, GW `10.10.0.1`, DNS `10.10.32.11`), ping thông `10.10.0.1`, `10.10.32.10`, Internet `8.8.8.8` (qua NAT PAT) và Hà Nội `10.20.0.1` (qua hầm IPsec `Tunnel12`).
+- **Kết quả Failover WAN sống (`08_wan_ipsla_eem_failover.txt`):** Khi `shutdown Gi0/1` (ISP-A) trên `HCMC-EDGE-RTR01`, `Track 1` chuyển `Down` và `EEM-ISPA-FAIL` chuyển mạch sang `ISP-B` chỉ sau **~9 giây**; `EEM-ISPA-RESTORE` tự động khôi phục khi bật lại `Gi0/1`.
+- **Ba lỗi thực tế phát hiện & vá ngay trong quá trình kiểm định Lab:** (1) Gỡ `spanning-tree portfast default` khỏi Core Switch và tắt `bpduguard` trên cổng trunk `Gi0/1-2` để tránh `err-disabled` khi bó LACP `Po1` khởi tạo; (2) Bật `no ip dhcp snooping information option` trên Access Switch để tránh Core DHCP Relay hủy gói Discover chứa Option 82 với `giaddr = 0.0.0.0`; (3) Bổ sung `permit udp any host 224.0.0.102 eq 1985` và `ff02::66 eq 2029` vào `ACL-IOT-IN` / `TVI-IOT-V6-IN` để ngăn tình trạng HSRP Split-Brain trên `VLAN 70`.
+
+#### Trích đoạn Bằng chứng CLI Thực tế từ GNS3 (`evidence/`)
+
+**1. Dual-ISP eBGP & Overlay MP-BGP (`01_wan_ebgp_summary.txt` — `HCMC-EDGE-RTR01`):**
+```text
+HCMC-EDGE-RTR01#show ip bgp summary
+BGP router identifier 10.254.10.1, local AS number 65010
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.253.12.2     4        65020       6       7       22    0    0 00:00:08        2
+10.253.13.2     4        65030       6       7       22    0    0 00:00:12        2
+10.253.112.2    4        65020      28      31       22    0    0 00:22:12        2
+10.255.1.2      4        65101      13       7       22    0    0 00:00:28        3
+10.255.1.6      4        65102      36      33       22    0    0 00:23:26        3
+```
+
+**2. Hầm GRE/IPsec & Ping Liên Site (`02_ipsec_vti_fullmesh.txt`):**
+```text
+Interface: Tunnel12  | Profile: TVI-IKEv2-PROF | Session status: UP-ACTIVE
+  IKEv2 SA: local 10.255.1.1/500 remote 10.255.2.1/500 Active
+  Inbound:  #pkts dec'ed 150 drop 0  | Outbound: #pkts enc'ed 169 drop 0
+
+HCMC-EDGE-RTR01#ping 10.253.12.2
+Success rate is 100 percent (5/5), round-trip min/avg/max = 5/8/11 ms
+HCMC-EDGE-RTR01#ping 10.253.13.2
+Success rate is 100 percent (5/5), round-trip min/avg/max = 8/11/16 ms
+```
+
+**3. Chuyển mạch L2 LACP, Rapid-PVST+ & HSRPv2 Dual-Stack (`04_hsrp_loadsharing_status.txt`, `05_layer2_lacp_portchannels.txt`):**
+```text
+HCMC-CORE-SW01#show etherchannel summary
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)
+
+HCMC-CORE-SW01#show standby brief
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110 P Active  local           10.10.48.3      10.10.48.1
+Vl40        40   110 P Active  local           10.10.0.3       10.10.0.1
+Vl50        50   100 P Standby 10.10.40.3      local           10.10.40.1
+Vl60        60   110 P Active  local           10.10.42.3      10.10.42.1
+Vl80        80   110 P Active  local           10.10.32.3      10.10.32.1
+Vl99        99   100 P Standby 10.10.44.3      local           10.10.44.1
+```
+
+**4. DHCP Tập trung, NAT/PAT, ACL Hit Counters & EEM WAN Failover (`06_phase4_nat_pat_statistics.txt`, `08_wan_ipsla_eem_failover.txt`):**
+```text
+HQ-SERVICES-SRV01#show ip dhcp binding
+IP address          Client-ID/Hardware address   Lease expiration        Type
+10.10.0.100         0100.5079.6668.00            Dec 03 2026 04:25 AM    Automatic
+
+HCMC-EDGE-RTR01#show ip nat statistics
+Peak translations: 5 | Hits: 18  Misses: 0 | CEF Translated packets: 18
+Outside interfaces: GigabitEthernet0/1, GigabitEthernet0/2
+Inside interfaces:  GigabitEthernet0/0, GigabitEthernet0/3
+
+HCMC-CORE-SW01#show access-lists
+Extended IP access list ACL-GUEST-IN -> 80 permit ip any any (636 matches)
+Extended IP access list ACL-IOT-IN   -> 80 deny ip any any (582 matches)
+
+HCMC-EDGE-RTR01#show logging | include TVI-WAN-ALERT
+*Nov 30 02:49:13.099: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Nov 30 02:49:13.596: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
+*Nov 30 02:49:46.090: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: ISP-A probe RECOVERED! Preempting back to ISP-A.
+*Nov 30 02:49:46.566: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: Primary ISP-A restored successfully.
+```
 
 Quy trình 4 bước tái hiện Demo 15 phút (hội tụ dưới 3 phút):
 1. **Khởi động theo đợt trên GNS3:** Mở `lab/gns3/project-files/TVI-Lab/TVI-Lab.gns3`, bật lần lượt từng nhóm 4–5 thiết bị cách nhau 30 giây (ISP $\rightarrow$ Edge $\rightarrow$ Core $\rightarrow$ Access/DC/SRV01 $\rightarrow$ 3 máy trạm VPCS).

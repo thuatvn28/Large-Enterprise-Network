@@ -117,30 +117,57 @@ def send_cmd_wait(sock, cmd, wait_prompt=True, timeout=8.0):
 def push_to_console(hostname, port, cfg_lines, secret):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(0.6)
-    s.connect(("127.0.0.1", port))
-    ensure_enable_prompt(s, secret, max_wait=90)
+    try:
+        s.connect(("127.0.0.1", port))
+        ensure_enable_prompt(s, secret, max_wait=90)
 
-    send_cmd_wait(s, "terminal length 0", timeout=5.0)
-    send_cmd_wait(s, "configure terminal", timeout=5.0)
+        send_cmd_wait(s, "terminal length 0", timeout=5.0)
+        send_cmd_wait(s, "configure terminal", timeout=5.0)
 
-    for ln in cfg_lines:
-        stripped = ln.rstrip()
-        if not stripped or stripped.lstrip().startswith("!"):
-            continue
-        if stripped.strip().lower() == "end":
-            continue
-        send_cmd_wait(s, stripped, wait_prompt=True, timeout=8.0)
+        has_ospfv2 = False
+        has_ospfv3 = False
+        syntax_warnings = []
 
-    send_cmd_wait(s, "end", timeout=8.0)
-    drain(s, 0.8)
-    # Generate RSA 2048 keys for SSHv2 (answer yes if overwriting)
-    send_cmd_wait(s, "configure terminal", timeout=5.0)
-    resp = send_cmd_wait(s, "crypto key generate rsa general-keys modulus 2048", timeout=25.0)
-    if "[yes/no]" in resp.lower() or "replace them" in resp.lower():
-        send_cmd_wait(s, "yes", timeout=25.0)
-    send_cmd_wait(s, "end", timeout=8.0)
-    send_cmd_wait(s, "write memory", timeout=25.0)
-    s.close()
+        for ln in cfg_lines:
+            stripped = ln.rstrip()
+            if not stripped or stripped.lstrip().startswith("!"):
+                continue
+            low = stripped.strip().lower()
+            if low == "end":
+                continue
+            if low.startswith("router ospf"):
+                has_ospfv2 = True
+            elif low.startswith("ipv6 router ospf"):
+                has_ospfv3 = True
+            resp = send_cmd_wait(s, stripped, wait_prompt=True, timeout=8.0)
+            if "% invalid" in resp.lower() or "% incomplete" in resp.lower():
+                syntax_warnings.append(stripped.strip())
+
+        send_cmd_wait(s, "end", timeout=8.0)
+        drain(s, 0.8)
+
+        if syntax_warnings:
+            print(f"  [!] {hostname}: {len(syntax_warnings)} command(s) reported CLI warning (first: {syntax_warnings[0]!r})")
+
+        # Reset OSPF processes so configured Loopback0 router-id takes effect immediately
+        if has_ospfv2:
+            resp = send_cmd_wait(s, "clear ip ospf process", timeout=6.0)
+            if "[no]" in resp.lower() or "reset all" in resp.lower():
+                send_cmd_wait(s, "yes", timeout=8.0)
+        if has_ospfv3:
+            resp = send_cmd_wait(s, "clear ipv6 ospf process", timeout=6.0)
+            if "[no]" in resp.lower() or "reset all" in resp.lower():
+                send_cmd_wait(s, "yes", timeout=8.0)
+
+        # Generate RSA 2048 keys for SSHv2 (answer yes if overwriting)
+        send_cmd_wait(s, "configure terminal", timeout=5.0)
+        resp = send_cmd_wait(s, "crypto key generate rsa general-keys modulus 2048", timeout=25.0)
+        if "[yes/no]" in resp.lower() or "replace them" in resp.lower():
+            send_cmd_wait(s, "yes", timeout=25.0)
+        send_cmd_wait(s, "end", timeout=8.0)
+        send_cmd_wait(s, "write memory", timeout=25.0)
+    finally:
+        s.close()
 
 
 def main():

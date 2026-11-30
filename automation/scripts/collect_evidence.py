@@ -53,9 +53,9 @@ CAPTURE_PLAN = {
         ("HCMC-CORE-SW01", 5006, ["show access-lists"]),
     ],
     "verification/07_phase4_qos_policy_maps.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show policy-map interface GigabitEthernet0/1"]),
-        ("HANOI-EDGE-RTR01", 5018, ["show policy-map interface GigabitEthernet0/1"]),
-        ("DANANG-EDGE-RTR01", 5026, ["show policy-map interface GigabitEthernet0/1"]),
+        ("HCMC-EDGE-RTR01", 5004, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
+        ("HANOI-EDGE-RTR01", 5018, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
+        ("DANANG-EDGE-RTR01", 5026, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
     ],
     "failover/08_wan_ipsla_eem_failover.txt": [
         ("HCMC-EDGE-RTR01", 5004, ["show ip sla summary", "show track 1", "show logging | include TVI-WAN-ALERT"]),
@@ -82,65 +82,85 @@ def strip_iac(b: bytes) -> str:
     return out.decode("latin1", errors="ignore")
 
 
-def query_console(port, commands, creds, timeout=2.0):
+def _drain(sock, wait=0.4):
+    time.sleep(wait)
+    raw = b""
+    while True:
+        try:
+            chunk = sock.recv(8192)
+            if not chunk:
+                break
+            raw += chunk
+        except socket.timeout:
+            break
+    return strip_iac(raw)
+
+
+def _ensure_enable_prompt(sock, user, password, secret, max_wait=20.0):
+    """Reliably elevates console session to privileged EXEC '#' prompt."""
+    sock.sendall(b"\xff\xfd\x01\xff\xfd\x03\xff\xfd\x00\xff\xfb\x00\r\n")
+    deadline = time.time() + max_wait
+    buf = ""
+    while time.time() < deadline:
+        buf = (buf + _drain(sock, 0.5))[-2000:]
+        lines = [ln.strip() for ln in buf.splitlines() if ln.strip()]
+        tail = lines[-1] if lines else ""
+        if "username:" in tail.lower():
+            sock.sendall(f"{user}\r\n".encode("latin1"))
+            time.sleep(0.4)
+            sock.sendall(f"{password}\r\n".encode("latin1"))
+            buf = ""
+            continue
+        if "password:" in tail.lower():
+            sock.sendall(f"{secret}\r\n".encode("latin1"))
+            buf = ""
+            continue
+        if any(re.match(r"^[A-Za-z0-9_-]+#$", ln) for ln in lines[-3:]):
+            return
+        if any(re.match(r"^[A-Za-z0-9_-]+>$", ln) for ln in lines[-3:]):
+            sock.sendall(b"enable\r\n")
+            buf = ""
+            continue
+        sock.sendall(b"\r\n")
+
+
+def query_console(port, commands, creds, timeout=1.5):
     user, password, secret = creds
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(timeout)
-    s.connect(("127.0.0.1", port))
-    s.sendall(b"\xff\xfd\x01\xff\xfd\x03\xff\xfd\x00\xff\xfb\x00\r\n")
-    time.sleep(0.6)
+    try:
+        s.connect(("127.0.0.1", port))
+        _ensure_enable_prompt(s, user, password, secret)
 
-    banner = ""
-    while True:
-        try:
-            c = s.recv(4096)
-            if not c:
-                break
-            banner += strip_iac(c)
-        except socket.timeout:
-            break
+        s.sendall(b"terminal length 0\r\n")
+        _drain(s, 0.5)
 
-    if "Username:" in banner:
-        s.sendall(f"{user}\r\n".encode("latin1"))
-        time.sleep(0.4)
-        s.sendall(f"{password}\r\n".encode("latin1"))
-        time.sleep(0.6)
-    elif ">" in banner and "#" not in banner:
-        s.sendall(b"enable\r\n")
-        time.sleep(0.4)
-        s.sendall(f"{secret}\r\n".encode("latin1"))
-        time.sleep(0.6)
+        outputs = []
+        for cmd in commands:
+            s.sendall(f"{cmd}\r\n".encode("latin1"))
+            max_wait = 20.0 if cmd.startswith("ping ") else 15.0
+            deadline = time.time() + max_wait
+            buf = ""
+            idle_timeouts = 0
+            time.sleep(0.6)
+            while time.time() < deadline:
+                try:
+                    raw = s.recv(8192)
+                    if not raw:
+                        break
+                    buf += strip_iac(raw)
+                    idle_timeouts = 0
+                    if re.search(r"(?:^|\n)[A-Za-z0-9_-]+#\s*$", buf.strip()):
+                        break
+                except socket.timeout:
+                    idle_timeouts += 1
+                    if buf.strip() and idle_timeouts >= 2:
+                        break
+            outputs.append(f"--- CMD: {cmd} ---\n{buf.strip()}\n")
 
-    s.sendall(b"terminal length 0\r\n")
-    time.sleep(0.5)
-    while True:
-        try:
-            s.recv(4096)
-        except socket.timeout:
-            break
-
-    outputs = []
-    for cmd in commands:
-        s.sendall(f"{cmd}\r\n".encode("latin1"))
-        max_wait = 18.0 if cmd.startswith("ping ") else 8.0
-        deadline = time.time() + max_wait
-        buf = ""
-        time.sleep(1.0)
-        while time.time() < deadline:
-            try:
-                raw = s.recv(8192)
-                if not raw:
-                    break
-                buf += strip_iac(raw)
-                if re.search(r"[A-Za-z0-9_-]+#\s*$", buf.strip()):
-                    break
-            except socket.timeout:
-                if buf.strip():
-                    break
-        outputs.append(f"--- CMD: {cmd} ---\n{buf.strip()}\n")
-
-    s.close()
-    return "\n".join(outputs)
+        return "\n".join(outputs)
+    finally:
+        s.close()
 
 
 def reset_placeholders():
