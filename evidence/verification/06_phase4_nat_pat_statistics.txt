@@ -1,34 +1,156 @@
 ==============================================================================
-TVI ENTERPRISE NETWORK — PHASE 4 NAT/PAT & VPN BYPASS
+TVI LIVE GNS3 CAPTURE — 06_phase4_nat_pat_statistics.txt | Captured: 2026-11-30 11:57:09
 ==============================================================================
 
---- [HCMC-EDGE-RTR01] show ip nat statistics ---
-Total active translations: 0 (0 static, 0 dynamic; 0 extended)
-Outside interfaces:
-  GigabitEthernet0/1, GigabitEthernet0/2
-Inside interfaces: 
-  GigabitEthernet0/0, GigabitEthernet0/3
-Dynamic mappings:
--- Inside Source
-[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
-[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+### [HCMC-EDGE-RTR01] (127.0.0.1:5004)
+--- CMD: show ip nat statistics ---
+show ip nat statistics
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Peak translations: 5, occurred 00:02:58 ago
+Outside interfaces:
+  GigabitEthernet0/1, GigabitEthernet0/2
+Inside interfaces: 
+  GigabitEthernet0/0, GigabitEthernet0/3
+Hits: 18  Misses: 0
+CEF Translated packets: 18, CEF Punted packets: 0
+Expired translations: 9
+Dynamic mappings:
+-- Inside Source
+[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
+[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+
+Total doors: 0
+Appl doors: 0
+Normal doors: 0
+Queued Packets: 0
+HCMC-EDGE-RTR01#
 
---- [HANOI-EDGE-RTR01] show ip nat statistics ---
-Outside interfaces:
-  GigabitEthernet0/1, GigabitEthernet0/2
-Inside interfaces: 
-  GigabitEthernet0/0, GigabitEthernet0/3
-Dynamic mappings:
--- Inside Source
-[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
-[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+--- CMD: show ip nat translations ---
+HCMC-EDGE-RTR01#show ip nat translations
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
 
---- [DANANG-EDGE-RTR01] show ip nat statistics ---
-Outside interfaces:
-  GigabitEthernet0/1, GigabitEthernet0/2
-Inside interfaces: 
-  GigabitEthernet0/0, GigabitEthernet0/3
-Dynamic mappings:
--- Inside Source
-[Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1 refcount 0
-[Id: 2] route-map RM-NAT-ISP-B interface GigabitEthernet0/2 refcount 0
+
+### [HQ-SERVICES-SRV01] (127.0.0.1:5016)
+--- CMD: show ip dhcp binding ---
+show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address          Client-ID/	 	    Lease expiration        Type
+		    Hardware address/
+		    User name
+10.10.0.100         0100.5079.6668.00       Dec 03 2026 04:25 AM    Automatic
+HQ-SERVICES-SRV01#
+HQ-SERVICES-SRV01#
+
+--- CMD: show ip dhcp pool ---
+show ip dhcp pool
+
+Pool HCMC_CORP_USERS :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 8190
+ Leased addresses               : 1
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.10.0.101          10.10.0.1        - 10.10.31.254      1
+
+Pool HCMC_EXEC_FINANCE :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.10.48.1           10.10.48.1       - 10.10.48.254      0
+
+Pool HCMC_VOICE :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 510
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.10.40.1           10.10.40.1       - 10.10.41.254      0
+
+Pool HCMC_GUEST :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 510
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.10.42.1           10.10.42.1       - 10.10.43.254      0
+
+Pool HCMC_IOT :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 1022
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.10.36.1           10.10.36.1       - 10.10.39.254      0
+
+Pool HANOI_RND_ENGINEERING :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses
+
+
+### [HCMC-CORE-SW01] (127.0.0.1:5006)
+--- CMD: show access-lists ---
+show access-lists
+Standard IP access list ACL-MGMT-PROTECT
+    10 permit 10.10.44.0, wildcard bits 0.0.0.255
+    20 permit 10.20.44.0, wildcard bits 0.0.0.255
+    30 permit 10.30.88.0, wildcard bits 0.0.0.255
+    40 permit 10.254.0.0, wildcard bits 0.0.255.255
+    50 deny   any
+Extended IP access list ACL-GUEST-IN
+    10 permit udp any any eq bootps
+    20 permit udp any host 10.10.32.11 eq domain
+    30 permit tcp any host 10.10.32.11 eq domain
+    40 permit udp any host 8.8.8.8 eq domain
+    50 permit udp any host 1.1.1.1 eq domain
+    60 permit icmp any host 10.10.42.1 echo
+    70 deny ip any 10.0.0.0 0.255.255.255
+    80 permit ip any any (636 matches)
+Extended IP access list ACL-IOT-IN
+    10 permit udp any any eq bootps
+    20 permit udp any host 10.10.32.11 eq domain
+    30 permit icmp any host 10.10.36.1 echo
+    40 permit tcp any 10.10.32.0 0.0.3.255 eq 1883
+    50 permit tcp any 10.10.32.0 0.0.3.255 eq 8883
+    60 permit tcp any 10.10.32.0 0.0.3.255 eq 443
+    70 deny ip any 10.0.0.0 0.255.255.255
+    80 deny ip any any (582 matches)
+Extended IP access list CISCO-CWA-URL-REDIRECT-ACL
+    100 deny udp any any eq domain
+    101 deny tcp any any eq domain
+    102 deny udp any eq bootps any
+    103 deny udp any any eq bootpc
+    104 deny udp any eq bootpc any
+    105 permit tcp any any eq www
+Extended IP access list preauth_ipv4_acl (per-user)
+    10 permit udp any any eq domain
+    20 permit tcp any any eq domain
+    30 permit udp any eq bootps any
+    40 permit udp any any eq bootpc
+    50 permit udp any eq bootpc any
+    60 deny ip any any
+IPv6 access list TVI-GUEST-V6-IN
+    permit icmp any any nd-ns sequence 10
+    permit icmp any any nd-na sequence 20
+    permit icmp any any router-solicitation sequence 30
+    permit icmp any any packet-too-big sequence 40
+    permit icmp any any time-exceeded sequence 50
+    permit icmp any any unreachable sequence 60
+    permit udp any any eq 546 sequence 70
+    permit udp any any eq 547 sequence 80
+    permit udp any host 2001:DB8:10:80::11 eq domain sequence 90
+    permit udp any host 2001:4860:4860::8888 eq doma
+

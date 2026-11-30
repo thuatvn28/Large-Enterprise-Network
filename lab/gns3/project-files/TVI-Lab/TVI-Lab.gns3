@@ -10,7 +10,7 @@
     "scene_height": 1000,
     "scene_width": 2000,
     "show_grid": false,
-    "show_interface_labels": false,
+    "show_interface_labels": true,
     "show_layers": false,
     "snap_to_grid": false,
     "supplier": null,
@@ -32,7 +32,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 68,
                             "y": 40
                         },
@@ -44,7 +44,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -2,
                             "y": 3
                         },
@@ -68,7 +68,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 52,
                             "y": -12
                         },
@@ -80,7 +80,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 13,
                             "y": 56
                         },
@@ -104,7 +104,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 72,
                             "y": 16
                         },
@@ -116,7 +116,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -6,
                             "y": 27
                         },
@@ -140,7 +140,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 59,
                             "y": 52
                         },
@@ -152,7 +152,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 6,
                             "y": -8
                         },
@@ -176,7 +176,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 60,
                             "y": -6
                         },
@@ -188,7 +188,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 5,
                             "y": 50
                         },
@@ -212,7 +212,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 72,
                             "y": 27
                         },
@@ -224,7 +224,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": -6,
                             "y": 16
                         },
@@ -248,7 +248,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 68,
                             "y": 41
                         },
@@ -260,7 +260,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": -9,
                             "y": 4
                         },
@@ -284,7 +284,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 6,
                             "y": 51
                         },
@@ -296,7 +296,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 52,
                             "y": -6
                         },
@@ -316,11 +316,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -14,
                             "y": 23
                         },
@@ -328,11 +328,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 65,
                             "y": 23
                         },
@@ -352,11 +352,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": -14,
                             "y": 28
                         },
@@ -364,11 +364,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 65,
                             "y": 28
                         },
@@ -388,11 +388,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": -10,
                             "y": 41
                         },
@@ -400,11 +400,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 61,
                             "y": 5
                         },
@@ -424,11 +424,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 61,
                             "y": 40
                         },
@@ -436,11 +436,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": -10,
                             "y": 6
                         },
@@ -460,11 +460,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 1,
+                        "adapter_number": 4,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite1/0",
+                            "text": "Gi1/0",
                             "x": 62,
                             "y": 37
                         },
@@ -472,11 +472,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -11,
                             "y": 9
                         },
@@ -496,11 +496,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 1,
+                        "adapter_number": 4,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite1/0",
+                            "text": "Gi1/0",
                             "x": 45,
                             "y": 58
                         },
@@ -508,11 +508,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 5,
                             "y": -11
                         },
@@ -536,7 +536,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": -13,
                             "y": 14
                         },
@@ -548,7 +548,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 64,
                             "y": 32
                         },
@@ -572,7 +572,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite1/1",
+                            "text": "Gi1/1",
                             "x": 51,
                             "y": 54
                         },
@@ -584,7 +584,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "e0",
+                            "text": "Gi0/0",
                             "x": 6,
                             "y": -1
                         },
@@ -608,7 +608,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 1,
                             "y": -2
                         },
@@ -620,7 +620,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 57,
                             "y": 48
                         },
@@ -644,7 +644,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 66,
                             "y": 0
                         },
@@ -656,7 +656,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": -8,
                             "y": 44
                         },
@@ -676,11 +676,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 65,
                             "y": 24
                         },
@@ -688,11 +688,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -14,
                             "y": 22
                         },
@@ -712,11 +712,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 65,
                             "y": 19
                         },
@@ -724,11 +724,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": -14,
                             "y": 17
                         },
@@ -748,11 +748,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 61,
                             "y": 6
                         },
@@ -760,11 +760,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -10,
                             "y": 40
                         },
@@ -784,11 +784,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": -9,
                             "y": 4
                         },
@@ -796,11 +796,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 60,
                             "y": 42
                         },
@@ -824,7 +824,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": 71,
                             "y": 11
                         },
@@ -836,7 +836,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": -12,
                             "y": 34
                         },
@@ -860,7 +860,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 68,
                             "y": 40
                         },
@@ -872,7 +872,7 @@
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/0",
+                            "text": "Gi0/0",
                             "x": -9,
                             "y": 5
                         },
@@ -892,11 +892,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 20,
                             "y": 63
                         },
@@ -904,11 +904,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": 30,
                             "y": -16
                         },
@@ -928,11 +928,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 25,
                             "y": 63
                         },
@@ -940,11 +940,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": 35,
                             "y": -15
                         },
@@ -964,11 +964,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 63,
                             "y": 35
                         },
@@ -976,11 +976,11 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 4,
+                        "adapter_number": 1,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/1",
+                            "text": "Gi0/1",
                             "x": -12,
                             "y": 11
                         },
@@ -1000,11 +1000,11 @@
                 },
                 "nodes": [
                     {
-                        "adapter_number": 12,
+                        "adapter_number": 3,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/3",
+                            "text": "Gi0/3",
                             "x": 60,
                             "y": 3
                         },
@@ -1012,15 +1012,159 @@
                         "port_number": 0
                     },
                     {
-                        "adapter_number": 8,
+                        "adapter_number": 2,
                         "label": {
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gigabite0/2",
+                            "text": "Gi0/2",
                             "x": -9,
                             "y": 43
                         },
                         "node_id": "1ea0b898-31be-42ee-86a8-407c0c793dc8",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "11111111-aaaa-4bbb-8ccc-000000000100",
+                "link_style": {
+                    "color": "#0055aa",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gi0/0",
+                            "x": 65,
+                            "y": 22
+                        },
+                        "node_id": "cd9e7507-3f71-4613-8fbb-f6b578b2f123",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gi0/0",
+                            "x": -15,
+                            "y": 22
+                        },
+                        "node_id": "1a93feac-e2cc-40d0-a1a7-a12a41f4206f",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "33333333-0010-4000-8000-000000000040",
+                "link_style": {
+                    "color": "#2ca02c",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gi0/3",
+                            "x": -10,
+                            "y": 48
+                        },
+                        "node_id": "aebb662c-502f-41d0-8049-188d51ede3bd",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "e0",
+                            "x": 10,
+                            "y": -8
+                        },
+                        "node_id": "22222222-0010-4000-8000-000000000040",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "33333333-0020-4000-8000-000000000020",
+                "link_style": {
+                    "color": "#2ca02c",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gi0/3",
+                            "x": -10,
+                            "y": 48
+                        },
+                        "node_id": "fd331198-01f0-440f-b14d-d3d728eed0d4",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "e0",
+                            "x": 10,
+                            "y": -8
+                        },
+                        "node_id": "22222222-0020-4000-8000-000000000020",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "33333333-0030-4000-8000-000000000070",
+                "link_style": {
+                    "color": "#2ca02c",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 4,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gi1/0",
+                            "x": -10,
+                            "y": 48
+                        },
+                        "node_id": "1ea0b898-31be-42ee-86a8-407c0c793dc8",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "e0",
+                            "x": 10,
+                            "y": -8
+                        },
+                        "node_id": "22222222-0030-4000-8000-000000000070",
                         "port_number": 0
                     }
                 ],
@@ -1257,7 +1401,7 @@
                 "name": "HCMC-CORE-SW01",
                 "node_id": "2feb46b4-1d99-4e4f-91dd-8bb62b8c73a8",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1295,7 +1439,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1327,7 +1471,7 @@
                 "name": "HCMC-CORE-SW02",
                 "node_id": "4bb30f1f-95bf-468a-9f36-727b42f72090",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1365,7 +1509,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1397,7 +1541,7 @@
                 "name": "HCMC-ACC-SW01",
                 "node_id": "aebb662c-502f-41d0-8049-188d51ede3bd",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1435,7 +1579,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1467,7 +1611,7 @@
                 "name": "HCMC-DC-SPINE01",
                 "node_id": "24256f48-ee10-466e-b78c-1b9d2ea6f5ca",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1505,7 +1649,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1537,7 +1681,7 @@
                 "name": "HCMC-DC-LEAF01",
                 "node_id": "7b13a481-b0ec-4891-b762-04195bc7b4c9",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1575,7 +1719,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1594,8 +1738,8 @@
                 "console_auto_start": false,
                 "console_type": "telnet",
                 "custom_adapters": [],
-                "first_port_name": null,
-                "height": 59,
+                "first_port_name": "",
+                "height": 70,
                 "label": {
                     "rotation": 0,
                     "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
@@ -1606,13 +1750,54 @@
                 "locked": false,
                 "name": "HQ-SERVICES-SRV01",
                 "node_id": "9dd318ea-1419-4193-95cf-cdfe8c2bb4bf",
-                "node_type": "vpcs",
-                "port_name_format": "Ethernet{0}",
+                "node_type": "qemu",
+                "port_name_format": "GigabitEthernet0/{0}",
                 "port_segment_size": 0,
-                "properties": {},
-                "symbol": ":/symbols/vpcs_guest.svg",
-                "template_id": "19021f99-e36f-394d-b4a1-8aaa902ab9cc",
-                "width": 65,
+                "properties": {
+                    "adapter_type": "e1000",
+                    "adapters": 4,
+                    "bios_image": "",
+                    "bios_image_md5sum": null,
+                    "boot_priority": "c",
+                    "cdrom_image": "",
+                    "cdrom_image_md5sum": null,
+                    "cpu_throttling": 0,
+                    "cpus": 1,
+                    "create_config_disk": false,
+                    "hda_disk_image": "G:/Documents/mmt/mmt2-qcow2/vios-adventerprisek9-m.spa.159-3.m6.qcow2",
+                    "hda_disk_image_md5sum": "49a6977977263b2774bebc56e4e678ff",
+                    "hda_disk_interface": "ide",
+                    "hdb_disk_image": "",
+                    "hdb_disk_image_md5sum": null,
+                    "hdb_disk_interface": "none",
+                    "hdc_disk_image": "",
+                    "hdc_disk_image_md5sum": null,
+                    "hdc_disk_interface": "none",
+                    "hdd_disk_image": "",
+                    "hdd_disk_image_md5sum": null,
+                    "hdd_disk_interface": "none",
+                    "initrd": "",
+                    "initrd_md5sum": null,
+                    "kernel_command_line": "",
+                    "kernel_image": "",
+                    "kernel_image_md5sum": null,
+                    "legacy_networking": false,
+                    "linked_clone": true,
+                    "mac_address": "0c:10:32:10:00:00",
+                    "on_close": "power_off",
+                    "options": "",
+                    "platform": "x86_64",
+                    "process_priority": "normal",
+                    "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
+                    "ram": 512,
+                    "replicate_network_connection_state": true,
+                    "tpm": false,
+                    "uefi": false,
+                    "usage": ""
+                },
+                "symbol": ":/symbols/classic/server.svg",
+                "template_id": "794b1bc2-c3bd-43c2-87df-76436aff9c9c",
+                "width": 49,
                 "x": 24,
                 "y": 263,
                 "z": 1
@@ -1706,7 +1891,7 @@
                 "name": "HANOI-CORE-SW01",
                 "node_id": "905f31d3-85fa-4710-b2fe-07a9662b331d",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1744,7 +1929,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1776,7 +1961,7 @@
                 "name": "HANOI-CORE-SW02",
                 "node_id": "e10a6271-453f-4753-a54c-62e3710b24ef",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1814,7 +1999,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1846,7 +2031,7 @@
                 "name": "HANOI-ACC-SW01",
                 "node_id": "fd331198-01f0-440f-b14d-d3d728eed0d4",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -1884,7 +2069,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -1986,7 +2171,7 @@
                 "name": "DANANG-CORE-SW01",
                 "node_id": "a179fd6c-8f73-40c0-ba72-c15359776758",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -2024,7 +2209,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -2056,7 +2241,7 @@
                 "name": "DANANG-CORE-SW02",
                 "node_id": "98c7d2b4-0173-468d-a50c-9ba276674120",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -2094,7 +2279,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -2126,7 +2311,7 @@
                 "name": "DANANG-ACC-SW01",
                 "node_id": "1ea0b898-31be-42ee-86a8-407c0c793dc8",
                 "node_type": "qemu",
-                "port_name_format": "GigabitEthernet{0}/{1}",
+                "port_name_format": "GigabitEthernet{1}/{0}",
                 "port_segment_size": 4,
                 "properties": {
                     "adapter_type": "e1000",
@@ -2164,7 +2349,7 @@
                     "platform": "x86_64",
                     "process_priority": "normal",
                     "qemu_path": "G:\\minhthuat\\GNS3-2.2.61\\qemu-3.1.0\\qemu-system-x86_64w.exe",
-                    "ram": 768,
+                    "ram": 1024,
                     "replicate_network_connection_state": true,
                     "tpm": false,
                     "uefi": false,
@@ -2176,11 +2361,98 @@
                 "x": 358,
                 "y": -136,
                 "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5034,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 59,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "HCMC-PC01",
+                    "x": -25,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "HCMC-PC01",
+                "node_id": "22222222-0010-4000-8000-000000000040",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {},
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "template_id": "19021f99-e36f-394d-b4a1-8aaa902ab9cc",
+                "width": 65,
+                "x": -228,
+                "y": 248,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5036,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 59,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "HANOI-PC01",
+                    "x": -25,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "HANOI-PC01",
+                "node_id": "22222222-0020-4000-8000-000000000020",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {},
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "template_id": "19021f99-e36f-394d-b4a1-8aaa902ab9cc",
+                "width": 65,
+                "x": -256,
+                "y": -525,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5038,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 59,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "DANANG-IOT01",
+                    "x": -25,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "DANANG-IOT01",
+                "node_id": "22222222-0030-4000-8000-000000000070",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {},
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "template_id": "19021f99-e36f-394d-b4a1-8aaa902ab9cc",
+                "width": 65,
+                "x": 330,
+                "y": 14,
+                "z": 1
             }
         ]
     },
     "type": "topology",
     "variables": null,
     "version": "2.2.61",
-    "zoom": 59
+    "zoom": 50
 }

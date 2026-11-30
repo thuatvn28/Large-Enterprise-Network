@@ -304,7 +304,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
     <div class="panel active" id="panel-bgp">
       <div class="panel-title">Dual-ISP eBGP Peering</div>
       <table>
-        <tr><th>Router</th><th>ISP-A (65100)</th><th>ISP-B (65101)</th></tr>
+        <tr><th>Router</th><th>ISP-A (AS 65101)</th><th>ISP-B (AS 65102)</th></tr>
         <tr><td>HCMC-EDGE</td><td id="bgp-hcmc-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-hcmc-ispb"><span class="badge backup">LP 100</span></td></tr>
         <tr><td>HANOI-EDGE</td><td id="bgp-hn-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-hn-ispb"><span class="badge backup">LP 100</span></td></tr>
         <tr><td>DANANG-EDGE</td><td id="bgp-dn-ispa"><span class="badge primary">LP 150 (Primary)</span></td><td id="bgp-dn-ispb"><span class="badge backup">LP 100</span></td></tr>
@@ -313,12 +313,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
 
     <!-- IPSEC TUNNELS -->
     <div class="panel" id="panel-ipsec">
-      <div class="panel-title">IPsec VTI Full-Mesh Tunnels</div>
+      <div class="panel-title">Dual-Cloud IPsec VTI Full-Mesh Tunnels (Primary ISP-A + Backup ISP-B)</div>
       <table>
         <tr><th>Tunnel</th><th>Endpoints</th><th>Cipher</th><th>Status</th></tr>
-        <tr><td>Tunnel12</td><td>HCMC ↔ Hà Nội</td><td>AES-256-GCM</td><td id="ipsec-tun12-status"><span class="badge up">UP-ACTIVE</span></td></tr>
-        <tr><td>Tunnel13</td><td>HCMC ↔ Đà Nẵng</td><td>AES-256-GCM</td><td id="ipsec-tun13-status"><span class="badge up">UP-ACTIVE</span></td></tr>
-        <tr><td>Tunnel23</td><td>Hà Nội ↔ Đà Nẵng</td><td>AES-256-GCM</td><td id="ipsec-tun23-status"><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel12 / 112</td><td>HCMC ↔ Hà Nội</td><td>IKEv2 AES-256 / SHA-256</td><td id="ipsec-tun12-status"><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel13 / 113</td><td>HCMC ↔ Đà Nẵng</td><td>IKEv2 AES-256 / SHA-256</td><td id="ipsec-tun13-status"><span class="badge up">UP-ACTIVE</span></td></tr>
+        <tr><td>Tunnel23 / 123</td><td>Hà Nội ↔ Đà Nẵng</td><td>IKEv2 AES-256 / SHA-256</td><td id="ipsec-tun23-status"><span class="badge up">UP-ACTIVE</span></td></tr>
       </table>
     </div>
 
@@ -338,9 +338,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padd
       <div class="panel-title">IP SLA Probing & EEM Failover</div>
       <table>
         <tr><th>Router</th><th>Probe Target</th><th>RTT</th><th>Track</th></tr>
-        <tr><td>HCMC-EDGE</td><td>10.255.1.1</td><td id="sla-hcmc-rtt">2ms</td><td id="sla-hcmc-track"><span class="badge up">UP</span></td></tr>
-        <tr><td>HANOI-EDGE</td><td>10.255.2.1</td><td id="sla-hn-rtt">3ms</td><td id="sla-hn-track"><span class="badge up">UP</span></td></tr>
-        <tr><td>DANANG-EDGE</td><td>10.255.3.1</td><td id="sla-dn-rtt">2ms</td><td id="sla-dn-track"><span class="badge up">UP</span></td></tr>
+        <tr><td>HCMC-EDGE</td><td>10.255.1.2</td><td id="sla-hcmc-rtt">2ms</td><td id="sla-hcmc-track"><span class="badge up">UP</span></td></tr>
+        <tr><td>HANOI-EDGE</td><td>10.255.2.2</td><td id="sla-hn-rtt">3ms</td><td id="sla-hn-track"><span class="badge up">UP</span></td></tr>
+        <tr><td>DANANG-EDGE</td><td>10.255.3.2</td><td id="sla-dn-rtt">2ms</td><td id="sla-dn-track"><span class="badge up">UP</span></td></tr>
       </table>
       <div style="margin-top:10px;padding:8px 10px;background:#F5F8FB;border-left:3px solid var(--warn);font-size:12px;color:var(--muted)">
         <strong style="color:var(--warn)">EEM Auto-Failover:</strong> Nếu ISP-A mất gói 3 lần liên tiếp (9s), EEM tự động hạ Local-Pref 150→50 và ép chuyển sang ISP-B trong &lt; 3 giây.
@@ -983,14 +983,14 @@ window.addEventListener('resize', resizeCanvas);
 // Define Node Inventory with logical coordinates & layer mappings
 const nodes = [
   // ISP Cloud
-  {id:'ispa', label:'ISP-A (Primary)', sub:'AS 65100', x:0, y:-230, type:'isp', color:'#B76A22', layers:['underlay'], desc:'Upstream ISP-A Router | IP: 10.255.1.1, 10.255.2.1, 10.255.3.1'},
-  {id:'ispb', label:'ISP-B (Backup)', sub:'AS 65101', x:180, y:-230, type:'isp', color:'#A96512', layers:['underlay'], desc:'Upstream ISP-B Router | IP: 10.255.1.5, 10.255.2.5, 10.255.3.5'},
+  {id:'ispa', label:'ISP-A (Primary)', sub:'AS 65101', x:0, y:-230, type:'isp', color:'#B76A22', layers:['underlay'], desc:'Upstream ISP-A Router | IP: 10.255.1.2, 10.255.2.2, 10.255.3.2 | 8.8.8.8'},
+  {id:'ispb', label:'ISP-B (Backup)', sub:'AS 65102', x:180, y:-230, type:'isp', color:'#A96512', layers:['underlay'], desc:'Upstream ISP-B Router | IP: 10.255.1.6, 10.255.2.6, 10.255.3.6 | 1.1.1.1'},
 
   // HQ TP.HCM
   {id:'hcmc_edge', label:'HCMC-EDGE-RTR01', sub:'AS 65010 | WAN Edge', x:90, y:-100, type:'edge', color:'#2F6FDE', layers:['underlay', 'ipsec'], desc:'HQ Edge Router | Dual-ISP eBGP | IPsec VTI Tunnels | NAT/QoS'},
   {id:'hcmc_c1', label:'HCMC-CORE-SW01', sub:'Core L3 (HSRP Active 1)', x:-10, y:20, type:'core', color:'#2F6FDE', layers:['underlay', 'dc', 'l2'], desc:'Core Switch 01 | Po1 LACP | HSRP Active: V10, V40, V60, V80'},
   {id:'hcmc_c2', label:'HCMC-CORE-SW02', sub:'Core L3 (HSRP Active 2)', x:190, y:20, type:'core', color:'#2F6FDE', layers:['underlay', 'dc', 'l2'], desc:'Core Switch 02 | Po1 LACP | HSRP Active: V50, V70, V99'},
-  {id:'hcmc_acc', label:'HCMC-ACC-SW01', sub:'Access L2 (DHCP Snoop)', x:90, y:120, type:'acc', color:'#426F89', layers:['l2'], desc:'HQ Access Switch | Trunks Gi1/0, Gi2/0 | BPDU Guard, Snooping'},
+  {id:'hcmc_acc', label:'HCMC-ACC-SW01', sub:'Access L2 (DHCP Snoop)', x:90, y:120, type:'acc', color:'#426F89', layers:['l2'], desc:'HQ Access Switch | Trunks Gi0/1, Gi0/2 | BPDU Guard, Snooping'},
   {id:'hcmc_spine', label:'HCMC-DC-SPINE01', sub:'OSPF DC Fabric', x:-120, y:80, type:'dc', color:'#B54747', layers:['dc'], desc:'DC Spine Switch | OSPF Area 0 P2P Fabric Uplinks'},
   {id:'hcmc_leaf', label:'HCMC-DC-LEAF01', sub:'Server Access Leaf', x:-120, y:180, type:'dc', color:'#B54747', layers:['dc'], desc:'DC Leaf Switch | Connected to Server Farm'},
   {id:'hcmc_srv', label:'HQ-SERVICES-SRV01', sub:'DHCP / DNS Server', x:-20, y:180, type:'srv', color:'#875A77', layers:['dc'], desc:'Central Services Server (10.10.32.10) | VLAN 80'},
@@ -1017,18 +1017,19 @@ const nodeDetails = {
   'ispa': {
     name: 'ISP-A Core Gateway Router (VNPT / Viettel)',
     role: 'Primary Upstream Internet Service Provider',
-    asn: 'AS 65100',
+    asn: 'AS 65101',
     interfaces: [
-      {name:'Gi0/0', ip:'10.255.0.1/30', desc:'Inter-ISP iBGP Trunk to ISP-B'},
-      {name:'Gi0/1', ip:'10.255.1.1/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Primary LP 150)'},
-      {name:'Gi0/2', ip:'10.255.2.1/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Primary LP 150)'},
-      {name:'Gi0/3', ip:'10.255.3.1/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Primary LP 150)'}
+      {name:'Gi0/0', ip:'10.255.100.1/30', desc:'Inter-ISP IXP eBGP Trunk to ISP-B'},
+      {name:'Gi0/1', ip:'10.255.1.2/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Primary LP 150)'},
+      {name:'Gi0/2', ip:'10.255.2.2/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Primary LP 150)'},
+      {name:'Gi0/3', ip:'10.255.3.2/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Primary LP 150)'},
+      {name:'Lo8', ip:'8.8.8.8/32', desc:'Simulated Public Internet Anycast DNS/Ping'}
     ],
     routes: [
       {prefix:'0.0.0.0/0', nexthop:'Internet Backbone', proto:'Static/Default'},
-      {prefix:'10.10.0.0/16', nexthop:'10.255.1.2', proto:'eBGP (HCMC Aggregate)'},
-      {prefix:'10.20.0.0/16', nexthop:'10.255.2.2', proto:'eBGP (Hanoi Aggregate)'},
-      {prefix:'10.30.0.0/16', nexthop:'10.255.3.2', proto:'eBGP (Danang Aggregate)'}
+      {prefix:'10.10.0.0/16', nexthop:'10.255.1.1', proto:'eBGP (HCMC Aggregate)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.255.2.1', proto:'eBGP (Hanoi Aggregate)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.255.3.1', proto:'eBGP (Danang Aggregate)'}
     ],
     vlans: 'N/A (L3 Routed ISP Backbone)',
     hsrp: 'N/A'
@@ -1036,18 +1037,19 @@ const nodeDetails = {
   'ispb': {
     name: 'ISP-B Core Gateway Router (FPT Telecom)',
     role: 'Secondary Backup Internet Service Provider',
-    asn: 'AS 65101',
+    asn: 'AS 65102',
     interfaces: [
-      {name:'Gi0/0', ip:'10.255.0.2/30', desc:'Inter-ISP iBGP Trunk to ISP-A'},
-      {name:'Gi0/1', ip:'10.255.1.5/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Backup LP 100)'},
-      {name:'Gi0/2', ip:'10.255.2.5/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Backup LP 100)'},
-      {name:'Gi0/3', ip:'10.255.3.5/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Backup LP 100)'}
+      {name:'Gi0/0', ip:'10.255.100.2/30', desc:'Inter-ISP IXP eBGP Trunk to ISP-A'},
+      {name:'Gi0/1', ip:'10.255.1.6/30', desc:'WAN Link to HCMC-EDGE-RTR01 (Backup LP 100)'},
+      {name:'Gi0/2', ip:'10.255.2.6/30', desc:'WAN Link to HANOI-EDGE-RTR01 (Backup LP 100)'},
+      {name:'Gi0/3', ip:'10.255.3.6/30', desc:'WAN Link to DANANG-EDGE-RTR01 (Backup LP 100)'},
+      {name:'Lo8', ip:'1.1.1.1/32', desc:'Simulated Public Internet Anycast DNS/Ping'}
     ],
     routes: [
       {prefix:'0.0.0.0/0', nexthop:'Internet Backbone', proto:'Static/Default'},
-      {prefix:'10.10.0.0/16', nexthop:'10.255.1.6', proto:'eBGP (HCMC Aggregate)'},
-      {prefix:'10.20.0.0/16', nexthop:'10.255.2.6', proto:'eBGP (Hanoi Aggregate)'},
-      {prefix:'10.30.0.0/16', nexthop:'10.255.3.6', proto:'eBGP (Danang Aggregate)'}
+      {prefix:'10.10.0.0/16', nexthop:'10.255.1.5', proto:'eBGP (HCMC Aggregate)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.255.2.5', proto:'eBGP (Hanoi Aggregate)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.255.3.5', proto:'eBGP (Danang Aggregate)'}
     ],
     vlans: 'N/A (L3 Routed ISP Backbone)',
     hsrp: 'N/A'
@@ -1057,18 +1059,18 @@ const nodeDetails = {
     role: 'Enterprise WAN Edge Gateway (HQ)',
     asn: 'AS 65010',
     interfaces: [
-      {name:'Gi0/1', ip:'10.255.1.2/30', desc:'Primary Uplink to ISP-A | NAT Outside | QoS Egress'},
-      {name:'Gi0/2', ip:'10.255.1.6/30', desc:'Backup Uplink to ISP-B | NAT Outside | QoS Egress'},
-      {name:'Gi0/0', ip:'10.255.10.1/30', desc:'Transit to HCMC-CORE-SW01 | OSPF Area 0'},
-      {name:'Gi0/3', ip:'10.255.10.5/30', desc:'Transit to HCMC-CORE-SW02 | OSPF Area 0'},
-      {name:'Tunnel12', ip:'10.253.12.1/30', desc:'IPsec VTI to Hanoi R&D (Tunnel Source Gi0/1)'},
-      {name:'Tunnel13', ip:'10.253.13.1/30', desc:'IPsec VTI to Danang (Tunnel Source Gi0/1)'}
+      {name:'Gi0/1', ip:'10.255.1.1/30', desc:'Primary Uplink to ISP-A | NAT Outside | QoS Egress'},
+      {name:'Gi0/2', ip:'10.255.1.5/30', desc:'Backup Uplink to ISP-B | NAT Outside | QoS Egress'},
+      {name:'Gi0/0', ip:'10.255.10.2/30', desc:'Transit to HCMC-CORE-SW01 | OSPF Area 0'},
+      {name:'Gi0/3', ip:'10.255.10.6/30', desc:'Transit to HCMC-CORE-SW02 | OSPF Area 0'},
+      {name:'Tunnel12/112', ip:'10.253.12.1 / 112.1', desc:'Dual-Cloud IPsec VTI to Hanoi R&D'},
+      {name:'Tunnel13/113', ip:'10.253.13.1 / 113.1', desc:'Dual-Cloud IPsec VTI to Danang'}
     ],
     routes: [
-      {prefix:'0.0.0.0/0', nexthop:'10.255.1.1', proto:'eBGP (Local-Pref 150 via ISP-A)'},
-      {prefix:'10.20.0.0/16', nexthop:'10.253.12.2', proto:'eBGP Overlay (Tunnel12)'},
-      {prefix:'10.30.0.0/16', nexthop:'10.253.13.2', proto:'eBGP Overlay (Tunnel13)'},
-      {prefix:'10.10.0.0/16', nexthop:'10.255.10.2 (Core1)', proto:'OSPF Area 0 (Internal)'}
+      {prefix:'0.0.0.0/0', nexthop:'10.255.1.2', proto:'eBGP (Local-Pref 150 via ISP-A)'},
+      {prefix:'10.20.0.0/16', nexthop:'10.253.12.2', proto:'eBGP Overlay (Tunnel12 / Bkp 112)'},
+      {prefix:'10.30.0.0/16', nexthop:'10.253.13.2', proto:'eBGP Overlay (Tunnel13 / Bkp 113)'},
+      {prefix:'10.10.0.0/16', nexthop:'10.255.10.1 (Core1)', proto:'OSPF Area 0 (Internal)'}
     ],
     vlans: 'N/A (L3 Routed Edge)',
     hsrp: 'N/A'
@@ -1098,8 +1100,8 @@ const nodeDetails = {
     role: 'Distribution / Core Layer 3 Switch (Secondary)',
     asn: 'Internal IGP (OSPF Area 0 Router ID 10.254.10.3)',
     interfaces: [
-      {name:'Gi0/3', ip:'10.255.10.6/30', desc:'Uplink to HCMC-EDGE-RTR01'},
-      {name:'Gi2/0', ip:'10.255.11.5/30', desc:'Transit to HCMC-DC-SPINE01'},
+      {name:'Gi0/0', ip:'10.255.10.5/30', desc:'Uplink to HCMC-EDGE-RTR01 Gi0/3'},
+      {name:'Gi1/0', ip:'10.255.11.5/30', desc:'Transit to HCMC-DC-SPINE01 Gi0/2'},
       {name:'Po1 (Gi0/1-2)', ip:'Trunk', desc:'LACP EtherChannel to CORE-SW01 (2 Gbps)'},
       {name:'Vlan50', ip:'10.10.40.3/23', desc:'VIP: 10.10.40.1 (HSRP Active Pri 110)'},
       {name:'Vlan70', ip:'10.10.36.3/22', desc:'VIP: 10.10.36.1 (HSRP Active Pri 110)'},
@@ -1117,9 +1119,9 @@ const nodeDetails = {
     role: 'HQ Campus Access Switch Layer 2',
     asn: 'N/A (L2 Only)',
     interfaces: [
-      {name:'Gi1/0', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW01 (Po1/Dot1Q)'},
-      {name:'Gi2/0', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW02 (Po1/Dot1Q)'},
-      {name:'Gi0/2-24', ip:'Access', desc:'Corp Users (Port-Security max 2, DAI, DHCP Snoop)'}
+      {name:'Gi0/1', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW01 Gi0/3'},
+      {name:'Gi0/2', ip:'Trunk', desc:'Uplink to HCMC-CORE-SW02 Gi0/3'},
+      {name:'Gi0/3, Gi1/0-2', ip:'Access', desc:'Corp/Exec/IoT/AP (Port-Security, DAI, DHCP Snoop)'}
     ],
     routes: [{prefix:'Default Gateway', nexthop:'10.10.44.1 (Vlan99 VIP)', proto:'Static'}],
     vlans: 'V10, V40, V50, V60, V70, V99, V999 (Blackhole)',
@@ -1130,9 +1132,9 @@ const nodeDetails = {
     role: 'Data Center Spine Fabric Switch',
     asn: 'OSPF Area 0 (Router ID 10.254.10.4)',
     interfaces: [
-      {name:'Gi1/0', ip:'10.255.11.2/30', desc:'Fabric link to HCMC-CORE-SW01'},
-      {name:'Gi2/0', ip:'10.255.11.6/30', desc:'Fabric link to HCMC-CORE-SW02'},
-      {name:'Gi0/0', ip:'10.255.12.1/30', desc:'Fabric link to HCMC-DC-LEAF01'}
+      {name:'Gi0/1', ip:'10.255.11.2/30', desc:'Fabric link to HCMC-CORE-SW01 Gi1/0'},
+      {name:'Gi0/2', ip:'10.255.11.6/30', desc:'Fabric link to HCMC-CORE-SW02 Gi1/0'},
+      {name:'Gi0/0', ip:'10.255.12.1/30', desc:'Fabric link to HCMC-DC-LEAF01 Gi0/0'}
     ],
     routes: [
       {prefix:'10.10.32.0/22', nexthop:'10.255.12.2', proto:'OSPF Area 0 (Leaf)'},
@@ -1146,8 +1148,8 @@ const nodeDetails = {
     role: 'Data Center Top-of-Rack Leaf Switch',
     asn: 'OSPF Area 0 (Router ID 10.254.10.5)',
     interfaces: [
-      {name:'Gi0/0', ip:'10.255.12.2/30', desc:'Fabric Uplink to HCMC-DC-SPINE01'},
-      {name:'Gi0/1', ip:'10.10.32.5/22', desc:'Server Access Port (HQ-SERVICES-SRV01)'}
+      {name:'Gi0/0', ip:'10.255.12.2/30', desc:'Fabric Uplink to HCMC-DC-SPINE01 Gi0/0'},
+      {name:'Lo0', ip:'10.254.10.5/32', desc:'OSPF Router-ID & DC Compute Leaf Loopback'}
     ],
     routes: [{prefix:'0.0.0.0/0', nexthop:'10.255.12.1 (Spine)', proto:'OSPF Area 0'}],
     vlans: 'Vlan 80 (Server Farm)',
@@ -1155,10 +1157,10 @@ const nodeDetails = {
   },
   'hcmc_srv': {
     name: 'HQ-SERVICES-SRV01',
-    role: 'Enterprise Central Core Services Server',
-    asn: 'End-Host Appliance',
+    role: 'Enterprise Central Core Services Router (vIOS-L3)',
+    asn: 'DHCP / DNS / NTP Appliance',
     interfaces: [
-      {name:'eth0', ip:'10.10.32.10/22', desc:'Active Directory, DNS (10.10.32.11), DHCP Relay'}
+      {name:'Gi0/0', ip:'10.10.32.10/22 (.11 sec)', desc:'13 VLSM DHCP Pools, Authoritative DNS, NTP Stratum 3 -> Core1 Gi1/1'}
     ],
     routes: [{prefix:'0.0.0.0/0', nexthop:'10.10.32.1 (HSRP VIP)', proto:'Static Gateway'}],
     vlans: 'Vlan 80 (Data Center Server)',
@@ -1169,13 +1171,13 @@ const nodeDetails = {
     role: 'WAN Edge Router (Hanoi R&D)',
     asn: 'AS 65020',
     interfaces: [
-      {name:'Gi0/1', ip:'10.255.2.2/30', desc:'Primary Uplink to ISP-A (LP 150)'},
-      {name:'Gi0/2', ip:'10.255.2.6/30', desc:'Backup Uplink to ISP-B (LP 100)'},
-      {name:'Tunnel12', ip:'10.253.12.2/30', desc:'IPsec VTI to HCMC HQ'},
-      {name:'Tunnel23', ip:'10.253.23.1/30', desc:'IPsec VTI to Danang Logistics'}
+      {name:'Gi0/1', ip:'10.255.2.1/30', desc:'Primary Uplink to ISP-A (LP 150)'},
+      {name:'Gi0/2', ip:'10.255.2.5/30', desc:'Backup Uplink to ISP-B (LP 100)'},
+      {name:'Tunnel12/112', ip:'10.253.12.2 / 112.2', desc:'Dual-Cloud IPsec VTI to HCMC HQ'},
+      {name:'Tunnel23/123', ip:'10.253.23.1 / 123.1', desc:'Dual-Cloud IPsec VTI to Danang Logistics'}
     ],
     routes: [
-      {prefix:'0.0.0.0/0', nexthop:'10.255.2.1 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
+      {prefix:'0.0.0.0/0', nexthop:'10.255.2.2 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
       {prefix:'10.10.0.0/16', nexthop:'10.253.12.1', proto:'eBGP Overlay (Tunnel12)'},
       {prefix:'10.30.0.0/16', nexthop:'10.253.23.2', proto:'eBGP Overlay (Tunnel23)'}
     ],
@@ -1211,7 +1213,7 @@ const nodeDetails = {
     name: 'HANOI-ACC-SW01',
     role: 'R&D AI Computing Lab Access Switch',
     asn: 'L2 Access',
-    interfaces: [{name:'Gi0/2-24', ip:'Access', desc:'AI Workstations & GPU Cluster'}],
+    interfaces: [{name:'Gi0/3, Gi1/0-2', ip:'Access', desc:'R&D Workstations, IoT Lab, Guest AP'}],
     routes: [{prefix:'Gateway', nexthop:'10.20.44.1', proto:'Static'}],
     vlans: 'Vlan 20 (R&D), Vlan 99 (Mgt)',
     hsrp: 'Client to HSRP VIP (.1)'
@@ -1221,13 +1223,13 @@ const nodeDetails = {
     role: 'WAN Edge Router (Danang Logistics)',
     asn: 'AS 65030',
     interfaces: [
-      {name:'Gi0/1', ip:'10.255.3.2/30', desc:'Primary Uplink to ISP-A (LP 150)'},
-      {name:'Gi0/2', ip:'10.255.3.6/30', desc:'Backup Uplink to ISP-B (LP 100)'},
-      {name:'Tunnel13', ip:'10.253.13.2/30', desc:'IPsec VTI to HCMC HQ'},
-      {name:'Tunnel23', ip:'10.253.23.2/30', desc:'IPsec VTI to Hanoi R&D'}
+      {name:'Gi0/1', ip:'10.255.3.1/30', desc:'Primary Uplink to ISP-A (LP 150)'},
+      {name:'Gi0/2', ip:'10.255.3.5/30', desc:'Backup Uplink to ISP-B (LP 100)'},
+      {name:'Tunnel13/113', ip:'10.253.13.2 / 113.2', desc:'Dual-Cloud IPsec VTI to HCMC HQ'},
+      {name:'Tunnel23/123', ip:'10.253.23.2 / 123.2', desc:'Dual-Cloud IPsec VTI to Hanoi R&D'}
     ],
     routes: [
-      {prefix:'0.0.0.0/0', nexthop:'10.255.3.1 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
+      {prefix:'0.0.0.0/0', nexthop:'10.255.3.2 (ISP-A)', proto:'eBGP (Local-Pref 150)'},
       {prefix:'10.10.0.0/16', nexthop:'10.253.13.1', proto:'eBGP Overlay (Tunnel13)'},
       {prefix:'10.20.0.0/16', nexthop:'10.253.23.1', proto:'eBGP Overlay (Tunnel23)'}
     ],
@@ -1263,7 +1265,7 @@ const nodeDetails = {
     name: 'DANANG-ACC-SW01',
     role: 'Smart Warehouse Access Switch',
     asn: 'L2 Access',
-    interfaces: [{name:'Gi0/2-24', ip:'Access', desc:'RFID Scanners, AGV Bots (Vlan 70)'}],
+    interfaces: [{name:'Gi0/3, Gi1/0-2', ip:'Access', desc:'Logistics Ops, RFID/AGV IoT (Vlan 70), Guest AP'}],
     routes: [{prefix:'Gateway', nexthop:'10.30.88.1', proto:'Static'}],
     vlans: 'Vlan 70 (IoT Warehouse), Vlan 99 (Mgt)',
     hsrp: 'Client to HSRP VIP (.1)'
@@ -1281,8 +1283,8 @@ const networkGraph = {
   'hcmc_c2': ['hcmc_edge', 'hcmc_c1', 'hcmc_acc', 'hcmc_spine'],
   'hcmc_acc': ['hcmc_c1', 'hcmc_c2'],
   'hcmc_spine': ['hcmc_c1', 'hcmc_c2', 'hcmc_leaf'],
-  'hcmc_leaf': ['hcmc_spine', 'hcmc_srv'],
-  'hcmc_srv': ['hcmc_c1', 'hcmc_leaf'],
+  'hcmc_leaf': ['hcmc_spine'],
+  'hcmc_srv': ['hcmc_c1'],
   'hn_c1': ['hn_edge', 'hn_c2', 'hn_acc'],
   'hn_c2': ['hn_edge', 'hn_c1', 'hn_acc'],
   'hn_acc': ['hn_c1', 'hn_c2'],
@@ -1293,8 +1295,8 @@ const networkGraph = {
 
 // Define Edges with Layer Classification & Bandwidth-driven Packet Animation
 const edges = [
-  // Inter-ISP (Core Backbone Peering)
-  {from:'ispa', to:'ispb', label:'iBGP', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.25, count:1},
+  // Inter-ISP (Core Backbone IXP Peering)
+  {from:'ispa', to:'ispb', label:'IXP eBGP (10.255.100.0/30)', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.25, count:1},
 
   // ISP Uplinks (WAN Primary LP 150 / Backup LP 100)
   {from:'ispa', to:'hcmc_edge', label:'Gi0/1 (Pri LP 150)', color:'#2F6FDE', style:'solid', width:3, layer:'underlay', speed:0.38, count:3},
@@ -1304,10 +1306,10 @@ const edges = [
   {from:'ispa', to:'dn_edge', label:'Gi0/1 (Pri)', color:'#1F805D', style:'solid', width:3, layer:'underlay', speed:0.32, count:2},
   {from:'ispb', to:'dn_edge', label:'Gi0/2 (Bkp)', color:'#A96512', style:'solid', width:2, layer:'underlay', speed:0.20, count:0},
 
-  // IPsec Tunnels (Curved Dashed VTI Overlay)
-  {from:'hcmc_edge', to:'hn_edge', label:'Tunnel12 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:35, layer:'ipsec', speed:0.35, count:3},
-  {from:'hcmc_edge', to:'dn_edge', label:'Tunnel13 (AES-256-GCM)', color:'#1F9D6B', style:'dashed', width:2, curve:-35, layer:'ipsec', speed:0.28, count:2},
-  {from:'hn_edge', to:'dn_edge', label:'Tunnel23 (Hanoi ↔ Danang)', color:'#1F9D6B', style:'dashed', width:2, curve:70, layer:'ipsec', speed:0.22, count:1},
+  // IPsec Tunnels (Curved Dashed Dual-Cloud VTI Overlay)
+  {from:'hcmc_edge', to:'hn_edge', label:'Tun12 / Bkp112 (AES-256)', color:'#1F9D6B', style:'dashed', width:2, curve:35, layer:'ipsec', speed:0.35, count:3},
+  {from:'hcmc_edge', to:'dn_edge', label:'Tun13 / Bkp113 (AES-256)', color:'#1F9D6B', style:'dashed', width:2, curve:-35, layer:'ipsec', speed:0.28, count:2},
+  {from:'hn_edge', to:'dn_edge', label:'Tun23 / Bkp123 (AES-256)', color:'#1F9D6B', style:'dashed', width:2, curve:70, layer:'ipsec', speed:0.22, count:1},
 
   // HQ Local (Campus & DC Fabric)
   {from:'hcmc_edge', to:'hcmc_c1', label:'', color:'#2F6FDE', style:'solid', width:2, layer:'underlay', speed:0.42, count:3},
@@ -1546,7 +1548,7 @@ const SITE_INFO = {
   hcmc: {
     name: 'TP.HCM (HQ)', edge: 'HCMC-EDGE-RTR01', edgeShort: 'HCMC-EDGE',
     c1: 'HCMC-CORE-SW01', c2: 'HCMC-CORE-SW02', asn: 65010,
-    ispaIp: '10.255.1.1', ispbIp: '10.255.1.5',
+    ispaIp: '10.255.1.2', ispbIp: '10.255.1.6',
     vC1: 'V10 V40 V60 V80', vC2: 'V50 V70 V99', vAll: 'ALL 7 VLANS',
     vlans: [
       {id:10, grp:10, ip:'10.10.48.2', vip:'10.10.48.1', owner:'c1'},
@@ -1562,7 +1564,7 @@ const SITE_INFO = {
   hn: {
     name: 'Hà Nội (R&D)', edge: 'HANOI-EDGE-RTR01', edgeShort: 'HANOI-EDGE',
     c1: 'HANOI-CORE-SW01', c2: 'HANOI-CORE-SW02', asn: 65020,
-    ispaIp: '10.255.2.1', ispbIp: '10.255.2.5',
+    ispaIp: '10.255.2.2', ispbIp: '10.255.2.6',
     vC1: 'V20 V80', vC2: 'V50 V60 V70 V99', vAll: 'ALL 6 VLANS',
     vlans: [
       {id:20, grp:20, ip:'10.20.0.2', vip:'10.20.0.1', owner:'c1'},
@@ -1577,7 +1579,7 @@ const SITE_INFO = {
   dn: {
     name: 'Đà Nẵng (Logistics)', edge: 'DANANG-EDGE-RTR01', edgeShort: 'DANANG-EDGE',
     c1: 'DANANG-CORE-SW01', c2: 'DANANG-CORE-SW02', asn: 65030,
-    ispaIp: '10.255.3.1', ispbIp: '10.255.3.5',
+    ispaIp: '10.255.3.2', ispbIp: '10.255.3.6',
     vC1: 'V70 (16K IoT)', vC2: 'V30 V50 V60 V80 V99', vAll: 'ALL 6 VLANS',
     vlans: [
       {id:30, grp:30, ip:'10.30.64.2', vip:'10.30.64.1', owner:'c2'},
@@ -2172,8 +2174,8 @@ function generateCliOutput(devId, cmdRaw){
     const lines = [
       `BGP router identifier 10.254.${s === 'hcmc' ? 10 : (s === 'hn' ? 20 : 30)}.1, local AS number ${info.asn}`,
       'Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd',
-      `${info.ispaIp.padEnd(15)} 4        65100   14210   14198       84    0    0 ${aDown ? '00:00:14' : '04:18:22'} ${stateA} (LP ${aDown ? '50' : '150'})`,
-      `${info.ispbIp.padEnd(15)} 4        65101   14195   14190       84    0    0 ${bDown ? '00:00:10' : '04:18:20'} ${stateB} (LP 100)`
+      `${info.ispaIp.padEnd(15)} 4        65101   14210   14198       84    0    0 ${aDown ? '00:00:14' : '04:18:22'} ${stateA} (LP ${aDown ? '50' : '150'})`,
+      `${info.ispbIp.padEnd(15)} 4        65102   14195   14190       84    0    0 ${bDown ? '00:00:10' : '04:18:20'} ${stateB} (LP 100)`
     ];
     tunPeers.forEach(p => {
       lines.push(`${p.ip.padEnd(15)} 4        ${p.as}    8420    8412       84    0    0 ${p.up ? '04:15:09' : '00:00:08'} ${p.up ? '6          ' : 'Idle       '}`);
@@ -2216,19 +2218,19 @@ function generateCliOutput(devId, cmdRaw){
   if(cmd.startsWith('sh') && cmd.includes('crypto')){
     if(!isEdge) return `% Crypto IPsec VTI is configured on ${info.edge}, not on switch.`;
     const tList = {
-      hcmc: [{n:'Tunnel12', p:'10.255.2.2', k:'tunnel12'}, {n:'Tunnel13', p:'10.255.3.2', k:'tunnel13'}],
-      hn:   [{n:'Tunnel12', p:'10.255.1.2', k:'tunnel12'}, {n:'Tunnel23', p:'10.255.3.2', k:'tunnel23'}],
-      dn:   [{n:'Tunnel13', p:'10.255.1.2', k:'tunnel13'}, {n:'Tunnel23', p:'10.255.2.2', k:'tunnel23'}]
+      hcmc: [{n:'Tunnel12', p:'10.255.2.1', k:'tunnel12'}, {n:'Tunnel13', p:'10.255.3.1', k:'tunnel13'}],
+      hn:   [{n:'Tunnel12', p:'10.255.1.1', k:'tunnel12'}, {n:'Tunnel23', p:'10.255.3.1', k:'tunnel23'}],
+      dn:   [{n:'Tunnel13', p:'10.255.1.1', k:'tunnel13'}, {n:'Tunnel23', p:'10.255.2.1', k:'tunnel23'}]
     }[s];
     const out = ['Crypto session current status\n'];
     tList.forEach(t => {
       const down = isTunnelDown(t.k);
       out.push(`Interface: ${t.n}`);
-      out.push(`Profile: IKEV2-PROF-TVI`);
+      out.push(`Profile: TVI-IPSEC-PROF`);
       out.push(`Session status: ${down ? 'DOWN-IDLE' : 'UP-ACTIVE'}`);
       out.push(`Peer: ${t.p} port 500`);
-      out.push(`  IKEv2 SA: local ${s === 'hcmc' ? '10.255.1.2' : (s === 'hn' ? '10.255.2.2' : '10.255.3.2')}/500 remote ${t.p}/500 ${down ? 'INACTIVE' : 'Active'}`);
-      out.push(`  IPSEC FLOW: permit ip 0.0.0.0/0 0.0.0.0/0 ${down ? 'Down' : 'Active'} (AES-256-GCM)\n`);
+      out.push(`  IKEv2 SA: local ${s === 'hcmc' ? '10.255.1.1' : (s === 'hn' ? '10.255.2.1' : '10.255.3.1')}/500 remote ${t.p}/500 ${down ? 'INACTIVE' : 'Active'}`);
+      out.push(`  IPSEC FLOW: permit ip 0.0.0.0/0 0.0.0.0/0 ${down ? 'Down' : 'Active'} (ESP-AES-256 / SHA-256)\n`);
     });
     return out.join('\n');
   }
@@ -2971,9 +2973,9 @@ setTimeout(() => {
   addSyslog('LINK', 3, 'UPDOWN', 'HCMC-EDGE', 'Interface GigabitEthernet0/2 (ISP-B), changed state to up');
   addSyslog('LINEPROTO', 5, 'UPDOWN', 'HCMC-EDGE', 'Line protocol on Interface Tunnel12, changed state to up');
   addSyslog('LINEPROTO', 5, 'UPDOWN', 'HCMC-EDGE', 'Line protocol on Interface Tunnel13, changed state to up');
-  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.1 Up (Primary ISP-A AS 65100 session Established)');
-  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.5 Up (Backup ISP-B AS 65101 session Established)');
-  addSyslog('TRACK', 6, 'STATE', 'HCMC-EDGE', '1 ip sla 1 reachability Up (Target 10.255.1.1 RTT=2.1ms)');
+  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.2 Up (Primary ISP-A AS 65101 session Established)');
+  addSyslog('BGP', 5, 'ADJCHANGE', 'HCMC-EDGE', 'neighbor 10.255.1.6 Up (Backup ISP-B AS 65102 session Established)');
+  addSyslog('TRACK', 6, 'STATE', 'HCMC-EDGE', '1 ip sla 1 reachability Up (Target 10.255.1.2 RTT=2.1ms)');
   addSyslog('HSRP', 5, 'STATECHANGE', 'HCMC-CORE-SW01', 'Vlan10 Grp 10 state Standby -> Active (Virtual IP 10.10.48.1)');
   addSyslog('HSRP', 5, 'STATECHANGE', 'HCMC-CORE-SW01', 'Vlan40 Grp 40 state Standby -> Active (Virtual IP 10.10.0.1)');
   addSyslog('OSPF', 5, 'ADJCHANGE', 'HCMC-CORE-SW01', 'Process 100, Nbr 10.10.30.2 on Gi0/0/1 from LOADING to FULL, Loading Done');

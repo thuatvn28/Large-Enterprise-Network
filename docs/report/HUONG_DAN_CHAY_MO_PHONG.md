@@ -1,6 +1,6 @@
 # HƯỚNG DẪN KHỞI CHẠY LAB GNS3 & WEB DASHBOARD GIÁM SÁT MẠNG (TVI ENTERPRISE)
 
-Tài liệu này hướng dẫn chi tiết quy trình khởi động mô phỏng phòng Lab GNS3 (17 thiết bị) và khởi chạy trung tâm điều hành giám sát mạng **TVI Enterprise NOC Dashboard**.
+Tài liệu này hướng dẫn chi tiết quy trình khởi động mô phỏng phòng Lab GNS3 (20 node: 17 thiết bị Cisco + 3 VPCS client, 32 liên kết) và khởi chạy trung tâm điều hành giám sát mạng **TVI Enterprise NOC Dashboard**.
 
 ---
 
@@ -19,14 +19,25 @@ Tài liệu này hướng dẫn chi tiết quy trình khởi động mô phỏng
    ```text
    lab/gns3/project-files/TVI-Lab/TVI-Lab.gns3
    ```
-3. Trên thanh công cụ của GNS3, nhấn nút **Start / Play** (biểu tượng tam giác màu xanh) để khởi động toàn bộ 17 thiết bị mạng:
-   - **2 Router ISP:** `ISP-A-RTR01`, `ISP-B-RTR01`
+3. Trên thanh công cụ của GNS3, nhấn nút **Start / Play** (biểu tượng tam giác màu xanh) để khởi động toàn bộ 20 node:
+   - **2 Router ISP:** `ISP-A-RTR01`, `ISP-B-RTR01` (nối với nhau qua link IXP `10.255.100.0/30`)
    - **3 WAN Edge Routers:** `HCMC-EDGE-RTR01`, `HANOI-EDGE-RTR01`, `DANANG-EDGE-RTR01`
    - **6 Core Switches L3:** Core 01/02 tại TP.HCM, Hà Nội và Đà Nẵng
    - **3 Access Switches L2:** Access 01 tại 3 chi nhánh
    - **2 Data Center Switches:** `HCMC-DC-SPINE01`, `HCMC-DC-LEAF01`
-   - **1 Dịch vụ:** `HQ-SERVICES-SRV01`
-4. Đợi khoảng 1 - 2 phút để hệ thống router/switch boot hoàn tất và các tiến trình định tuyến (eBGP, OSPF, HSRP, IPsec) hội tụ đầy đủ.
+   - **1 Dịch vụ (vIOS-L3):** `HQ-SERVICES-SRV01` (DHCP `10.10.32.10`, DNS/NTP `10.10.32.11`)
+   - **3 VPCS client:** `HCMC-PC01`, `HANOI-PC01`, `DANANG-IOT01`
+4. Đợi khoảng 2 - 3 phút để các node vIOS boot xong (vIOS-L2 dùng 1024 MB RAM).
+5. Nạp cấu hình cho 17 thiết bị Cisco qua cổng console (127.0.0.1:5000-5032). Script sẽ hỏi admin/enable secret/IPsec PSK bằng `getpass` hoặc đọc từ biến môi trường, tự sinh khóa RSA và `write memory`:
+   ```powershell
+   python automation/scripts/bootstrap_gns3_consoles.py
+   ```
+6. Đợi thêm 1 - 2 phút để eBGP, OSPF, HSRP và IPsec hội tụ, rồi thu bằng chứng thật:
+   ```powershell
+   python automation/scripts/collect_evidence.py
+   ```
+
+> Lưu ý: Trên vIOS-L2 mỗi slot chỉ có 4 cổng (`Gi0/0-3`, `Gi1/0-3`, ...). Không dùng `Gi0/4` trở lên.
 
 ---
 

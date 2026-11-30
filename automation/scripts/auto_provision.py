@@ -5,22 +5,23 @@ Author: TVI Network Architecture & Engineering Team
 Features:
 - External YAML inventory & payload loading
 - Zero hardcoded credentials (Env variables / secure getpass fallback)
-- Timestamped Pre-change & Post-change backups (running-config & ip int brief)
-- Baseline configuration & dynamic VLAN provisioning
-- Idempotency & Per-device fault tolerance (continues on failure)
+- Timestamped Pre-change & Post-change backups (running-config & ip int brief) with secret masking
+- Safe named AAA VTY list (never locks out local console 0) & dynamic VLAN provisioning
+- True application-level idempotency (inspects running-config and skips unneeded re-configurations)
+- Per-device fault tolerance (NetmikoTimeoutException / NetmikoAuthenticationException)
 - Dry-run mode for safe execution planning
 """
 
-import os
-import sys
-import yaml
-import logging
 import argparse
 import getpass
+import logging
+import os
+import re
+import sys
 from datetime import datetime
 from pathlib import Path
+import yaml
 
-# Setup logging
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 LOGS_DIR = REPO_ROOT / "automation" / "logs"
 BACKUPS_DIR = REPO_ROOT / "automation" / "backups"
@@ -33,16 +34,16 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[
         logging.FileHandler(log_file, encoding="utf-8"),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger("TVI-AutoProvision")
 
 try:
     from netmiko import (
         ConnectHandler,
-        NetmikoTimeoutException,
         NetmikoAuthenticationException,
+        NetmikoTimeoutException,
     )
 except ImportError:
     ConnectHandler = None
@@ -52,6 +53,21 @@ except ImportError:
 
     class NetmikoAuthenticationException(Exception):
         pass
+
+
+def mask_sensitive_data(config_text):
+    """Redacts sensitive credentials, secrets, and PSKs before writing backups to disk."""
+    patterns = [
+        (r"(password\s+(?:\d\s+)?)(\S+)", r"\1********"),
+        (r"(secret\s+(?:\d\s+)?)(\S+)", r"\1********"),
+        (r"(pre-shared-key\s+(?:hex\s+|local\s+|remote\s+)?)(\S+)", r"\1********"),
+        (r"(key\s+string\s+)(\S+)", r"\1********"),
+        (r"(snmp-server\s+community\s+)(\S+)", r"\1********"),
+    ]
+    masked = config_text
+    for pattern, repl in patterns:
+        masked = re.sub(pattern, repl, masked, flags=re.IGNORECASE)
+    return masked
 
 
 def load_yaml(file_path):
@@ -78,17 +94,20 @@ def get_credentials():
         password = getpass.getpass("Enter SSH Password: ")
 
     if not secret:
-        # Secret can default to password if omitted
         secret = password
 
     return username, password, secret
 
 
 def generate_baseline_commands(payload):
-    """Generates commands for baseline settings (AAA, NTP, Syslog, Banner, VTY)."""
+    """
+    Generates commands for baseline settings (Named AAA VTY, NTP, Syslog, Banner, VTY).
+    Uses a named AAA authentication list 'TVI-VTY-AUTH' applied only to VTY lines so
+    GNS3 Console 0 is never locked out during lab emergencies.
+    """
     cmds = [
         "aaa new-model",
-        "aaa authentication login default local",
+        "aaa authentication login TVI-VTY-AUTH local",
     ]
     baseline = payload.get("baseline_settings", {})
     if "ntp_server" in baseline:
@@ -100,19 +119,20 @@ def generate_baseline_commands(payload):
             line.strip() for line in str(baseline["banner"]).splitlines() if line.strip()
         )
         cmds.append(f"banner motd ^C {banner_line} ^C")
-    if "exec_timeout_minutes" in baseline:
-        t = baseline["exec_timeout_minutes"]
-        cmds.extend([
-            "line vty 0 4",
-            f" exec-timeout {t} 0",
-            "line vty 5 15",
-            f" exec-timeout {t} 0"
-        ])
+    t = baseline.get("exec_timeout_minutes", 10)
+    cmds.extend([
+        "line vty 0 4",
+        " login authentication TVI-VTY-AUTH",
+        f" exec-timeout {t} 0",
+        "line vty 5 15",
+        " login authentication TVI-VTY-AUTH",
+        f" exec-timeout {t} 0",
+    ])
     return cmds
 
 
 def generate_vlan_commands(payload):
-    """Generates idempotent VLAN configuration commands."""
+    """Generates standard corporate VLAN configuration commands."""
     cmds = []
     for vlan in payload.get("standard_vlans", []):
         vid = vlan["id"]
@@ -123,7 +143,7 @@ def generate_vlan_commands(payload):
 
 
 def build_device_commands(device, payload):
-    """Builds role-aware command set (VLANs only pushed to L2/L3 switches)."""
+    """Builds role-aware command set (L2 VLAN database pushed only to Campus/Access Switches)."""
     cmds = list(generate_baseline_commands(payload))
     role = str(device.get("role", "")).lower()
     if "switch" in role or not role:
@@ -131,39 +151,74 @@ def build_device_commands(device, payload):
     return cmds
 
 
-def save_backup(hostname, phase_tag, running_cfg, int_brief):
-    """Saves timestamped backup files."""
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    cfg_file = BACKUPS_DIR / f"{hostname}_{phase_tag}_config_{timestamp}.cfg"
-    int_file = BACKUPS_DIR / f"{hostname}_{phase_tag}_interfaces_{timestamp}.txt"
+def filter_missing_commands(commands_to_push, running_cfg):
+    """
+    Application-level idempotency check: inspects pre-change running-config and returns
+    only configuration blocks not yet present on the target device.
+    """
+    if not running_cfg:
+        return list(commands_to_push)
 
-    with open(cfg_file, "w", encoding="utf-8") as f:
-        f.write(running_cfg)
-    with open(int_file, "w", encoding="utf-8") as f:
-        f.write(int_brief)
+    missing = []
+    i = 0
+    n = len(commands_to_push)
+    while i < n:
+        cmd = commands_to_push[i]
+        # Group parent + indented child lines as an atomic block (e.g., vlan X / name Y, line vty / ...)
+        block = [cmd]
+        while i + 1 < n and commands_to_push[i + 1].startswith(" "):
+            i += 1
+            block.append(commands_to_push[i])
+
+        if cmd.startswith("banner motd"):
+            if "PROPRIETARY SYSTEM - TECHVIET INNOVATIONS" not in running_cfg and "banner motd" not in running_cfg:
+                missing.extend(block)
+        elif len(block) == 1:
+            if cmd.strip() not in running_cfg:
+                missing.append(cmd)
+        else:
+            # Check if parent header and all child statements exist in running_cfg
+            parent_re = re.escape(block[0].strip())
+            children_present = all(child.strip() in running_cfg for child in block[1:])
+            if not (re.search(rf"(?m)^{parent_re}\b", running_cfg) and children_present):
+                missing.extend(block)
+        i += 1
+
+    return missing
+
+
+def save_backup(hostname, phase_tag, running_cfg, int_brief, output_dir=None):
+    """Saves timestamped, credential-redacted backup files."""
+    target_dir = Path(output_dir) if output_dir else BACKUPS_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    cfg_file = target_dir / f"{hostname}_{phase_tag}_config_{timestamp}.cfg"
+    int_file = target_dir / f"{hostname}_{phase_tag}_interfaces_{timestamp}.txt"
+
+    cfg_file.write_text(mask_sensitive_data(running_cfg), encoding="utf-8")
+    int_file.write_text(int_brief, encoding="utf-8")
 
     logger.info(f"[{hostname}] Backup saved: {cfg_file.name}")
     return cfg_file, int_file
 
 
-def process_device(device, creds, commands_to_push, dry_run=False, connector=None):
+def process_device(device, creds, commands_to_push, dry_run=False, connector=None, backup_dir=None):
     """
-    Connects to a single device, captures pre-state, pushes config, and captures post-state.
-    Supports injecting an optional connector for unit tests/mocking.
+    Connects to a single device, captures pre-state, applies only missing commands (idempotent),
+    saves startup-config, and captures post-state.
     """
     hostname = device["hostname"]
     ip = device["ip"]
     logger.info(f"--- Processing {hostname} ({ip}) ---")
 
     if dry_run:
-        logger.info(f"[DRY-RUN] Would push {len(commands_to_push)} commands to {hostname}:")
+        logger.info(f"[DRY-RUN] Would evaluate {len(commands_to_push)} commands on {hostname}:")
         for cmd in commands_to_push[:5]:
             logger.info(f"  [CMD] {cmd}")
         if len(commands_to_push) > 5:
             logger.info(f"  ... and {len(commands_to_push) - 5} more commands.")
         return True
 
-    # Real connection via Netmiko or injected mock connector
     username, password, secret = creds
     device_params = {
         "device_type": device.get("device_type", "cisco_ios"),
@@ -185,26 +240,28 @@ def process_device(device, creds, commands_to_push, dry_run=False, connector=Non
             net_connect = ConnectHandler(**device_params)
             net_connect.enable()
 
-        # Step 1: Pre-change backup
+        # Step 1: Pre-change state capture & backup
         logger.info(f"[{hostname}] Capturing pre-change running-config...")
         pre_cfg = net_connect.send_command("show running-config")
         pre_int = net_connect.send_command("show ip interface brief")
-        save_backup(hostname, "PRE", pre_cfg, pre_int)
+        save_backup(hostname, "PRE", pre_cfg, pre_int, output_dir=backup_dir)
 
-        # Step 2: Push commands
-        logger.info(f"[{hostname}] Applying {len(commands_to_push)} configuration commands...")
-        output = net_connect.send_config_set(commands_to_push)
-        logger.debug(f"[{hostname}] Config output:\n{output}")
+        # Step 2: Idempotent delta calculation & push
+        delta_cmds = filter_missing_commands(commands_to_push, pre_cfg)
+        if not delta_cmds:
+            logger.info(f"[{hostname}] [IDEMPOTENT-SKIP] Device already compliant — 0 changes needed.")
+        else:
+            logger.info(f"[{hostname}] Applying {len(delta_cmds)}/{len(commands_to_push)} missing commands...")
+            output = net_connect.send_config_set(delta_cmds)
+            logger.debug(f"[{hostname}] Config output:\n{output}")
+            if hasattr(net_connect, "save_config"):
+                net_connect.save_config()
 
-        # Step 3: Save running-config to startup-config
-        if hasattr(net_connect, "save_config"):
-            net_connect.save_config()
-
-        # Step 4: Post-change backup
+        # Step 3: Post-change state capture & backup
         logger.info(f"[{hostname}] Capturing post-change running-config...")
         post_cfg = net_connect.send_command("show running-config")
         post_int = net_connect.send_command("show ip interface brief")
-        save_backup(hostname, "POST", post_cfg, post_int)
+        save_backup(hostname, "POST", post_cfg, post_int, output_dir=backup_dir)
 
         logger.info(f"[{hostname}] SUCCESSFULLY PROVISIONED!")
         return True
@@ -268,9 +325,7 @@ def main():
     logger.info(f"EXECUTION SUMMARY: Total={len(devices)}, Success={success_count}, Failed={fail_count}")
     logger.info("=" * 65)
 
-    if fail_count > 0:
-        sys.exit(1)
-    sys.exit(0)
+    sys.exit(1 if fail_count > 0 else 0)
 
 
 if __name__ == "__main__":

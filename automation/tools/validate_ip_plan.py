@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
 validate_ip_plan.py
-Kiểm tra toán học 100% các dải IPv4 và IPv6:
-1. Đảm bảo 0% subnet overlapping.
-2. Kiểm tra dung lượng khả dụng (usable hosts) đáp ứng mục tiêu quy mô.
-3. Kiểm tra tính hợp lệ của Virtual Gateway, HSRP IP .2/.3 và DHCP Scope.
+Kiểm tra toán học 100% các dải IPv4 và IPv6 của toàn bộ hạ tầng TVI:
+1. Đảm bảo 0% subnet overlapping trên toàn bộ VLANs, WAN/IXP, Internal/DC P2P, Tunnels và Loopbacks.
+2. Kiểm tra dung lượng khả dụng (usable hosts) đáp ứng mục tiêu quy mô 2030.
+3. Kiểm tra tính hợp lệ của Virtual Gateway (.1), HSRP IP (.2/.3) và phân hoạch IPv6.
 """
 
 import ipaddress
 import sys
 
-# Định nghĩa các subnet IPv4 cho VLAN theo Table 4.3 trong Brief
 IPV4_VLAN_SUBNETS = [
     # HCMC HQ (10.10.0.0/16)
     {"site": "HCMC", "vlan": 40, "name": "CORP_USERS", "network": "10.10.0.0/19", "gw": "10.10.0.1", "p1": "10.10.0.2", "p2": "10.10.0.3", "min_hosts": 8000},
@@ -38,98 +37,111 @@ IPV4_VLAN_SUBNETS = [
     {"site": "Da Nang", "vlan": 99, "name": "MANAGEMENT", "network": "10.30.88.0/24", "gw": "10.30.88.1", "p1": "10.30.88.2", "p2": "10.30.88.3", "min_hosts": 250},
 ]
 
-# Định nghĩa WAN Point-to-Point Links (10.255.0.0/16)
 IPV4_WAN_LINKS = [
-    # ISP Links (/30 hoặc /31)
+    # Dual-ISP & IXP Links (/30)
     {"name": "HCMC-EDGE to ISP-A", "network": "10.255.1.0/30", "ip_a": "10.255.1.1", "ip_b": "10.255.1.2"},
     {"name": "HCMC-EDGE to ISP-B", "network": "10.255.1.4/30", "ip_a": "10.255.1.5", "ip_b": "10.255.1.6"},
     {"name": "HANOI-EDGE to ISP-A", "network": "10.255.2.0/30", "ip_a": "10.255.2.1", "ip_b": "10.255.2.2"},
     {"name": "HANOI-EDGE to ISP-B", "network": "10.255.2.4/30", "ip_a": "10.255.2.5", "ip_b": "10.255.2.6"},
     {"name": "DANANG-EDGE to ISP-A", "network": "10.255.3.0/30", "ip_a": "10.255.3.1", "ip_b": "10.255.3.2"},
     {"name": "DANANG-EDGE to ISP-B", "network": "10.255.3.4/30", "ip_a": "10.255.3.5", "ip_b": "10.255.3.6"},
+    {"name": "ISP-A to ISP-B IXP", "network": "10.255.100.0/30", "ip_a": "10.255.100.1", "ip_b": "10.255.100.2"},
 
-    # Internal P2P Links (Core - Edge)
+    # Internal Core-Edge & Data Center Spine-Leaf Links (/30)
     {"name": "HCMC-CORE01 to HCMC-EDGE", "network": "10.255.10.0/30", "ip_a": "10.255.10.1", "ip_b": "10.255.10.2"},
     {"name": "HCMC-CORE02 to HCMC-EDGE", "network": "10.255.10.4/30", "ip_a": "10.255.10.5", "ip_b": "10.255.10.6"},
+    {"name": "HCMC-CORE01 to DC-SPINE01", "network": "10.255.11.0/30", "ip_a": "10.255.11.1", "ip_b": "10.255.11.2"},
+    {"name": "HCMC-CORE02 to DC-SPINE01", "network": "10.255.11.4/30", "ip_a": "10.255.11.5", "ip_b": "10.255.11.6"},
+    {"name": "DC-SPINE01 to DC-LEAF01", "network": "10.255.12.0/30", "ip_a": "10.255.12.1", "ip_b": "10.255.12.2"},
     {"name": "HANOI-CORE01 to HANOI-EDGE", "network": "10.255.20.0/30", "ip_a": "10.255.20.1", "ip_b": "10.255.20.2"},
     {"name": "HANOI-CORE02 to HANOI-EDGE", "network": "10.255.20.4/30", "ip_a": "10.255.20.5", "ip_b": "10.255.20.6"},
     {"name": "DANANG-CORE01 to DANANG-EDGE", "network": "10.255.30.0/30", "ip_a": "10.255.30.1", "ip_b": "10.255.30.2"},
     {"name": "DANANG-CORE02 to DANANG-EDGE", "network": "10.255.30.4/30", "ip_a": "10.255.30.5", "ip_b": "10.255.30.6"},
 ]
 
-# Định nghĩa IPsec Tunnel Overlay Links (10.253.0.0/16)
 IPV4_TUNNEL_LINKS = [
-    {"name": "Tunnel HCMC-Hanoi", "network": "10.253.12.0/30", "ip_a": "10.253.12.1", "ip_b": "10.253.12.2"},
-    {"name": "Tunnel HCMC-Danang", "network": "10.253.13.0/30", "ip_a": "10.253.13.1", "ip_b": "10.253.13.2"},
-    {"name": "Tunnel Hanoi-Danang", "network": "10.253.23.0/30", "ip_a": "10.253.23.1", "ip_b": "10.253.23.2"},
+    {"name": "Primary Tunnel12 HCMC-Hanoi (ISP-A)", "network": "10.253.12.0/30", "ip_a": "10.253.12.1", "ip_b": "10.253.12.2"},
+    {"name": "Primary Tunnel13 HCMC-Danang (ISP-A)", "network": "10.253.13.0/30", "ip_a": "10.253.13.1", "ip_b": "10.253.13.2"},
+    {"name": "Primary Tunnel23 Hanoi-Danang (ISP-A)", "network": "10.253.23.0/30", "ip_a": "10.253.23.1", "ip_b": "10.253.23.2"},
+    {"name": "Backup Tunnel112 HCMC-Hanoi (ISP-B)", "network": "10.253.112.0/30", "ip_a": "10.253.112.1", "ip_b": "10.253.112.2"},
+    {"name": "Backup Tunnel113 HCMC-Danang (ISP-B)", "network": "10.253.113.0/30", "ip_a": "10.253.113.1", "ip_b": "10.253.113.2"},
+    {"name": "Backup Tunnel123 Hanoi-Danang (ISP-B)", "network": "10.253.123.0/30", "ip_a": "10.253.123.1", "ip_b": "10.253.123.2"},
 ]
+
+IPV4_LOOPBACK_BLOCKS = [
+    ("HCMC Loopbacks", "10.254.10.0/24"),
+    ("Hanoi Loopbacks", "10.254.20.0/24"),
+    ("Da Nang Loopbacks", "10.254.30.0/24"),
+    ("ISP-A Loopback", "10.254.101.1/32"),
+    ("ISP-B Loopback", "10.254.102.1/32"),
+]
+
+IPV6_SITE_AND_INFRA_BLOCKS = [
+    ("HCMC HQ Site Block", "2001:db8:10::/48"),
+    ("Hanoi R&D Site Block", "2001:db8:20::/48"),
+    ("Da Nang Logistics Site Block", "2001:db8:30::/48"),
+    ("IPsec Overlay Tunnels", "2001:db8:fffd::/48"),
+    ("Router Loopbacks", "2001:db8:fffe::/64"),
+    ("WAN & Internal P2P Underlay", "2001:db8:ffff::/48"),
+]
+
 
 def validate_all():
     errors = []
-    all_networks = []
+    all_v4 = []
 
-    print("[*] Bắt đầu kiểm tra tính toàn vẹn và không trùng lặp (Overlap check)...")
+    print("[*] Bắt đầu kiểm tra toán học tính toàn vẹn IPv4 & IPv6 (Overlap & Capacity check)...")
 
-    # 1. Kiểm tra VLAN Subnets
     for item in IPV4_VLAN_SUBNETS:
         net = ipaddress.ip_network(item["network"])
-        all_networks.append((net, f"{item['site']} VLAN {item['vlan']} ({item['name']})"))
-        
-        # Kiểm tra Gateway, Primary, Secondary nằm trong subnet
-        gw = ipaddress.ip_address(item["gw"])
-        p1 = ipaddress.ip_address(item["p1"])
-        p2 = ipaddress.ip_address(item["p2"])
-        if gw not in net:
-            errors.append(f"Gateway {gw} không thuộc subnet {net}")
-        if p1 not in net:
-            errors.append(f"HSRP P1 {p1} không thuộc subnet {net}")
-        if p2 not in net:
-            errors.append(f"HSRP P2 {p2} không thuộc subnet {net}")
-
-        # Kiểm tra sức chứa (usable hosts)
+        all_v4.append((net, f"{item['site']} VLAN {item['vlan']} ({item['name']})"))
+        for role, addr in [("GW", item["gw"]), ("HSRP1", item["p1"]), ("HSRP2", item["p2"])]:
+            if ipaddress.ip_address(addr) not in net:
+                errors.append(f"{role} {addr} không thuộc subnet {net}")
         usable = net.num_addresses - 2
         if usable < item["min_hosts"]:
-            errors.append(f"Subnet {net} chỉ có {usable} usable hosts, không đạt yêu cầu {item['min_hosts']}")
+            errors.append(f"Subnet {net} chỉ có {usable} usable hosts < {item['min_hosts']}")
 
-    # 2. Kiểm tra WAN Links
     for item in IPV4_WAN_LINKS:
         net = ipaddress.ip_network(item["network"])
-        all_networks.append((net, f"WAN {item['name']}"))
-        ip_a = ipaddress.ip_address(item["ip_a"])
-        ip_b = ipaddress.ip_address(item["ip_b"])
-        if ip_a not in net or ip_b not in net:
-            errors.append(f"IP {ip_a} hoặc {ip_b} không thuộc WAN subnet {net}")
+        all_v4.append((net, f"P2P {item['name']}"))
+        if ipaddress.ip_address(item["ip_a"]) not in net or ipaddress.ip_address(item["ip_b"]) not in net:
+            errors.append(f"IP {item['ip_a']}/{item['ip_b']} không thuộc P2P subnet {net}")
 
-    # 3. Kiểm tra Tunnel Links
     for item in IPV4_TUNNEL_LINKS:
         net = ipaddress.ip_network(item["network"])
-        all_networks.append((net, f"Overlay {item['name']}"))
-        ip_a = ipaddress.ip_address(item["ip_a"])
-        ip_b = ipaddress.ip_address(item["ip_b"])
-        if ip_a not in net or ip_b not in net:
-            errors.append(f"IP {ip_a} hoặc {ip_b} không thuộc Tunnel subnet {net}")
+        all_v4.append((net, f"Overlay {item['name']}"))
+        if ipaddress.ip_address(item["ip_a"]) not in net or ipaddress.ip_address(item["ip_b"]) not in net:
+            errors.append(f"IP {item['ip_a']}/{item['ip_b']} không thuộc Tunnel subnet {net}")
 
-    # 4. Kiểm tra Overlap giữa từng cặp subnet
-    n = len(all_networks)
-    overlaps_found = 0
-    for i in range(n):
-        for j in range(i + 1, n):
-            net1, desc1 = all_networks[i]
-            net2, desc2 = all_networks[j]
-            if net1.overlaps(net2):
-                errors.append(f"OVERLAP PHÁT HIỆN: {net1} ({desc1}) trùng với {net2} ({desc2})")
-                overlaps_found += 1
+    for desc, cidr in IPV4_LOOPBACK_BLOCKS:
+        all_v4.append((ipaddress.ip_network(cidr), desc))
+
+    for i in range(len(all_v4)):
+        for j in range(i + 1, len(all_v4)):
+            n1, d1 = all_v4[i]
+            n2, d2 = all_v4[j]
+            if n1.overlaps(n2):
+                errors.append(f"IPv4 OVERLAP: {n1} ({d1}) trùng với {n2} ({d2})")
+
+    v6_nets = [(ipaddress.ip_network(c), d) for d, c in IPV6_SITE_AND_INFRA_BLOCKS]
+    for i in range(len(v6_nets)):
+        for j in range(i + 1, len(v6_nets)):
+            n1, d1 = v6_nets[i]
+            n2, d2 = v6_nets[j]
+            if n1.overlaps(n2):
+                errors.append(f"IPv6 OVERLAP: {n1} ({d1}) trùng với {n2} ({d2})")
 
     if errors:
         print(f"\n[!] PHÁT HIỆN {len(errors)} LỖI:")
         for err in errors:
             print(f"  - {err}")
         return False
-    else:
-        print(f"[OK] Đã kiểm tra {len(all_networks)} dải mạng IPv4: 0% OVERLAPPING, tất cả gateway và dung lượng hosts đều ĐẠT 100%!")
-        return True
+
+    print(f"[OK] Đã kiểm tra {len(all_v4)} dải mạng IPv4 và {len(v6_nets)} khối IPv6: 0% OVERLAPPING, dung lượng & gateway ĐẠT 100%!")
+    return True
+
 
 if __name__ == "__main__":
-    success = validate_all()
-    if not success:
+    if not validate_all():
         sys.exit(1)

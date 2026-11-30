@@ -1,106 +1,242 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 -10 1560 770" width="1560" height="770" style="background:#ffffff;font-family:Segoe UI,Arial,sans-serif;">
-<defs>
-  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450"/>
-  </marker>
-  <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
-  </filter>
-</defs>
-<rect x="60.0" y="210.0" width="460.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
-<rect x="60.0" y="210.0" width="460.0" height="32" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
-<text x="290.0" y="231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">SITE HCMC HQ</text>
-<rect x="580.0" y="210.0" width="460.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
-<rect x="580.0" y="210.0" width="460.0" height="32" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
-<text x="810.0" y="231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">SITE HANOI R&amp;D</text>
-<rect x="1100.0" y="210.0" width="460.0" height="520.0" rx="8" ry="8" fill="#f8fafc" stroke="#666666" stroke-width="1.8" filter="url(#shadow)"/>
-<rect x="1100.0" y="210.0" width="460.0" height="32" rx="8" ry="8" fill="#e2e8f0" stroke="#666666" stroke-width="1.5"/>
-<text x="1330.0" y="231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">SITE DA NANG LOGISTICS</text>
-<text x="825.0" y="38.0" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">TECHVIET INNOVATIONS (TVI) - PHYSICAL WIRING &amp; INTERFACE TOPOLOGY</text>
-<text x="825.0" y="58.0" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">All physical interfaces, LACP Port-Channels, Point-to-Point Transit links and Redundancy paths</text>
-<rect x="580.0" y="80.0" width="200.0" height="80.0" rx="8" ry="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="680.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">ISP-A-RTR01</text>
-<text x="680.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1: 10.255.1.2/30 (HCMC)</text>
-<text x="680.0" y="131.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2: 10.255.2.2/30 (Hanoi)</text>
-<text x="680.0" y="145.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: 10.255.3.2/30 (Da Nang)</text>
-<rect x="870.0" y="80.0" width="200.0" height="80.0" rx="8" ry="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="970.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">ISP-B-RTR01</text>
-<text x="970.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1: 10.255.1.6/30 (HCMC)</text>
-<text x="970.0" y="131.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2: 10.255.2.6/30 (Hanoi)</text>
-<text x="970.0" y="145.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: 10.255.3.6/30 (Da Nang)</text>
-<rect x="170.0" y="240.0" width="240.0" height="80.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="290.0" y="256.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-EDGE-RTR01</text>
-<text x="290.0" y="270.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 ↔ ISP-A Gi0/1</text>
-<text x="290.0" y="284.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 ↔ ISP-B Gi0/1</text>
-<text x="290.0" y="298.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/0 ↔ Core1 Gi0/0 (10.255.10.1/30)</text>
-<text x="290.0" y="312.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3 ↔ Core2 Gi0/0 (10.255.10.5/30)</text>
-<rect x="80.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="170.0" y="393.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-CORE-SW01</text>
-<text x="170.0" y="407.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core2)</text>
-<text x="170.0" y="421.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<text x="170.0" y="435.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi1/0: L3 to DC Spine</text>
-<rect x="320.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="410.0" y="393.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-CORE-SW02</text>
-<text x="410.0" y="407.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core1)</text>
-<text x="410.0" y="421.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<text x="410.0" y="435.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi1/0: L3 to DC Spine</text>
-<rect x="80.0" y="500.0" width="190.0" height="70.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="175.0" y="518.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-ACC-SW01</text>
-<text x="175.0" y="532.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 (Uplink Core1)</text>
-<text x="175.0" y="546.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 (Uplink Core2)</text>
-<text x="175.0" y="560.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3-24: Host Ports (BPDU Guard)</text>
-<rect x="330.0" y="500.0" width="160.0" height="70.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="410.0" y="525.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-DC-SPINE01</text>
-<text x="410.0" y="539.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/0: L3 to DC Leaf</text>
-<text x="410.0" y="553.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: L3 to Cores</text>
-<rect x="330.0" y="610.0" width="160.0" height="60.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="410.0" y="637.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HCMC-DC-LEAF01</text>
-<text x="410.0" y="651.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1: Host to DHCP/DNS Server</text>
-<rect x="690.0" y="240.0" width="240.0" height="80.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="810.0" y="256.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-EDGE-RTR01</text>
-<text x="810.0" y="270.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 ↔ ISP-A Gi0/2</text>
-<text x="810.0" y="284.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 ↔ ISP-B Gi0/2</text>
-<text x="810.0" y="298.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/0 ↔ Core1 Gi0/0 (10.255.20.1/30)</text>
-<text x="810.0" y="312.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3 ↔ Core2 Gi0/0 (10.255.20.5/30)</text>
-<rect x="600.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="690.0" y="400.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-CORE-SW01</text>
-<text x="690.0" y="414.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core2)</text>
-<text x="690.0" y="428.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<rect x="840.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="930.0" y="400.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-CORE-SW02</text>
-<text x="930.0" y="414.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core1)</text>
-<text x="930.0" y="428.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<rect x="720.0" y="500.0" width="180.0" height="70.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="810.0" y="518.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HANOI-ACC-SW01</text>
-<text x="810.0" y="532.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 (Uplink Core1)</text>
-<text x="810.0" y="546.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 (Uplink Core2)</text>
-<text x="810.0" y="560.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3-24: Host Ports</text>
-<rect x="1210.0" y="240.0" width="240.0" height="80.0" rx="8" ry="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="1330.0" y="256.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-EDGE-RTR01</text>
-<text x="1330.0" y="270.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 ↔ ISP-A Gi0/3</text>
-<text x="1330.0" y="284.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 ↔ ISP-B Gi0/3</text>
-<text x="1330.0" y="298.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/0 ↔ Core1 Gi0/0 (10.255.30.1/30)</text>
-<text x="1330.0" y="312.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3 ↔ Core2 Gi0/0 (10.255.30.5/30)</text>
-<rect x="1120.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="1210.0" y="400.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-CORE-SW01</text>
-<text x="1210.0" y="414.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core2)</text>
-<text x="1210.0" y="428.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<rect x="1360.0" y="370.0" width="180.0" height="80.0" rx="8" ry="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="1450.0" y="400.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-CORE-SW02</text>
-<text x="1450.0" y="414.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1-2: Po1 (LACP to Core1)</text>
-<text x="1450.0" y="428.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3: Trunk to Acc1</text>
-<rect x="1240.0" y="500.0" width="180.0" height="70.0" rx="8" ry="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" filter="url(#shadow)"/>
-<text x="1330.0" y="518.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">DANANG-ACC-SW01</text>
-<text x="1330.0" y="532.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/1 (Uplink Core1)</text>
-<text x="1330.0" y="546.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/2 (Uplink Core2)</text>
-<text x="1330.0" y="560.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#1e293b">Gi0/3-24: IoT Sensor Ports</text>
-<path d="M 260.0 410.0 L 320.0 410.0" fill="none" stroke="#9673a6" stroke-width="4"/>
-<rect x="258.4" y="389.0" width="63.2" height="15" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
-<text x="290.0" y="400.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9673a6">Po1 LACP</text>
-<path d="M 780.0 410.0 L 840.0 410.0" fill="none" stroke="#9673a6" stroke-width="4"/>
-<rect x="778.4" y="389.0" width="63.2" height="15" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
-<text x="810.0" y="400.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9673a6">Po1 LACP</text>
-<path d="M 1300.0 410.0 L 1360.0 410.0" fill="none" stroke="#9673a6" stroke-width="4"/>
-<rect x="1298.4" y="389.0" width="63.2" height="15" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
-<text x="1330.0" y="400.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9673a6">Po1 LACP</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" width="1600" height="960" font-family="Segoe UI, Calibri, Arial, sans-serif">
+  <defs>
+    <filter id="sh" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="960" fill="#ffffff"/>
+
+  <!-- Header -->
+  <rect x="30" y="18" width="1540" height="56" rx="8" fill="#0f172a"/>
+  <text x="800" y="43" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="700">TECHVIET INNOVATIONS (TVI) — PHYSICAL WIRING &amp; GNS3 INTERFACE TOPOLOGY (20 NODES / 32 LINKS)</text>
+  <text x="800" y="63" text-anchor="middle" fill="#94a3b8" font-size="12">100% Verified Cisco vIOS-L3 &amp; vIOS-L2 (Gi{1}/{0} 4x4 Slot/Port Mapping)  |  Console Ports 5000–5038</text>
+
+  <!-- ISP Routers & IXP Link -->
+  <line x1="660" y1="138" x2="940" y2="138" stroke="#2563eb" stroke-width="3"/>
+  <text x="800" y="130" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">Gi0/0 (.1) &lt;--- IXP 10.255.100.0/30 ---&gt; Gi0/0 (.2)</text>
+
+  <g filter="url(#sh)">
+    <rect x="440" y="96" width="220" height="84" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="550" y="117" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">ISP-A-RTR01 (Console :5000)</text>
+    <text x="550" y="135" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/1: 10.255.1.2/30 (HCMC Gi0/1)</text>
+    <text x="550" y="151" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/2: 10.255.2.2/30 (Hanoi Gi0/1)</text>
+    <text x="550" y="167" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/3: 10.255.3.2/30 (DaNang Gi0/1)</text>
+
+    <rect x="940" y="96" width="220" height="84" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="1050" y="117" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">ISP-B-RTR01 (Console :5002)</text>
+    <text x="1050" y="135" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/1: 10.255.1.6/30 (HCMC Gi0/2)</text>
+    <text x="1050" y="151" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/2: 10.255.2.6/30 (Hanoi Gi0/2)</text>
+    <text x="1050" y="167" text-anchor="middle" fill="#166534" font-size="10.5">Gi0/3: 10.255.3.6/30 (DaNang Gi0/2)</text>
+  </g>
+
+  <!-- Site Frames -->
+  <rect x="30" y="238" width="520" height="642" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="30" y="238" width="520" height="36" rx="10" fill="#1e293b"/>
+  <text x="290" y="261" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">SITE 1: HCMC HQ &amp; DATA CENTER (9 Nodes)</text>
+
+  <rect x="580" y="238" width="450" height="642" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="580" y="238" width="450" height="36" rx="10" fill="#1e293b"/>
+  <text x="805" y="261" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">SITE 2: HANOI R&amp;D CAMPUS (5 Nodes)</text>
+
+  <rect x="1060" y="238" width="510" height="642" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="1060" y="238" width="510" height="36" rx="10" fill="#1e293b"/>
+  <text x="1315" y="261" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">SITE 3: DA NANG LOGISTICS HUB (5 Nodes)</text>
+
+  <!-- Physical WAN Cables -->
+  <line x1="255" y1="295" x2="490" y2="180" stroke="#16a34a" stroke-width="2.3"/>
+  <line x1="325" y1="295" x2="985" y2="180" stroke="#ca8a04" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="780" y1="295" x2="550" y2="180" stroke="#16a34a" stroke-width="2.3"/>
+  <line x1="835" y1="295" x2="1045" y2="180" stroke="#ca8a04" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="1285" y1="295" x2="615" y2="180" stroke="#16a34a" stroke-width="2.3"/>
+  <line x1="1345" y1="295" x2="1115" y2="180" stroke="#ca8a04" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <!-- ================= HCMC PHYSICAL CABLES & BOXES ================= -->
+  <line x1="240" y1="370" x2="145" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <line x1="340" y1="370" x2="435" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <text x="142" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/0 &lt;-&gt; Gi0/0</text>
+  <text x="378" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/3 &lt;-&gt; Gi0/0</text>
+
+  <!-- Po1 -->
+  <line x1="235" y1="476" x2="345" y2="476" stroke="#7c3aed" stroke-width="3.5"/>
+  <line x1="235" y1="484" x2="345" y2="484" stroke="#7c3aed" stroke-width="3.5"/>
+
+  <!-- Core to Acc -->
+  <line x1="120" y1="520" x2="120" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <line x1="395" y1="520" x2="170" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <text x="60" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/1</text>
+  <text x="245" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/2</text>
+
+  <!-- Core to Spine -->
+  <line x1="185" y1="520" x2="405" y2="600" stroke="#0284c7" stroke-width="2.2"/>
+  <line x1="445" y1="520" x2="445" y2="600" stroke="#0284c7" stroke-width="2.2"/>
+  <text x="322" y="590" fill="#0369a1" font-size="10" font-weight="700">Gi1/0-&gt;Gi0/1</text>
+  <text x="452" y="566" fill="#0369a1" font-size="10" font-weight="700">Gi1/0-&gt;Gi0/2</text>
+
+  <!-- Spine to Leaf -->
+  <line x1="435" y1="675" x2="435" y2="730" stroke="#0284c7" stroke-width="2.4"/>
+  <text x="442" y="708" fill="#0369a1" font-size="10" font-weight="700">Gi0/0 &lt;-&gt; Gi0/0</text>
+
+  <!-- Acc to HCMC-PC01 -->
+  <line x1="142" y1="675" x2="142" y2="730" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="150" y="708" fill="#15803d" font-size="10" font-weight="700">Gi0/3 &lt;-&gt; e0</text>
+
+  <!-- Core1 Gi1/1 to HQ-SERVICES-SRV01 Gi0/0 -->
+  <path d="M 80 520 L 44 520 L 44 835 L 285 835" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+  <text x="162" y="828" text-anchor="middle" fill="#15803d" font-size="10" font-weight="700">Core1 Gi1/1 &lt;-&gt; SRV01 Gi0/0 (VLAN 80)</text>
+
+  <g filter="url(#sh)">
+    <rect x="180" y="295" width="220" height="75" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+    <text x="290" y="314" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">HCMC-EDGE-RTR01 (:5004)</text>
+    <text x="290" y="330" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/1-&gt;ISP-A(.1) | Gi0/2-&gt;ISP-B(.5)</text>
+    <text x="290" y="345" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/0-&gt;Core1(.2) | Gi0/3-&gt;Core2(.6)</text>
+    <text x="290" y="360" text-anchor="middle" fill="#9a3412" font-size="10">vIOS-L3 512MB | Tun12,13,112,113</text>
+
+    <rect x="55" y="440" width="180" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="145" y="459" text-anchor="middle" fill="#581c87" font-size="12" font-weight="700">HCMC-CORE-SW01 (:5006)</text>
+    <text x="145" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge | Gi0/1-2: Po1</text>
+    <text x="145" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/3: Acc1 | Gi1/0: DC Spine</text>
+    <text x="145" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">Gi1/1: SRV01 | vIOS-L2 1024MB</text>
+
+    <rect x="345" y="440" width="185" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="437" y="459" text-anchor="middle" fill="#581c87" font-size="12" font-weight="700">HCMC-CORE-SW02 (:5008)</text>
+    <text x="437" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge | Gi0/1-2: Po1</text>
+    <text x="437" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/3: Acc1 | Gi1/0: DC Spine</text>
+    <text x="437" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">Unused-&gt;VL999 | vIOS-L2 1024MB</text>
+
+    <rect x="55" y="600" width="180" height="75" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="145" y="619" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">HCMC-ACC-SW01 (:5010)</text>
+    <text x="145" y="635" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/1-2: Trunks to Core1/2</text>
+    <text x="145" y="650" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/3: VL40 | Gi1/0: VL10</text>
+    <text x="145" y="665" text-anchor="middle" fill="#854d0e" font-size="10">Gi1/1: VL70 | Gi1/2: VL60 AP</text>
+
+    <rect x="340" y="600" width="190" height="75" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="435" y="619" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="700">HCMC-DC-SPINE01 (:5012)</text>
+    <text x="435" y="635" text-anchor="middle" fill="#075985" font-size="10">Gi0/1: Core1 (10.255.11.2/30)</text>
+    <text x="435" y="650" text-anchor="middle" fill="#075985" font-size="10">Gi0/2: Core2 (10.255.11.6/30)</text>
+    <text x="435" y="665" text-anchor="middle" fill="#075985" font-size="10">Gi0/0: Leaf1 (10.255.12.1/30)</text>
+
+    <rect x="340" y="730" width="190" height="60" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="435" y="750" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="700">HCMC-DC-LEAF01 (:5014)</text>
+    <text x="435" y="766" text-anchor="middle" fill="#075985" font-size="10">Gi0/0: Spine1 (10.255.12.2/30)</text>
+    <text x="435" y="781" text-anchor="middle" fill="#075985" font-size="10">Lo0: 10.254.10.5 | vIOS-L2 1024MB</text>
+
+    <rect x="65" y="730" width="160" height="56" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="145" y="750" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">HCMC-PC01 (:5034)</text>
+    <text x="145" y="766" text-anchor="middle" fill="#166534" font-size="10">VPCS e0 | VLAN 40 DHCP</text>
+    <text x="145" y="780" text-anchor="middle" fill="#166534" font-size="9.5">GW: 10.10.0.1</text>
+
+    <rect x="285" y="808" width="245" height="58" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="407" y="827" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">HQ-SERVICES-SRV01 (:5016)</text>
+    <text x="407" y="843" text-anchor="middle" fill="#166534" font-size="10">vIOS-L3 512MB | Gi0/0: 10.10.32.10 &amp; .11</text>
+    <text x="407" y="858" text-anchor="middle" fill="#166534" font-size="10">13 VLSM DHCP Pools + DNS + NTP Master</text>
+  </g>
+
+  <!-- ================= HANOI PHYSICAL CABLES & BOXES ================= -->
+  <line x1="765" y1="370" x2="675" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <line x1="845" y1="370" x2="935" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <text x="672" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/0 &lt;-&gt; Gi0/0</text>
+  <text x="880" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/3 &lt;-&gt; Gi0/0</text>
+
+  <line x1="760" y1="476" x2="850" y2="476" stroke="#7c3aed" stroke-width="3.5"/>
+  <line x1="760" y1="484" x2="850" y2="484" stroke="#7c3aed" stroke-width="3.5"/>
+
+  <line x1="675" y1="520" x2="775" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <line x1="935" y1="520" x2="835" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <text x="682" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/1</text>
+  <text x="875" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/2</text>
+
+  <line x1="805" y1="675" x2="805" y2="740" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="813" y="712" fill="#15803d" font-size="10" font-weight="700">Gi0/3 &lt;-&gt; e0</text>
+
+  <g filter="url(#sh)">
+    <rect x="695" y="295" width="220" height="75" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+    <text x="805" y="314" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">HANOI-EDGE-RTR01 (:5018)</text>
+    <text x="805" y="330" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/1-&gt;ISP-A(.1) | Gi0/2-&gt;ISP-B(.5)</text>
+    <text x="805" y="345" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/0-&gt;Core1(.2) | Gi0/3-&gt;Core2(.6)</text>
+    <text x="805" y="360" text-anchor="middle" fill="#9a3412" font-size="10">vIOS-L3 512MB | Tun12,23,112,123</text>
+
+    <rect x="595" y="440" width="165" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="677" y="459" text-anchor="middle" fill="#581c87" font-size="11.5" font-weight="700">HANOI-CORE-SW01 (:5020)</text>
+    <text x="677" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge (10.255.20.1)</text>
+    <text x="677" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/1-2: Po1 | Gi0/3: Acc1</text>
+    <text x="677" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">vIOS-L2 1024MB</text>
+
+    <rect x="850" y="440" width="165" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="932" y="459" text-anchor="middle" fill="#581c87" font-size="11.5" font-weight="700">HANOI-CORE-SW02 (:5022)</text>
+    <text x="932" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge (10.255.20.5)</text>
+    <text x="932" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/1-2: Po1 | Gi0/3: Acc1</text>
+    <text x="932" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">vIOS-L2 1024MB</text>
+
+    <rect x="705" y="600" width="200" height="75" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="805" y="619" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">HANOI-ACC-SW01 (:5024)</text>
+    <text x="805" y="635" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/1-2: Trunks to Core1/2</text>
+    <text x="805" y="650" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/3: VL20 R&amp;D | Gi1/0: VL70</text>
+    <text x="805" y="665" text-anchor="middle" fill="#854d0e" font-size="10">Gi1/1: VL60 AP | Unused-&gt;VL999</text>
+
+    <rect x="715" y="740" width="180" height="60" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="805" y="760" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">HANOI-PC01 (:5036)</text>
+    <text x="805" y="776" text-anchor="middle" fill="#166534" font-size="10">VPCS e0 | VLAN 20 DHCP Relay</text>
+    <text x="805" y="791" text-anchor="middle" fill="#166534" font-size="9.5">GW: 10.20.0.1 -&gt; HQ 10.10.32.10</text>
+  </g>
+
+  <!-- ================= DA NANG PHYSICAL CABLES & BOXES ================= -->
+  <line x1="1275" y1="370" x2="1175" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <line x1="1355" y1="370" x2="1455" y2="440" stroke="#0284c7" stroke-width="2.4"/>
+  <text x="1170" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/0 &lt;-&gt; Gi0/0</text>
+  <text x="1395" y="410" fill="#0369a1" font-size="10" font-weight="700">Gi0/3 &lt;-&gt; Gi0/0</text>
+
+  <line x1="1265" y1="476" x2="1365" y2="476" stroke="#7c3aed" stroke-width="3.5"/>
+  <line x1="1265" y1="484" x2="1365" y2="484" stroke="#7c3aed" stroke-width="3.5"/>
+
+  <line x1="1175" y1="520" x2="1285" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <line x1="1455" y1="520" x2="1345" y2="600" stroke="#ca8a04" stroke-width="2.2"/>
+  <text x="1182" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/1</text>
+  <text x="1388" y="566" fill="#854d0e" font-size="10" font-weight="700">Gi0/3-&gt;Gi0/2</text>
+
+  <line x1="1315" y1="675" x2="1315" y2="740" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="1323" y="712" fill="#15803d" font-size="10" font-weight="700">Gi1/0 &lt;-&gt; e0</text>
+
+  <g filter="url(#sh)">
+    <rect x="1205" y="295" width="220" height="75" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+    <text x="1315" y="314" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">DANANG-EDGE-RTR01 (:5026)</text>
+    <text x="1315" y="330" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/1-&gt;ISP-A(.1) | Gi0/2-&gt;ISP-B(.5)</text>
+    <text x="1315" y="345" text-anchor="middle" fill="#7c2d12" font-size="10">Gi0/0-&gt;Core1(.2) | Gi0/3-&gt;Core2(.6)</text>
+    <text x="1315" y="360" text-anchor="middle" fill="#9a3412" font-size="10">vIOS-L3 512MB | Tun13,23,113,123</text>
+
+    <rect x="1085" y="440" width="180" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="1175" y="459" text-anchor="middle" fill="#581c87" font-size="11.5" font-weight="700">DANANG-CORE-SW01 (:5028)</text>
+    <text x="1175" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge (10.255.30.1)</text>
+    <text x="1175" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/1-2: Po1 | Gi0/3: Acc1</text>
+    <text x="1175" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">vIOS-L2 1024MB</text>
+
+    <rect x="1365" y="440" width="185" height="80" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="1457" y="459" text-anchor="middle" fill="#581c87" font-size="11.5" font-weight="700">DANANG-CORE-SW02 (:5030)</text>
+    <text x="1457" y="475" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/0: Edge (10.255.30.5)</text>
+    <text x="1457" y="490" text-anchor="middle" fill="#6b21a8" font-size="10">Gi0/1-2: Po1 | Gi0/3: Acc1</text>
+    <text x="1457" y="505" text-anchor="middle" fill="#6b21a8" font-size="10">vIOS-L2 1024MB</text>
+
+    <rect x="1210" y="600" width="210" height="75" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="1315" y="619" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">DANANG-ACC-SW01 (:5032)</text>
+    <text x="1315" y="635" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/1-2: Trunks to Core1/2</text>
+    <text x="1315" y="650" text-anchor="middle" fill="#854d0e" font-size="10">Gi0/3: VL30 | Gi1/0-1: VL70 IoT</text>
+    <text x="1315" y="665" text-anchor="middle" fill="#854d0e" font-size="10">Gi1/2: VL60 AP | Unused-&gt;VL999</text>
+
+    <rect x="1220" y="740" width="190" height="60" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="1315" y="760" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">DANANG-IOT01 (:5038)</text>
+    <text x="1315" y="776" text-anchor="middle" fill="#166534" font-size="10">VPCS e0 | VLAN 70 DHCP Relay</text>
+    <text x="1315" y="791" text-anchor="middle" fill="#166534" font-size="9.5">GW: 10.30.0.1 -&gt; WMS/HQ DC</text>
+
+    <!-- Po1 Foreground Pills -->
+    <rect x="247" y="469" width="86" height="20" rx="4" fill="#ede9fe" stroke="#8b5cf6"/>
+    <text x="290" y="483" text-anchor="middle" fill="#5b21b6" font-size="9.5" font-weight="700">Po1: Gi0/1-2</text>
+    <rect x="762" y="469" width="86" height="20" rx="4" fill="#ede9fe" stroke="#8b5cf6"/>
+    <text x="805" y="483" text-anchor="middle" fill="#5b21b6" font-size="9.5" font-weight="700">Po1: Gi0/1-2</text>
+    <rect x="1272" y="469" width="86" height="20" rx="4" fill="#ede9fe" stroke="#8b5cf6"/>
+    <text x="1315" y="483" text-anchor="middle" fill="#5b21b6" font-size="9.5" font-weight="700">Po1: Gi0/1-2</text>
+  </g>
+
+  <!-- Footer Note -->
+  <rect x="30" y="896" width="1540" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="800" y="923" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">vIOS-L2 Hardware Slot Matrix: Slot 0 = Gi0/0..3 (adp 0..3)  |  Slot 1 = Gi1/0..3 (adp 4..7)  |  Slot 2 = Gi2/0..3 (adp 8..11)  |  Slot 3 = Gi3/0..3 (adp 12..15) — All Unused Ports Shutdown in VLAN 999</text>
 </svg>

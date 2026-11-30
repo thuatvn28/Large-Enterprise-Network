@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 collect_evidence.py — Collect LIVE verification evidence from running GNS3 nodes.
-Author: TVI Network Architecture & Engineering Team
-
 Connects to GNS3 local console ports (127.0.0.1:5000-5032) to capture genuine
-Cisco IOS CLI output into evidence/verification/. Never fabricates output.
+Cisco IOS CLI output into evidence/verification/ and evidence/failover/.
+Never fabricates output.
 """
 
 import getpass
 import os
+import re
 import socket
 import sys
 import time
@@ -17,43 +17,48 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 EVIDENCE_VERIF_DIR = REPO_ROOT / "evidence" / "verification"
+EVIDENCE_FAILOVER_DIR = REPO_ROOT / "evidence" / "failover"
 EVIDENCE_VERIF_DIR.mkdir(parents=True, exist_ok=True)
+EVIDENCE_FAILOVER_DIR.mkdir(parents=True, exist_ok=True)
 
 CAPTURE_PLAN = {
-    "01_wan_ebgp_summary.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show ip bgp summary", "show ip route bgp"]),
+    "verification/01_wan_ebgp_summary.txt": [
+        ("HCMC-EDGE-RTR01", 5004, ["show ip bgp summary", "show bgp ipv6 unicast summary", "show ip route bgp"]),
         ("HANOI-EDGE-RTR01", 5018, ["show ip bgp summary", "show ip route bgp"]),
         ("DANANG-EDGE-RTR01", 5026, ["show ip bgp summary", "show ip route bgp"]),
     ],
-    "02_ipsec_vti_fullmesh.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show crypto session detail", "ping 10.253.12.2", "ping 10.253.13.2"]),
-        ("HANOI-EDGE-RTR01", 5018, ["show crypto session detail", "ping 10.253.23.2"]),
+    "verification/02_ipsec_vti_fullmesh.txt": [
+        ("HCMC-EDGE-RTR01", 5004, ["show crypto session detail", "ping 10.253.12.2", "ping 10.253.13.2", "ping 10.253.112.2"]),
+        ("HANOI-EDGE-RTR01", 5018, ["show crypto session detail", "ping 10.253.23.2", "ping 10.253.123.2"]),
     ],
-    "03_ospf_neighbors_internal.txt": [
-        ("HCMC-DC-SPINE01", 5012, ["show ip ospf neighbor", "show ip route ospf"]),
-        ("HCMC-EDGE-RTR01", 5004, ["show ip ospf neighbor"]),
-        ("HCMC-DC-LEAF01", 5014, ["ping 10.10.32.1"]),
+    "verification/03_ospf_neighbors_internal.txt": [
+        ("HCMC-DC-SPINE01", 5012, ["show ip ospf neighbor", "show ipv6 ospf neighbor", "show ip route ospf"]),
+        ("HCMC-EDGE-RTR01", 5004, ["show ip ospf neighbor", "show ipv6 ospf neighbor"]),
+        ("HCMC-DC-LEAF01", 5014, ["ping 10.10.32.1", "ping 2001:db8:10:80::1"]),
     ],
-    "04_hsrp_loadsharing_status.txt": [
-        ("HCMC-CORE-SW01", 5006, ["show standby brief"]),
-        ("HANOI-CORE-SW01", 5020, ["show standby brief"]),
-        ("DANANG-CORE-SW01", 5028, ["show standby brief"]),
+    "verification/04_hsrp_loadsharing_status.txt": [
+        ("HCMC-CORE-SW01", 5006, ["show standby brief", "show track 10"]),
+        ("HANOI-CORE-SW01", 5020, ["show standby brief", "show track 10"]),
+        ("DANANG-CORE-SW01", 5028, ["show standby brief", "show track 10"]),
     ],
-    "05_layer2_lacp_portchannels.txt": [
+    "verification/05_layer2_lacp_portchannels.txt": [
         ("HCMC-CORE-SW01", 5006, ["show etherchannel summary", "show spanning-tree root"]),
         ("HANOI-CORE-SW01", 5020, ["show etherchannel summary"]),
         ("DANANG-CORE-SW01", 5028, ["show etherchannel summary"]),
-        ("HANOI-ACC-SW01", 5024, ["show interfaces trunk"]),
+        ("HANOI-ACC-SW01", 5024, ["show interfaces trunk", "show ip dhcp snooping", "show port-security"]),
     ],
-    "06_phase4_nat_pat_statistics.txt": [
+    "verification/06_phase4_nat_pat_statistics.txt": [
         ("HCMC-EDGE-RTR01", 5004, ["show ip nat statistics", "show ip nat translations"]),
-        ("HANOI-EDGE-RTR01", 5018, ["show ip nat statistics", "show ip nat translations"]),
-        ("DANANG-EDGE-RTR01", 5026, ["show ip nat statistics", "show ip nat translations"]),
+        ("HQ-SERVICES-SRV01", 5016, ["show ip dhcp binding", "show ip dhcp pool"]),
+        ("HCMC-CORE-SW01", 5006, ["show access-lists"]),
     ],
-    "07_phase4_qos_policy_maps.txt": [
+    "verification/07_phase4_qos_policy_maps.txt": [
         ("HCMC-EDGE-RTR01", 5004, ["show policy-map interface GigabitEthernet0/1"]),
         ("HANOI-EDGE-RTR01", 5018, ["show policy-map interface GigabitEthernet0/1"]),
         ("DANANG-EDGE-RTR01", 5026, ["show policy-map interface GigabitEthernet0/1"]),
+    ],
+    "failover/08_wan_ipsla_eem_failover.txt": [
+        ("HCMC-EDGE-RTR01", 5004, ["show ip sla summary", "show track 1", "show logging | include TVI-WAN-ALERT"]),
     ],
 }
 
@@ -65,69 +70,114 @@ def get_credentials():
     return user, password, secret
 
 
+def strip_iac(b: bytes) -> str:
+    out = bytearray()
+    i = 0
+    while i < len(b):
+        if b[i] == 0xFF and i + 2 < len(b):
+            i += 3
+        else:
+            out.append(b[i])
+            i += 1
+    return out.decode("latin1", errors="ignore")
+
+
 def query_console(port, commands, creds, timeout=2.0):
     user, password, secret = creds
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(timeout)
     s.connect(("127.0.0.1", port))
-    s.sendall(b"\r\n\r\n")
-    time.sleep(0.4)
+    s.sendall(b"\xff\xfd\x01\xff\xfd\x03\xff\xfd\x00\xff\xfb\x00\r\n")
+    time.sleep(0.6)
 
     banner = ""
-    try:
-        banner = s.recv(2048).decode("latin1", errors="ignore")
-    except socket.timeout:
-        pass
+    while True:
+        try:
+            c = s.recv(4096)
+            if not c:
+                break
+            banner += strip_iac(c)
+        except socket.timeout:
+            break
 
     if "Username:" in banner:
         s.sendall(f"{user}\r\n".encode("latin1"))
-        time.sleep(0.3)
+        time.sleep(0.4)
         s.sendall(f"{password}\r\n".encode("latin1"))
-        time.sleep(0.4)
-    elif ">" in banner:
+        time.sleep(0.6)
+    elif ">" in banner and "#" not in banner:
         s.sendall(b"enable\r\n")
-        time.sleep(0.3)
-        s.sendall(f"{secret}\r\n".encode("latin1"))
         time.sleep(0.4)
+        s.sendall(f"{secret}\r\n".encode("latin1"))
+        time.sleep(0.6)
 
     s.sendall(b"terminal length 0\r\n")
-    time.sleep(0.3)
-    try:
-        s.recv(4096)
-    except socket.timeout:
-        pass
+    time.sleep(0.5)
+    while True:
+        try:
+            s.recv(4096)
+        except socket.timeout:
+            break
 
     outputs = []
     for cmd in commands:
         s.sendall(f"{cmd}\r\n".encode("latin1"))
-        time.sleep(0.6)
+        max_wait = 18.0 if cmd.startswith("ping ") else 8.0
+        deadline = time.time() + max_wait
         buf = ""
-        while True:
+        time.sleep(1.0)
+        while time.time() < deadline:
             try:
-                chunk = s.recv(4096).decode("latin1", errors="ignore")
-                if not chunk:
+                raw = s.recv(8192)
+                if not raw:
                     break
-                buf += chunk
-                if "#" in chunk:
+                buf += strip_iac(raw)
+                if re.search(r"[A-Za-z0-9_-]+#\s*$", buf.strip()):
                     break
             except socket.timeout:
-                break
+                if buf.strip():
+                    break
         outputs.append(f"--- CMD: {cmd} ---\n{buf.strip()}\n")
 
     s.close()
     return "\n".join(outputs)
 
 
+def reset_placeholders():
+    """Writes clean PENDING LIVE CAPTURE placeholders (zero fabricated CLI counters)."""
+    for rel_file, targets in CAPTURE_PLAN.items():
+        out_path = REPO_ROOT / "evidence" / rel_file
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [
+            "=" * 78,
+            f"STATUS: PENDING LIVE GNS3 CAPTURE — {out_path.name}",
+            "Policy: Zero synthetic/fabricated CLI output permitted.",
+            "How to populate: Boot TVI-Lab.gns3 -> run bootstrap_gns3_consoles.py -> run collect_evidence.py",
+            "=" * 78,
+            "",
+            "Planned CLI verification commands:",
+        ]
+        for host, port, cmds in targets:
+            lines.append(f"  * {host} (127.0.0.1:{port}): {', '.join(cmds)}")
+        out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main():
+    if "--init-placeholders" in sys.argv:
+        reset_placeholders()
+        print("[OK] Reset all 8 evidence files to clean PENDING LIVE CAPTURE templates.")
+        return
+
     print("=== TVI LIVE GNS3 EVIDENCE COLLECTOR ===")
     creds = get_credentials()
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     captured = 0
 
-    for filename, targets in CAPTURE_PLAN.items():
+    for rel_file, targets in CAPTURE_PLAN.items():
+        out_path = REPO_ROOT / "evidence" / rel_file
         sections = [
             "=" * 78,
-            f"TVI LIVE GNS3 CAPTURE — {filename} | Captured: {timestamp}",
+            f"TVI LIVE GNS3 CAPTURE — {out_path.name} | Captured: {timestamp}",
             "=" * 78,
             "",
         ]
@@ -137,12 +187,12 @@ def main():
                 out = query_console(port, cmds, creds)
                 sections.append(f"### [{hostname}] (127.0.0.1:{port})\n{out}\n")
                 file_ok = True
-                print(f"  [+] Captured {hostname} for {filename}")
+                print(f"  [+] Captured {hostname} for {out_path.name}")
             except Exception as e:
                 print(f"  [-] Could not reach {hostname} (port {port}): {e}")
 
         if file_ok:
-            (EVIDENCE_VERIF_DIR / filename).write_text("\n".join(sections), encoding="utf-8")
+            out_path.write_text("\n".join(sections), encoding="utf-8")
             captured += 1
 
     if captured == 0:

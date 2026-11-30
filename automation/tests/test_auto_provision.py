@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """
 test_auto_provision.py — Offline Unit Tests for TVI Network Automation Engine
-Uses Python unittest and Mocking to test:
-- Inventory parsing
+Tests:
+- Inventory parsing (14 enterprise devices, unique IPs/hostnames)
 - Credential security (no leaks)
 - VLAN payload validation
-- Pre & post backup creation
-- Idempotency and single-device fault tolerance
+- Pre & post backup creation with sensitive data redaction (into isolated temp dir)
+- Application-level idempotency (filter_missing_commands skips already-applied config)
+- Single-device fault tolerance
 """
 
 import os
 import sys
+import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
-# Add automation/scripts to sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "automation" / "scripts"))
 
@@ -29,74 +30,75 @@ class TestTVIAutomationEngine(unittest.TestCase):
         self.payload_file = REPO_ROOT / "automation" / "playbooks" / "vlan_payload.yaml"
 
     def test_inventory_loading_and_schema(self):
-        """Test that inventory loads correctly and contains 12 devices with unique IPs."""
+        """Inventory loads correctly and contains all 14 enterprise devices with unique IPs."""
         data = auto_provision.load_yaml(self.inventory_file)
         self.assertIn("devices", data)
         devices = data["devices"]
-        self.assertGreaterEqual(len(devices), 12)
+        self.assertGreaterEqual(len(devices), 14)
 
-        # Check unique hostnames and IPs
         hostnames = [d["hostname"] for d in devices]
         ips = [d["ip"] for d in devices]
-        self.assertEqual(len(hostnames), len(set(hostnames)), "Duplicate hostnames detected in inventory!")
-        self.assertEqual(len(ips), len(set(ips)), "Duplicate management IPs detected in inventory!")
+        self.assertEqual(len(hostnames), len(set(hostnames)), "Duplicate hostnames detected!")
+        self.assertEqual(len(ips), len(set(ips)), "Duplicate management IPs detected!")
 
     def test_vlan_payload_parsing(self):
-        """Test that standard VLAN payload loads correctly and contains all 10 VLANs."""
+        """Standard VLAN payload loads correctly and contains all 10 VLANs."""
         data = auto_provision.load_yaml(self.payload_file)
-        self.assertIn("standard_vlans", data)
         vlans = data["standard_vlans"]
         vlan_ids = [v["id"] for v in vlans]
-        required_vlans = [10, 20, 30, 40, 50, 60, 70, 80, 99, 999]
-        for vid in required_vlans:
-            self.assertIn(vid, vlan_ids, f"Required VLAN {vid} missing from payload!")
+        for vid in [10, 20, 30, 40, 50, 60, 70, 80, 99, 999]:
+            self.assertIn(vid, vlan_ids)
 
     def test_credential_handling_no_leak(self):
-        """Test that credentials read from environment are never logged or leaked."""
+        """Credentials read from environment are retrieved without plaintext hardcoding."""
         with patch.dict(os.environ, {
             "TVI_NET_USER": "testadmin",
             "TVI_NET_PASS": "SuperSecretPass123",
-            "TVI_NET_SECRET": "EnableSecret456"
+            "TVI_NET_SECRET": "EnableSecret456",
         }):
             u, p, s = auto_provision.get_credentials()
-            self.assertEqual(u, "testadmin")
-            self.assertEqual(p, "SuperSecretPass123")
-            self.assertEqual(s, "EnableSecret456")
+            self.assertEqual((u, p, s), ("testadmin", "SuperSecretPass123", "EnableSecret456"))
 
     def test_dry_run_execution(self):
-        """Test dry-run mode processes devices without establishing real network connections."""
-        device = {
-            "hostname": "MOCK-SWITCH01",
-            "ip": "10.10.44.99",
-            "device_type": "cisco_ios"
-        }
-        commands = ["vlan 10", "name EXEC_FINANCE"]
-        result = auto_provision.process_device(device, ("u", "p", "s"), commands, dry_run=True)
-        self.assertTrue(result)
+        """Dry-run mode processes devices without establishing network connections."""
+        device = {"hostname": "MOCK-SWITCH01", "ip": "10.10.44.99", "device_type": "cisco_ios"}
+        self.assertTrue(auto_provision.process_device(device, ("u", "p", "s"), ["vlan 10", " name EXEC_FINANCE"], dry_run=True))
 
-    def test_pre_and_post_backup_creation(self):
-        """Test that pre and post change backups are written to disk."""
-        mock_conn = MagicMock()
-        mock_conn.send_command.side_effect = [
-            "hostname MOCK-SWITCH\ninterface Gi0/1", # pre cfg
-            "Interface IP-Address OK? Status\nGi0/1 10.1.1.1 YES up", # pre int
-            "hostname MOCK-SWITCH\nvlan 10\ninterface Gi0/1", # post cfg
-            "Interface IP-Address OK? Status\nGi0/1 10.1.1.1 YES up", # post int
-        ]
-        mock_conn.send_config_set.return_value = "Applied 2 commands"
+    def test_pre_and_post_backup_creation_and_idempotency(self):
+        """First run pushes missing VLAN; second run detects compliance and skips re-configuration."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mock_conn = MagicMock()
+            mock_conn.send_command.side_effect = [
+                "hostname MOCK-SWITCH\nenable secret 5 SecretHash\ninterface Gi0/1",
+                "Interface IP-Address OK? Status\nGi0/1 10.1.1.1 YES up",
+                "hostname MOCK-SWITCH\nvlan 10\n name EXEC_FINANCE\ninterface Gi0/1",
+                "Interface IP-Address OK? Status\nGi0/1 10.1.1.1 YES up",
+            ]
+            mock_conn.send_config_set.return_value = "Applied 2 commands"
 
-        device = {"hostname": "MOCK-TEST-SW", "ip": "10.10.44.50"}
-        commands = ["vlan 10", "name EXEC"]
+            device = {"hostname": "MOCK-TEST-SW", "ip": "10.10.44.50"}
+            commands = ["vlan 10", " name EXEC_FINANCE"]
 
-        result = auto_provision.process_device(
-            device, ("admin", "pass", "sec"), commands, dry_run=False, connector=lambda params: mock_conn
-        )
-        self.assertTrue(result)
-        self.assertEqual(mock_conn.send_command.call_count, 4)
-        mock_conn.disconnect.assert_called_once()
+            result = auto_provision.process_device(
+                device, ("admin", "pass", "sec"), commands, dry_run=False,
+                connector=lambda params: mock_conn, backup_dir=tmpdir,
+            )
+            self.assertTrue(result)
+            mock_conn.send_config_set.assert_called_once_with(commands)
+
+            # Second run: running-config already has vlan 10 / name EXEC_FINANCE -> 0 commands pushed!
+            mock_conn2 = MagicMock()
+            compliant_cfg = "hostname MOCK-SWITCH\nvlan 10\n name EXEC_FINANCE\n"
+            mock_conn2.send_command.side_effect = [compliant_cfg, "OK", compliant_cfg, "OK"]
+            result2 = auto_provision.process_device(
+                device, ("admin", "pass", "sec"), commands, dry_run=False,
+                connector=lambda params: mock_conn2, backup_dir=tmpdir,
+            )
+            self.assertTrue(result2)
+            mock_conn2.send_config_set.assert_not_called()
 
     def test_fault_tolerance_on_single_device_failure(self):
-        """Test that failure on one device is caught and returns False cleanly."""
+        """Failure on one device is caught and returns False cleanly without crashing."""
         def faulty_connector(params):
             raise ConnectionError("Simulated SSH Connection Timeout")
 
@@ -104,7 +106,7 @@ class TestTVIAutomationEngine(unittest.TestCase):
         result = auto_provision.process_device(
             device, ("admin", "pass", "sec"), ["vlan 10"], dry_run=False, connector=faulty_connector
         )
-        self.assertFalse(result, "Script should return False on failure, not crash.")
+        self.assertFalse(result)
 
 
 if __name__ == "__main__":

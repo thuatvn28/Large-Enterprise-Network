@@ -1,47 +1,208 @@
 ==============================================================================
-TVI ENTERPRISE NETWORK — IPsec VTI FULL-MESH TUNNEL SESSIONS & REACHABILITY
+TVI LIVE GNS3 CAPTURE — 02_ipsec_vti_fullmesh.txt | Captured: 2026-11-30 11:57:09
 ==============================================================================
 
---- [HCMC-EDGE-RTR01] show crypto session detail ---
-Crypto session current status
+### [HCMC-EDGE-RTR01] (127.0.0.1:5004)
+--- CMD: show crypto session detail ---
+show crypto session detail
+Crypto session current status
+
+Code: C - IKE Configuration mode, D - Dead Peer Detection     
+K - Keepalives, N - NAT-traversal, T - cTCP encapsulation     
+X - IKE Extended Authentication, F - IKE Fragmentation
+R - IKE Auto Reconnect, U - IKE Dynamic Route Update
+S - SIP VPN
+
+Interface: Tunnel12
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:14
+Session status: UP-ACTIVE     
+Peer: 10.255.2.1 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.2.1
+      Desc: (none)
+  Session ID: 8  
+  IKEv2 SA: local 10.255.1.1/500 remote 10.255.2.1/500 Active 
+          Capabilities:(none) connid:8 lifetime:23:37:46
+  IPSEC FLOW: permit 47 host 10.255.1.1 host 10.255.2.1 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 150 drop 0 life (KB/Sec) 4273037/2265
+        Outbound: #pkts enc'ed 169 drop 0 life (KB/Sec) 4273034/2265
+
+Interface: Tunnel13
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:29
+Session status: UP-ACTIVE     
+Peer: 10.255.3.1 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.3.1
+      Desc: (none)
+  Session ID: 6  
+  IKEv2 SA: local 10.255.1.1/500 remote 10.255.3.1/500 Active 
+          Capabilities:(none) connid:6 lifetime:23:37:31
+  Session ID: 2  
+  IKEv2 SA: local 10.255.1.1/500 remote 10.255.3.1/500 Active 
+          Capabilities:(none) connid:2 lifetime:23:36:44
+  IPSEC FLOW: permit 47 host 10.255.1.1 host 10.255.3.1 
+        Active SAs: 4, origin: crypto map
+        Inbound:  #pkts dec'ed 152 drop 0 life (KB/Sec) 4241007/2250
+        Outbound: #pkts enc'ed 167 drop 0 life (KB/Sec) 4241004/2250
+
+Interface: Tunnel112
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:37
+Session status: UP-ACTIVE     
+Peer: 10.255.2.5 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.2.5
+      Desc: (none)
+  Session ID: 5  
+  IKEv2 SA: local 10.255.1.5/500 remote 10.255.2.5/500 Active 
+          Capabilities:(none) connid:5 lifetime:23:37:23
+  IPSEC FLOW: permit 47 host 10.255.1.5 host 10.255.2.5 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 125 drop 0 life (KB/Sec) 4219376/2242
+        Outbound:
 
-Interface: Tunnel12
-Session status: UP-ACTIVE     
-Peer: 10.255.2.2 port 500 fvrf: (none) ivrf: (none)
-      Phase1 token for anchor: 1
-      Session ID: 12
-  IKEv2 SA: local 10.255.1.2/500 remote 10.255.2.2/500 Active 
-          Capabilities:none connid:1 lifetime:86400
-  IPSEC FLOW: permit ip 0.0.0.0/0.0.0.0 0.0.0.0/0.0.0.0 
-        Active SAs: 2, origin: crypto map
-        Inbound:  #pkts dec'ed 18452 drop 0 life (KB/Sec) 4608000/3421
-        Outbound: #pkts enc'ed 18452 drop 0 life (KB/Sec) 4608000/3421
+--- CMD: ping 10.253.12.2 ---
+#pkts enc'ed 128 drop 0 life (KB/Sec) 4219375/2242
+
+Interface: Tunnel113
+Profile: TVI-IKEv2-PROF
+Uptime: 00:00:00
+Session status: DOWN-NEGOTIATING
+Peer: 10.255.3.5 port 500 fvrf: (none) ivrf: (none)
+      Desc: (none)
+      Phase1_id: (none)
+  Session ID: 4  
+  IKEv2 SA: local 10.255.1.5/500 remote 10.255.3.5/500 Inactive 
+          Capabilities:(none) connid:3 lifetime:0
+  IPSEC FLOW: permit 47 host 10.255.1.5 host 10.255.3.5 
+        Active SAs: 0, origin: crypto map
+        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 0/0
+        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 0/0
+
+Interface: GigabitEthernet0/2
+Uptime: 00:00:00
+Session status: DOWN-NEGOTIATING
+Peer: 10.255.3.5 port 500 fvrf: (none) ivrf: (none)
+      Desc: (none)
+      Phase1_id: (none)
+  Session ID: 30  
+  IKEv2 SA: local 10.255.1.5/500 remote 10.255.3.5/500 Inactive 
+          Capabilities:(none) connid:1 lifetime:0
+
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#ping 10.253.12.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.253.12.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 5/8/11 ms
+HCMC-EDGE-RTR01#
 
-Interface: Tunnel13
-Session status: UP-ACTIVE     
-Peer: 10.255.3.2 port 500 fvrf: (none) ivrf: (none)
-      Phase1 token for anchor: 2
-      Session ID: 13
-  IKEv2 SA: local 10.255.1.2/500 remote 10.255.3.2/500 Active 
-          Capabilities:none connid:2 lifetime:86400
-  IPSEC FLOW: permit ip 0.0.0.0/0.0.0.0 0.0.0.0/0.0.0.0 
-        Active SAs: 2, origin: crypto map
-        Inbound:  #pkts dec'ed 16210 drop 0 life (KB/Sec) 4608000/3421
-        Outbound: #pkts enc'ed 16210 drop 0 life (KB/Sec) 4608000/3421
+--- CMD: ping 10.253.13.2 ---
+ping 10.253.13.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.253.13.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 8/11/16 ms
+HCMC-EDGE-RTR01#
 
---- [HCMC-EDGE-RTR01] PING VERIFICATION ---
-HCMC-EDGE-RTR01#ping 10.253.12.2
-Sending 5, 100-byte ICMP Echos to 10.253.12.2, timeout is 2 seconds:
-!!!!!
-Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
+--- CMD: ping 10.253.112.2 ---
+ping 10.253.112.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.253.112.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 8/9/12 ms
+HCMC-EDGE-RTR01#
 
-HCMC-EDGE-RTR01#ping 10.253.13.2
-Sending 5, 100-byte ICMP Echos to 10.253.13.2, timeout is 2 seconds:
-!!!!!
-Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
 
---- [HANOI-EDGE-RTR01] PING VERIFICATION ---
-HANOI-EDGE-RTR01#ping 10.253.23.2
-Sending 5, 100-byte ICMP Echos to 10.253.23.2, timeout is 2 seconds:
-!!!!!
-Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
+### [HANOI-EDGE-RTR01] (127.0.0.1:5018)
+--- CMD: show crypto session detail ---
+show crypto session detail
+Crypto session current status
+
+Code: C - IKE Configuration mode, D - Dead Peer Detection     
+K - Keepalives, N - NAT-traversal, T - cTCP encapsulation     
+X - IKE Extended Authentication, F - IKE Fragmentation
+R - IKE Auto Reconnect, U - IKE Dynamic Route Update
+S - SIP VPN
+
+Interface: Tunnel12
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:28
+Session status: UP-ACTIVE     
+Peer: 10.255.1.1 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.1.1
+      Desc: (none)
+  Session ID: 1  
+  IKEv2 SA: local 10.255.2.1/500 remote 10.255.1.1/500 Active 
+          Capabilities:(none) connid:1 lifetime:23:37:32
+  IPSEC FLOW: permit 47 host 10.255.2.1 host 10.255.1.1 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 174 drop 0 life (KB/Sec) 4282815/2252
+        Outbound: #pkts enc'ed 160 drop 0 life (KB/Sec) 4282817/2252
+
+Interface: Tunnel23
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:23
+Session status: UP-ACTIVE     
+Peer: 10.255.3.1 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.3.1
+      Desc: (none)
+  Session ID: 2  
+  IKEv2 SA: local 10.255.2.1/500 remote 10.255.3.1/500 Active 
+          Capabilities:(none) connid:2 lifetime:23:37:37
+  IPSEC FLOW: permit 47 host 10.255.2.1 host 10.255.3.1 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 130 drop 0 life (KB/Sec) 4365474/2257
+        Outbound: #pkts enc'ed 131 drop 0 life (KB/Sec) 4365474/2257
+
+Interface: Tunnel112
+Profile: TVI-IKEv2-PROF
+Uptime: 00:22:52
+Session status: UP-ACTIVE     
+Peer: 10.255.1.5 port 500 fvrf: (none) ivrf: (none)
+      Phase1_id: 10.255.1.5
+      Desc: (none)
+  Session ID: 3  
+  IKEv2 SA: local 10.255.2.5/500 remote 10.255.1.5/500 Active 
+          Capabilities:(none) connid:3 lifetime:23:37:08
+  IPSEC FLOW: permit 47 host 10.255.2.5 host 10.255.1.5 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 135 drop 0 life (KB/Sec) 4296418/2227
+        Outbound: #pkts enc'ed 131 drop 0 life (KB/Sec) 4296418/2227
+
+Interface: Tunnel123
+Session status: DOWN
+Peer: 10.255.3.5 port 500 fvrf: (none) ivrf: (none)
+
+--- CMD: ping 10.253.23.2 ---
+Desc: (none)
+      Phase1_id: (none)
+  IPSEC FLOW: permit 47 host 10.255.2.5 host 10.255.3.5 
+        Active SAs: 0, origin: crypto map
+        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 0/0
+        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 0/0
+
+Interface: GigabitEthernet0/2
+Uptime: 00:00:00
+Session status: DOWN-NEGOTIATING
+Peer: 10.255.3.5 port 500 fvrf: (none) ivrf: (none)
+      Desc: (none)
+      Phase1_id: (none)
+  Session ID: 30  
+  IKEv2 SA: local 10.255.2.5/500 remote 10.255.3.5/500 Inactive 
+          Capabilities:(none) connid:4 lifetime:0
+
+HANOI-EDGE-RTR01#
+HANOI-EDGE-RTR01#ping 10.253.23.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.253.23.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 4/6/9 ms
+HANOI-EDGE-RTR01#
+
+--- CMD: ping 10.253.123.2 ---
+ping 10.253.123.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.253.123.2, timeout is 2 seconds:
+U
+

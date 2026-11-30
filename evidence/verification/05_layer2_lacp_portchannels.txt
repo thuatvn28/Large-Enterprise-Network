@@ -1,30 +1,165 @@
 ==============================================================================
-TVI ENTERPRISE NETWORK — L2 LACP ETHERCHANNEL & TRUNKING
+TVI LIVE GNS3 CAPTURE — 05_layer2_lacp_portchannels.txt | Captured: 2026-11-30 11:57:09
 ==============================================================================
 
---- [HCMC-CORE-SW01] show etherchannel summary ---
-Number of channel-groups in use: 1
-Number of aggregators:           1
+### [HCMC-CORE-SW01] (127.0.0.1:5006)
+--- CMD: show etherchannel summary ---
+show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      N - not in use, no aggregation
+        f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        m - not in use, port not aggregated due to minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)    
+
+HCMC-CORE-SW01#
 
-Group  Port-channel  Protocol    Ports
-------+-------------+-----------+-----------------------------------------------
-1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
+--- CMD: show spanning-tree root ---
+HCMC-CORE-SW01#show spanning-tree root
+
+                                        Root    Hello Max Fwd
+Vlan                   Root ID          Cost    Time  Age Dly  Root Port
+---------------- -------------------- --------- ----- --- ---  ------------
+VLAN0010         24586 0ceb.46b4.0000         0    2   20  15                  
+VLAN0040         24616 0ceb.46b4.0000         0    2   20  15                  
+VLAN0050         24626 0cb3.0f1f.0000         3    2   20  15  Po1             
+VLAN0060         24636 0ceb.46b4.0000         0    2   20  15                  
+VLAN0070         24646 0cb3.0f1f.0000         3    2   20  15  Po1             
+VLAN0080         24656 0ceb.46b4.0000         0    2   20  15                  
+VLAN0099         24675 0cb3.0f1f.0000         3    2   20  15  Po1             
+HCMC-CORE-SW01#
 
---- [HANOI-CORE-SW01] show etherchannel summary ---
-Group  Port-channel  Protocol    Ports
-------+-------------+-----------+-----------------------------------------------
-1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
 
---- [DANANG-CORE-SW01] show etherchannel summary ---
-Group  Port-channel  Protocol    Ports
-------+-------------+-----------+-----------------------------------------------
-1      Po1(SU)         LACP      Gi1/0(P)    Gi2/0(P)    
+### [HANOI-CORE-SW01] (127.0.0.1:5020)
+--- CMD: show etherchannel summary ---
+show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      N - not in use, no aggregation
+        f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        m - not in use, port not aggregated due to minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)    
+
+HANOI-CORE-SW01#
+HANOI-CORE-SW01#
 
---- [HANOI-ACC-SW01] show interfaces trunk ---
-Port        Mode             Encapsulation  Status        Native vlan
-Gi1/0       on               802.1q         trunking      1
-Gi2/0       on               802.1q         trunking      1
 
-Port        Vlans in spanning tree forwarding state and not pruned
-Gi1/0       20,80
-Gi2/0       50,60,70,99
+### [DANANG-CORE-SW01] (127.0.0.1:5028)
+--- CMD: show etherchannel summary ---
+show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      N - not in use, no aggregation
+        f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        m - not in use, port not aggregated due to minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)    
+
+DANANG-CORE-SW01#
+DANANG-CORE-SW01#
+
+
+### [HANOI-ACC-SW01] (127.0.0.1:5024)
+--- CMD: show interfaces trunk ---
+show interfaces trunk
+
+Port        Mode             Encapsulation  Status        Native vlan
+Gi0/1       on               802.1q         trunking      1
+Gi0/2       on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gi0/1       20,50,60,70,99
+Gi0/2       20,50,60,70,99
+
+Port        Vlans allowed and active in management domain
+Gi0/1       20,50,60,70,99
+Gi0/2       20,50,60,70,99
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/1       20
+Gi0/2       50,60,70,99
+HANOI-ACC-SW01>
+HANOI-ACC-SW01>
+
+--- CMD: show ip dhcp snooping ---
+show ip dhcp snooping
+Switch DHCP snooping is enabled
+Switch DHCP gleaning is disabled
+DHCP snooping is configured on following VLANs:
+20,50,60,70
+DHCP snooping is operational on following VLANs:
+20,50,60,70
+DHCP snooping is configured on the following L3 Interfaces:
+
+Insertion of option 82 is disabled
+   circuit-id default format: vlan-mod-port
+   remote-id: 0c33.1198.0000 (MAC)
+Option 82 on untrusted port is not allowed
+Verification of hwaddr field is enabled
+Verification of giaddr field is enabled
+DHCP snooping trust/rate is configured on the following Interfaces:
+
+Interface                  Trusted    Allow option    Rate limit (pps)
+-----------------------    -------    ------------    ----------------   
+GigabitEthernet0/1         yes        yes             unlimited
+  Custom circuit-ids:
+GigabitEthernet0/2         yes        yes             unlimited
+  Custom circuit-ids:
+HANOI-ACC-SW01>
+HANOI-ACC-SW01>
+
+--- CMD: show port-security ---
+show port-security
+                      ^
+% Invalid input detected at '^' marker.
+
+HANOI-ACC-SW01>
+HANOI-ACC-SW01>
+

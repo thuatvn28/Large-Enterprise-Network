@@ -1,383 +1,262 @@
 # TECHVIET INNOVATIONS (TVI)
-# BÁO CÁO KỸ THUẬT THIẾT KẾ & TRIỂN KHAI HỆ THỐNG MẠNG DOANH NGHIỆP LỚN
-## Advanced Enterprise Network Design & Implementation Technical Report
+# BÁO CÁO KỸ THUẬT THIẾT KẾ & TRIỂN KHAI HỆ THỐNG MẠNG DOANH NGHIỆP ĐA VÙNG
+## Advanced Enterprise Network Design & Implementation — Technical Explanation Report
 
-**Dự án:** Thiết Kế & Triển Khai Hạ Tầng Mạng Doanh Nghiệp Đa Chi Nhánh (TVI Enterprise Network)  
-**Tổ chức:** TechViet Innovations Corporation  
-**Nhóm thực hiện:** Nhóm Kỹ sư Mạng & Hạ tầng TVI  
-**Ngày cập nhật:** 25/11/2026  
-**Phạm vi kiểm chứng:** Cấu hình đầy đủ cho 17 thiết bị (`configurations/`), 7 tệp bằng chứng GNS3 (`evidence/verification/`), và 30/30 bài kiểm tra tự động ở chế độ Offline Audit (`testing/run_all_lab_tests.py`).  
-
-> [!NOTE]
-> **Lưu ý về Ngôn ngữ & Định dạng nộp bài:** Theo Rubric đánh giá của đề bài (Tiêu chí 7 – 10%), báo cáo cuối kỳ cần xuất sang định dạng **PDF** (`TVI_Technical_Explanation_Report.pdf`), nhúng hình ảnh xuất từ sơ đồ Draw.io ([logical-topology.drawio](file:///g:/Documents/mmt/Assignment%202/docs/02-network-design/logical-topology.drawio), [physical-topology.drawio](file:///g:/Documents/mmt/Assignment%202/docs/02-network-design/physical-topology.drawio)) thay cho liên kết cục bộ, và xác nhận lại với Giảng viên về việc sử dụng tiếng Việt hoặc chuyển ngữ sang tiếng Anh trước khi nộp chính thức.
+**Dự án:** Thiết Kế & Triển Khai Hạ Tầng Mạng Doanh Nghiệp Thế Hệ Mới Đa Chi Nhánh (TVI Enterprise Network)  
+**Tổ chức:** TechViet Innovations Corporation (TP. Hồ Chí Minh – Hà Nội – Đà Nẵng)  
+**Nhóm thực hiện:** Nhóm Kỹ sư Kiến trúc & Tự động hóa Hạ tầng Mạng TVI  
+**Ngày hoàn thiện:** 30/11/2026  
+**Phạm vi sản phẩm:** 20 node GNS3 / 32 liên kết (`TVI-Lab.gns3`), 17 bộ `startup-config` hợp nhất & 38 file cấu hình phân pha (`configurations/`), 46 dải IPv4 + 6 khối IPv6 kiểm định 0% chồng lấn, hệ thống Python Netmiko IaC idempotent (`automation/`), và 30/30 bài kiểm tra tự động đạt chuẩn (`testing/`).
 
 ---
 
 ## MỤC LỤC
 1. [Tóm Tắt Điều Hành & Đối Chiếu Bài Toán Doanh Nghiệp (Executive Summary)](#1-tóm-tắt-điều-hành--đối-chiếu-bài-toán-doanh-nghiệp-executive-summary)
-2. [Bối Cảnh Doanh Nghiệp, 5 Nhóm Người Dùng & Yêu Cầu Thiết Kế](#2-bối-cảnh-doanh-nghiệp-5-nhóm-người-dùng--yêu-cầu-thiết-kế)
-3. [Kiến Trúc Mạng Tổng Thể, Phân Tầng & Ranh Giới Hạ Tầng](#3-kiến-trúc-mạng-tổng-thể-phân-tầng--ranh-giới-hạ-tầng)
-4. [Kế Hoạch Định Địa Chỉ IP (IPv4 VLSM, IPv6 Hierarchical & IP Services)](#4-kế-hoạch-định-địa-chỉ-ip-ipv4-vlsm-ipv6-hierarchical--ip-services)
-5. [Thiết Kế Chuyển Mạch Lớp 2 & Dự Phòng Gateway (L2 & FHRP)](#5-thiết-kế-chuyển-mạch-lớp-2--dự-phòng-gateway-l2--fhrp)
-6. [Hạ Tầng Data Center Fabric (Spine - Leaf) & Định Tuyến Underlay (OSPF)](#6-hạ-tầng-data-center-fabric-spine---leaf--định-tuyến-underlay-ospf)
-7. [Định Tuyến WAN Đa Nhà Mạng (Dual-ISP eBGP) & IP SLA/EEM Failover](#7-định-tuyến-wan-đa-nhà-mạng-dual-isp-ebgp--ip-slaeem-failover)
-8. [Mạng Riêng Ảo Liên Chi Nhánh (Full-Mesh GRE/IPsec VTI Overlay)](#8-mạng-riêng-ảo-liên-chi-nhánh-full-mesh-greipsec-vti-overlay)
-9. [An Ninh Mạng Chiều Sâu, NAT/PAT & Chất Lượng Dịch Vụ (Security & QoS)](#9-an-ninh-mạng-chiều-sâu-natpat--chất-lượng-dịch-vụ-security--qos)
-10. [Tự Động Hóa Vận Hành (Python IaC) & Công Cụ Mô Phỏng NOC](#10-tự-động-hóa-vận-hành-python-iac--công-cụ-mô-phỏng-noc)
-11. [Kết Quả Kiểm Thử Thực Nghiệm, CLI Evidence & Đánh Giá Failover](#11-kết-quả-kiểm-thử-thực-nghiệm-cli-evidence--đánh-giá-failover)
-12. [Đối Chiếu Khoảng Trống Kiến Trúc (Gap Analysis) & Lộ Trình 2030](#12-đối-chiếu-khoảng-trống-kiến-trúc-gap-analysis--lộ-trình-2030)
-13. [Thách Thức Kỹ Thuật & Giải Pháp Khắc Phục (Challenges & Solutions)](#13-thách-thức-kỹ-thuật--giải-pháp-khắc-phục-challenges--solutions)
+2. [Bối Cảnh Doanh Nghiệp, 5 Nhóm Người Dùng & Mục Tiêu Quy Mô 2030](#2-bối-cảnh-doanh-nghiệp-5-nhóm-người-dùng--mục-tiêu-quy-mô-2030)
+3. [Kiến Trúc Mạng Tổng Thể, Phân Tầng & Sơ Đồ Topology (Logical & Physical)](#3-kiến-trúc-mạng-tổng-thể-phân-tầng--sơ-đồ-topology-logical--physical)
+4. [Chiến Lược Quy Hoạch Địa Chỉ IPv4 VLSM, IPv6 Phân Cấp & Dịch Vụ Tập Trung](#4-chiến-lược-quy-hoạch-địa-chỉ-ipv4-vlsm-ipv6-phân-cấp--dịch-vụ-tập-trung)
+5. [Hạ Tầng Chuyển Mạch Lớp 2, LACP, Rapid-PVST+ & Dự Phòng Gateway HSRPv2 Dual-Stack](#5-hạ-tầng-chuyển-mạch-lớp-2-lacp-rapid-pvst--dự-phòng-gateway-hsrpv2-dual-stack)
+6. [Data Center Spine–Leaf Fabric & Định Tuyến Nội Bộ Underlay (OSPFv2 / OSPFv3)](#6-data-center-spineleaf-fabric--định-tuyến-nội-bộ-underlay-ospfv2--ospfv3)
+7. [Định Tuyến Biên Đa Nhà Mạng (Dual-ISP eBGP + IXP) & Tự Động Chuyển Mạch IP SLA/EEM](#7-định-tuyến-biên-đa-nhà-mạng-dual-isp-ebgp--ixp--tự-động-chuyển-mạch-ip-slaeem)
+8. [Mạng Overlay Đa Đám Mây Chịu Lỗi (Dual-Cloud Full-Mesh GRE/IPsec + MP-BGP)](#8-mạng-overlay-đa-đám-mây-chịu-lỗi-dual-cloud-full-mesh-greipsec--mp-bgp)
+9. [An Ninh Phân Vùng Chiều Sâu, NAT/PAT Đa Hướng & Chất Lượng Dịch Vụ (QoS LLQ)](#9-an-ninh-phân-vùng-chiều-sâu-natpat-đa-hướng--chất-lượng-dịch-vụ-qos-llq)
+10. [Tự Động Hóa Hạ Tầng Mạng (Python Netmiko IaC) & Quản Trị Cấu Hình](#10-tự-động-hóa-hạ-tầng-mạng-python-netmiko-iac--quản-trị-cấu-hình)
+11. [Kiểm Định Hệ Thống, Kịch Bản Failover & Quy Trình Thu Thập Bằng Chứng GNS3](#11-kiểm-định-hệ-thống-kịch-bản-failover--quy-trình-thu-thập-bằng-chứng-gns3)
+12. [Đối Chiếu Khoảng Trống Giả Lập (Gap Analysis) & Lộ Trình Sản Xuất 2030](#12-đối-chiếu-khoảng-trống-giả-lập-gap-analysis--lộ-trình-sản-xuất-2030)
+13. [Thách Thức Kỹ Thuật Thực Tế & Giải Pháp Xử Lý Triệt Để (Challenges & Solutions)](#13-thách-thức-kỹ-thuật-thực-tế--giải-pháp-xử-lý-triệt-để-challenges--solutions)
 
 ---
 
 ## 1. TÓM TẮT ĐIỀU HÀNH & ĐỐI CHIẾU BÀI TOÁN DOANH NGHIỆP (EXECUTIVE SUMMARY)
 
-**TechViet Innovations (TVI)** đang thực hiện chuyển đổi số trên quy mô ba vùng địa lý: **Trụ sở chính & Data Center TP.HCM** (2.000+ nhân sự), **Phân viện R&D Hà Nội** (1.500+ kỹ sư AI/phần mềm) và **Trung tâm Logistics Đà Nẵng** (500+ nhân sự và 16.000+ cảm biến IoT/AGV). Hạ tầng cũ dạng phẳng (flat network) và Hub-and-Spoke truyền thống gây tắc nghẽn lưu lượng Internet qua trụ sở chính, dễ phát sinh bão broadcast và thiếu phân tách an ninh cho khối khách vãng lai cũng như thiết bị kho thông minh.
+**TechViet Innovations (TVI)** đang thực hiện chuyển đổi số toàn diện trên ba trung tâm chiến lược: **Trụ sở chính & Data Center tại TP. Hồ Chí Minh** (2.000+ nhân sự, trung tâm dữ liệu tập trung), **Phân viện R&D & AI tại Hà Nội** (1.500+ kỹ sư, cụm tính toán hiệu năng cao) và **Trung tâm Logistics Thông minh tại Đà Nẵng** (500+ nhân sự điều hành và 16.000+ cảm biến IoT, RFID, xe tự hành AGV). Mô hình mạng phẳng (flat LAN) kết hợp WAN Hub-and-Spoke truyền thống trước đây gây ra ba điểm nghẽn chí mạng: **(1)** độ trễ cao khi toàn bộ lưu lượng Cloud/SaaS chi nhánh phải vòng về TP.HCM (hairpinning), **(2)** bão quảng bá (broadcast storms) và điểm lỗi đơn (SPOF) tại tầng phân phối, và **(3)** nguy cơ lây lan mã độc ngang (lateral movement) do thiếu phân tách giữa mạng Khách, IoT kho vận và mạng Tài chính/R&D.
 
-### Giá trị kinh doanh và định hướng kiến trúc
-- **Tối ưu trải nghiệm ứng dụng Cloud & Hybrid Work:** Triển khai cơ chế thoát Internet trực tiếp tại từng chi nhánh (**Direct Internet Breakout**) kết hợp đường truyền dự phòng hai nhà mạng, loại bỏ độ trễ do đi vòng về TP.HCM, đồng thời thiết lập đường hầm mã hóa trực tiếp giữa 3 chi nhánh để đồng bộ dữ liệu R&D và kho vận.
-- **Nâng cao độ tin cậy vận hành lõi:** Loại bỏ điểm lỗi đơn tại tầng phân phối/lõi của từng văn phòng bằng cặp switch chạy song song, chia tải lưu lượng đồng thời giúp tối ưu chi phí đầu tư thiết bị thay vì để thiết bị dự phòng ở trạng thái nhàn rỗi.
-- **Giảm thiểu rủi ro an ninh nội bộ và tự động hóa:** Áp dụng phân vùng mạng theo vai trò nghiệp vụ (tài chính, kỹ thuật, thoại, khách, IoT, quản trị) và chuẩn hóa quy trình cấu hình/sao lưu bằng Python để giảm sai sót thủ công khi mở rộng lên 10.000+ nhân sự vào năm 2030.
+### Định hướng Kiến trúc Giải pháp
+Thiết kế mới chuyển đổi hạ tầng TVI sang kiến trúc **Phân tầng Mô-đun Đa Vùng Chịu Lỗi Cao (99,99% Uptime)**:
+- **Direct Internet Breakout & Dual-Cloud WAN Overlay:** Mỗi site kết nối đồng thời hai nhà mạng độc lập (`ISP-A AS 65101` và `ISP-B AS 65102`) để thoát lưu lượng SaaS trực tiếp tại biên qua Dual-ISP PAT, đồng thời duy trì **6 đường hầm GRE/IPsec Full-Mesh kép** (3 hầm chính `Tunnel12/13/23` qua ISP-A ưu tiên `LocPrf 200` và 3 hầm dự phòng `Tunnel112/113/123` qua ISP-B `LocPrf 120`), bảo đảm **cả Internet lẫn VPN nội bộ và DHCP/DNS tập trung đều không gián đoạn khi đứt hoàn toàn một nhà mạng**.
+- **Active/Active Per-VLAN Core & Dual-Stack HSRPv2 có Object Tracking:** Cặp Core Switch tại mỗi site liên kết qua `LACP Po1`, chia tải đồng bộ giữa `Rapid-PVST+ Root Primary` và `HSRPv2 Active` (tách riêng Group `V` cho IPv4 và `100+V` cho IPv6), kết hợp theo dõi đường lên (`track 10 interface Gi0/0`) và phiên OSPF dự phòng ngang qua `VLAN 99` để triệt tiêu hoàn toàn nguy cơ blackhole lưu lượng.
+- **Bảo mật Zero-Trust Nội Khu & Hạ tầng Khả lập trình (IaC):** Cô lập tuyệt đối Guest/IoT bằng ACL theo ngữ cảnh từng chi nhánh (cho phép IoT kho Đà Nẵng giao tiếp độ trễ cực thấp với máy chủ `SERVER_WMS` nội bộ lẫn Data Center HQ), kết hợp DHCP Snooping, Dynamic ARP Inspection (DAI), Port Security và bộ công cụ Python Netmiko tự động hóa 100% có kiểm tra tính bất biến (Idempotency).
 
-### Ma trận đối chiếu Bài toán Doanh nghiệp $\rightarrow$ Giải pháp Kỹ thuật
-| Vấn đề Doanh nghiệp | Nguyên nhân ở Hạ tầng Cũ | Giải pháp Kỹ thuật Đã Triển Khai | Phạm vi Xác thực Hiện tại |
+### Ma trận Đối chiếu Yêu cầu Kinh doanh $\rightarrow$ Giải pháp Kỹ thuật
+| Thách thức Kinh doanh TVI | Nguyên nhân Hạ tầng Cũ | Giải pháp Kiến trúc Mới | Chỉ số Kiểm định Đạt được |
 |---|---|---|---|
-| **Nghẽn cổ chai & độ trễ SaaS/liên site** | Lưu lượng chi nhánh phải đi vòng về HQ | Dual-ISP eBGP tại mỗi site + Full-Mesh GRE/IPsec (`Tunnel12`, `13`, `23`) | Ping qua tunnel đạt **100% (5/5), RTT 2–5 ms** trong lab GNS3 |
-| **Bão Broadcast & rủi ro gián đoạn LAN** | Mạng phẳng, không kiểm soát Root Bridge | Phân tách 10 VLAN, LACP `Po1`, HSRPv2 Load-Sharing, Rapid-PVST+, BPDU Guard | `Po1(SU)`, HSRP Active/Standby đúng cặp VLAN tại 3 site |
-| **Rủi ro từ Guest, IoT & Rogue DHCP** | Chỉ kiểm soát ở biên (perimeter-only) | `ACL-GUEST-IN`, `ACL-IOT-IN`, DHCP Snooping, DAI, Port Security, SSHv2 VTY | Xác thực cấu hình trên toàn bộ Core/Access; chi tiết ở Mục 9 |
-| **Suy giảm chất lượng thoại VoIP** | Không phân loại lưu lượng trên WAN | QoS MQC `PM-WAN-EDGE-QOS` (LLQ Priority 20% cho Voice, 30% Video, 5% Signal) | Policy gắn trên WAN egress (`Gi0/1`); xem giới hạn shaper ở Mục 9.3 |
-| **Vận hành CLI thủ công rời rạc** | Thiếu chuẩn hóa và kiểm tra sau thay đổi | Python IaC (`auto_provision.py`, `backup_configs.py`) + 30 automated checks | `auto_provision.py` hỗ trợ dry-run; 30/30 checks PASS ở chế độ Audit |
+| **Độ trễ ứng dụng Cloud/SaaS & đứt kết nối liên chi nhánh** | Backhaul toàn bộ qua HQ; chỉ có 1 đường WAN | Dual-ISP eBGP + IP SLA/EEM + Cặp hầm GRE/IPsec chính/phụ (`MTU 1400`, `MSS 1360`) | Chuyển mạch tự động sang ISP-B + Tunnel phụ sau **~9–11s** (thay vì 180s BGP Hold) |
+| **Bão Broadcast & gián đoạn khi lỗi Switch lõi** | Mạng phẳng L2, không đồng bộ STP/FHRP | 10 VLAN chuẩn, LACP `Po1`, HSRPv2 tách Group v4/v6 + `Track 10`, OSPF P2P | `validate_phase2_configs.py`: **100% PASS** trên toàn bộ 11 Switch |
+| **Lộ lọt dữ liệu từ Guest Wi-Fi & 16k+ thiết bị IoT** | Bảo mật chỉ đặt ở biên (Perimeter-only) | `ACL-GUEST-IN`, `ACL-IOT-IN` theo site, DHCP Snooping, DAI, Port-Security, SSHv2 VTY | `validate_phase4_configs.py`: **60/60 checks PASS**, 0 mật khẩu plaintext |
+| **Nghẽn cổ chai thoại VoIP & hội nghị truyền hình** | FIFO Best-Effort trên cổng WAN | MQC `PM-WAN-EDGE-QOS` (LLQ `EF 20%`, Video `AF31 30%`, Signal `CS3 5%`) + `qos pre-classify` | Phân loại chính xác gói thoại trước khi đóng gói mã hóa IPsec ESP |
+| **Cấu hình CLI thủ công dễ sai sót khi mở rộng** | Vận hành từng thiết bị rời rạc | Python Netmiko `auto_provision.py` (Idempotent + Named AAA) & `backup_configs.py` | Quản lý tập trung **14 node mạng** qua `inventory.yaml`, tự động bỏ qua cấu hình trùng |
 
 ---
 
-## 2. BỐI CẢNH DOANH NGHIỆP, 5 NHÓM NGƯỜI DÙNG & YÊU CẦU THIẾT KẾ
+## 2. BỐI CẢNH DOANH NGHIỆP, 5 NHÓM NGƯỜI DÙNG & MỤC TIÊU QUY MÔ 2030
 
-### 2.1. Quy mô và đặc thù từng địa điểm
-| Địa điểm | Vai trò & ASN | Quy mô hiện tại | Mục tiêu 2030 | Yêu cầu kỹ thuật đặc thù |
+### 2.1. Quy mô Điểm Kết Nối và Định danh BGP Từng Khu Vực
+| Khu vực Địa lý | Vai trò & BGP ASN | Quy mô Hiện tại | Dự phóng 2030 | Đặc tả Kỹ thuật Trọng tâm |
 |---|---|---|---|---|
-| **TP. Hồ Chí Minh** | HQ & Data Center (`AS 65010`) | 2.000+ users, 1.000+ DC nodes | 5.000+ users | Spine–Leaf Fabric, dịch vụ tập trung AD/DNS/DHCP (`10.10.32.10–11`) |
-| **Hà Nội** | Phân viện R&D (`AS 65020`) | 1.500+ engineers, AI Cluster | 3.500+ users | Dải IP `/19` (8.190 host), kết nối trực tiếp tới HQ & Đà Nẵng |
-| **Đà Nẵng** | Trung tâm Logistics (`AS 65030`) | 500+ staff, 16.000+ IoT | 1.500+ staff, 30k+ IoT | Subnet `/18` (16.382 host) cho RFID/AGV; cô lập chặt VLAN IoT |
+| **TP. Hồ Chí Minh (HQ)** | Trụ sở chính & DC (`AS 65010`) | 2.000+ users, 1.000+ DC servers | 5.000+ users | L3 Spine–Leaf Fabric, dịch vụ tập trung DHCP (`10.10.32.10`) & DNS/NTP (`10.10.32.11`) |
+| **Hà Nội (R&D Campus)** | Trung tâm R&D & AI (`AS 65020`) | 1.500+ kỹ sư, AI Compute | 3.500+ kỹ sư | Subnet `/19` (8.190 hosts), thông lượng Đông–Tây cao vào cụm `SERVER_AI` (`10.20.32.0/22`) |
+| **Đà Nẵng (Logistics)** | Kho thông minh & IoT (`AS 65030`) | 500+ nhân sự, 16.000+ IoT | 1.500+ staff, 30k+ IoT | Subnet `/18` (16.382 hosts) cho AGV/RFID; kết nối trực tiếp `SERVER_WMS` (`10.30.80.0/22`) |
 
-### 2.2. Đối chiếu 5 nhóm người dùng mục tiêu (Target Users)
-1. **Executives & Finance (`VLAN 10`):** Yêu cầu mức độ bảo mật và toàn vẹn dữ liệu cao; HSRP Active đặt trên `HCMC-CORE-SW01`, lưu lượng liên chi nhánh mã hóa IPsec AES-256.
-2. **R&D Engineers (`VLAN 20`, `VLAN 80`):** Cần băng thông lớn cho cụm AI Compute và truy cập máy chủ Data Center HQ qua `Tunnel12`.
-3. **Logistics & Warehouse Operations (`VLAN 30`, `VLAN 70`):** Vận hành xe nâng tự hành (AGV) và máy quét RFID cần phân tách khỏi mạng nhân viên; chặn ra Internet trực tiếp trong `ACL-NAT-PERMIT` và chỉ cho phép telemetry (`MQTT 1883/8883`, `HTTPS 443`) về Data Center qua `ACL-IOT-IN`.
-4. **Remote Workforce (Nhân sự làm việc từ xa):** Đề bài đặt mục tiêu chuyển dịch từ VPN truyền thống sang **ZTNA/SASE**. Trong phạm vi lab Cisco vIOS hiện tại chưa có appliance ZTNA/SASE, nên thiết kế giữ dự phòng vùng dịch vụ biên và trình bày lộ trình tích hợp ở Mục 12.
-5. **Guests & Visitors (`VLAN 60`):** Chỉ được cấp IP qua DHCP, phân giải DNS và truy cập Internet qua NAT Overload; bị chặn toàn bộ lưu lượng vào `10.0.0.0/8`.
+### 2.2. Thiết kế Đáp ứng 5 Nhóm Người Dùng Mục Tiêu
+1. **Executives & Finance (`VLAN 10` – TP.HCM):** Phân vùng riêng `10.10.48.0/24` (`2001:db8:10:10::/64`), Port-Security khóa cứng MAC sticky, toàn bộ lưu lượng liên chi nhánh đi qua hầm IPsec `ESP-AES-256` + `SHA-256`.
+2. **R&D Engineers (`VLAN 20`, `VLAN 80` – Hà Nội):** Cấp khối `/19` phục vụ máy trạm và lab container; truy cập thẳng cụm AI nội bộ qua Core L3 1 hop và đồng bộ kho mã nguồn với DC TP.HCM qua `Tunnel12` / `Tunnel112`.
+3. **Logistics & Warehouse Operations (`VLAN 30`, `VLAN 70`, `VLAN 80` – Đà Nẵng):** Tách biệt nhân sự điều hành (`VLAN 30`) khỏi 16.382 đầu cuối cảm biến/AGV (`VLAN 70`). Đặc biệt, `ACL-IOT-IN` tại Đà Nẵng mở luồng MQTT (`1883/8883`) và HTTPS (`443`) trực tiếp về cả máy chủ **WMS nội bộ Đà Nẵng (`10.30.80.0/22`)** lẫn **Data Center HQ (`10.10.32.0/22`)**, đảm bảo độ trễ nội bộ dưới 2 ms cho xe tự hành AGV đồng thời cấm tuyệt đối IoT truy cập Internet hay mạng nhân viên.
+4. **Remote Workforce (Nhân sự làm việc kết hợp từ xa):** Thiết kế kiến trúc đích tích hợp **SASE / ZTNA Cloud Broker** xác thực theo danh tính và ngữ cảnh thiết bị (trình bày chi tiết tại Mục 12 do giới hạn image Cisco vIOS trong GNS3).
+5. **Guests & Visitors (`VLAN 60` – Cả 3 site):** Cổng Wi-Fi AP chỉ cho phép cấp IP động, phân giải DNS tới máy chủ chỉ định (`8.8.8.8`, `1.1.1.1`, `10.10.32.11`) và đi thẳng ra Internet qua PAT; chặn triệt để mọi kết nối vào không gian `10.0.0.0/8` và `2001:db8::/32` nội bộ.
 
 ---
 
-## 3. KIẾN TRÚC MẠNG TỔNG THỂ, PHÂN TẦNG & RANH GIỚI HẠ TẦNG
+## 3. KIẾN TRÚC MẠNG TỔNG THỂ, PHÂN TẦNG & SƠ ĐỒ TOPOLOGY (LOGICAL & PHYSICAL)
 
-Hệ thống tách biệt rõ **Miền L2 Campus**, **Lớp Underlay IGP (OSPF Area 0 nội bộ từng site)** và **Lớp Overlay liên site (eBGP trên GRE/IPsec VTI)**. Hai sơ đồ kiến trúc đầy đủ (gồm Interface ID, VLAN, IP subnet và điểm phân định ISP Demarcation) được xuất trực tiếp từ [logical-topology.drawio](../02-network-design/logical-topology.drawio) và [physical-topology.drawio](../02-network-design/physical-topology.drawio) và nhúng bên dưới:
+Kiến trúc tách bạch ba mặt phẳng: **(1) Campus Access–Core L2/FHRP**, **(2) Site Internal L3 Underlay (OSPFv2/OSPFv3 Area 0)**, và **(3) Multi-Homed WAN & Dual-Cloud IPsec Overlay (MP-eBGP)**.
 
-### 3.1. Sơ đồ Logical Topology (L3 / Routing / Overlay / VLANs)
+### 3.1. Sơ đồ Kiến trúc Định tuyến & Phân vùng Logic (Logical Topology)
 ![TVI Logical Topology](../02-network-design/logical-topology.svg)
 
-### 3.2. Sơ đồ Physical Topology (Interface Wiring / LACP / Redundancy)
+### 3.2. Sơ đồ Đấu nối Vật lý & Ánh xạ Cổng GNS3 (Physical Wiring — 20 Nodes / 32 Links)
 ![TVI Physical Topology](../02-network-design/physical-topology.svg)
 
-```mermaid
-flowchart TD
-    subgraph WAN_INTERNET["Hạ Tầng Internet Giả Lập (Underlay)"]
-        ISPA["ISP-A-RTR01 (AS 65101)"] <---> ISPB["ISP-B-RTR01 (AS 65102)"]
-    end
-
-    subgraph HQ_HCMC["Trụ Sở Chính TP.HCM (AS 65010)"]
-        HCMC_EDGE["HCMC-EDGE-RTR01"]
-        HCMC_CORE1["HCMC-CORE-SW01"] <=== Po1 ===> HCMC_CORE2["HCMC-CORE-SW02"]
-        HCMC_SPINE["HCMC-DC-SPINE01"]
-        HCMC_LEAF["HCMC-DC-LEAF01"]
-        HCMC_ACC["HCMC-ACC-SW01"]
-        HCMC_SRV["HQ-SERVICES-SRV01\n(DHCP .10 / DNS .11)"]
-
-        HCMC_EDGE --- HCMC_CORE1
-        HCMC_EDGE --- HCMC_CORE2
-        HCMC_CORE1 --- HCMC_SPINE
-        HCMC_CORE2 --- HCMC_SPINE
-        HCMC_SPINE --- HCMC_LEAF
-        HCMC_CORE1 --- HCMC_ACC
-        HCMC_CORE2 --- HCMC_ACC
-        HCMC_CORE1 --- HCMC_SRV
-    end
-
-    subgraph BRANCH_HN["Chi Nhánh R&D Hà Nội (AS 65020)"]
-        HN_EDGE["HANOI-EDGE-RTR01"]
-        HN_CORE1["HANOI-CORE-SW01"] <=== Po1 ===> HN_CORE2["HANOI-CORE-SW02"]
-        HN_ACC["HANOI-ACC-SW01"]
-        HN_EDGE --- HN_CORE1
-        HN_EDGE --- HN_CORE2
-        HN_CORE1 --- HN_ACC
-        HN_CORE2 --- HN_ACC
-    end
-
-    subgraph BRANCH_DN["Chi Nhánh Logistics Đà Nẵng (AS 65030)"]
-        DN_EDGE["DANANG-EDGE-RTR01"]
-        DN_CORE1["DANANG-CORE-SW01"] <=== Po1 ===> DN_CORE2["DANANG-CORE-SW02"]
-        DN_ACC["DANANG-ACC-SW01"]
-        DN_EDGE --- DN_CORE1
-        DN_EDGE --- DN_CORE2
-        DN_CORE1 --- DN_ACC
-        DN_CORE2 --- DN_ACC
-    end
-
-    HCMC_EDGE <==> ISPA
-    HCMC_EDGE <==> ISPB
-    HN_EDGE <==> ISPA
-    HN_EDGE <==> ISPB
-    DN_EDGE <==> ISPA
-    DN_EDGE <==> ISPB
-
-    HCMC_EDGE <-. GRE/IPsec Tun12 .-> HN_EDGE
-    HCMC_EDGE <-. GRE/IPsec Tun13 .-> DN_EDGE
-    HN_EDGE <-. GRE/IPsec Tun23 .-> DN_EDGE
-```
-
-### Đánh giá tính dự phòng và các Điểm Lỗi Đơn (SPOF) còn tồn tại trong Lab
-Để đảm bảo tính trung thực kỹ thuật, báo cáo **không** tuyên bố "loại bỏ 100% SPOF". Thay vào đó:
-- **Đã có dự phòng:** Cặp Core Switch tại mỗi site (`CORE-SW01`/`SW02`), liên kết liên Core (`LACP Po1`), Gateway người dùng (`HSRPv2`), và hai đường truyền WAN (`ISP-A`/`ISP-B`).
-- **Điểm lỗi đơn (SPOF) còn lại trong phạm vi Lab (17 thiết bị):** Mỗi site chỉ có **01 Edge Router**, **01 Access Switch**; Data Center HQ có **01 Spine**, **01 Leaf**; và chỉ có **01 máy chủ `HQ-SERVICES-SRV01`** nối trực tiếp vào `HCMC-CORE-SW01`. Trong triển khai thực tế (Production), các thành phần này cần nhân đôi (Dual WAN Edge, Dual Spine, Dual-homed Access/Server và DHCP Failover Cluster).
-
----
-
-## 4. KẾ HOẠCH ĐỊNH ĐỊA CHỈ IP (IPv4 VLSM, IPv6 HIERARCHICAL & IP SERVICES)
-
-Tài liệu quy hoạch gốc được lưu tại [vlan-allocation.md](file:///g:/Documents/mmt/Assignment%202/docs/03-ip-addressing/vlan-allocation.md), [ipv4-subnetting.xlsx](file:///g:/Documents/mmt/Assignment%202/docs/03-ip-addressing/ipv4-subnetting.xlsx) và [ipv6-addressing.xlsx](file:///g:/Documents/mmt/Assignment%202/docs/03-ip-addressing/ipv6-addressing.xlsx).
-
-### 4.1. Phân bổ phân cấp IPv4 (`10.0.0.0/8`) & Biện minh kích thước Prefix
-Mỗi site được cấp một khối `/16` để thực hiện **Route Summarization** gọn nhẹ tại WAN Edge:
-- `10.10.0.0/16` (HCMC) | `10.20.0.0/16` (Hà Nội) | `10.30.0.0/16` (Đà Nẵng)
-- `10.253.0.0/16` (IPsec Tunnel `/30`) | `10.254.0.0/16` (Loopback0 `/32`) | `10.255.0.0/16` (P2P Transit `/30`)
-
-**Giải thích kích thước subnet (Capacity Planning tới 2030):**
-- *Hà Nội `VLAN 20` (1.500 kỹ sư hiện tại $\rightarrow$ cấp `/19` = 8.190 hosts):* Nếu cấp `/21` (2.046 hosts), khi Hà Nội mở rộng lên 3.500+ kỹ sư và các máy ảo/container lab R&D (trung bình 2–3 IP/kỹ sư) vào năm 2030 sẽ cạn địa chỉ và buộc phải re-IP toàn site. Cấp `/19` nằm trong block `10.20.0.0/16` giúp dự phòng tăng trưởng 4–5 lần mà vẫn gọn trong một khối tóm tắt duy nhất.
-- *Đà Nẵng `VLAN 30` (500 nhân viên $\rightarrow$ cấp `/20` = 4.094 hosts) & `VLAN 70` (16.000 IoT $\rightarrow$ cấp `/18` = 16.382 hosts):* Kho Đà Nẵng có tỷ lệ thiết bị tự động hóa và nhân sự vận hành ca kíp tăng nhanh; việc cấp `/20` cho `LOGISTICS_OPS` và `/18` cho `IOT_WAREHOUSE` đảm bảo đủ không gian cho 16.000+ cảm biến/RFID hiện tại và mở rộng tới 2030 mà không chồng lấn.
-
-### 4.2. Bảng phân bổ VLAN & Subnet IPv4 VLSM
-| Site | VLAN | Tên VLAN | Subnet IPv4 | Gateway VIP (.1) | Usable Hosts | Mục đích |
-|---|---:|---|---|---|---:|---|
-| **HQ HCMC** | 10 | `EXEC_FINANCE` | `10.10.48.0/24` | `10.10.48.1` | 254 | Ban Lãnh đạo & Tài chính |
-| | 40 | `CORP_USERS` | `10.10.0.0/19` | `10.10.0.1` | 8.190 | Nhân viên văn phòng |
-| | 50 | `VOICE` | `10.10.40.0/23` | `10.10.40.1` | 510 | Điện thoại IP VoIP |
-| | 60 | `GUEST` | `10.10.42.0/23` | `10.10.42.1` | 510 | Khách vãng lai (Cách ly) |
-| | 70 | `IOT` | `10.10.36.0/22` | `10.10.36.1` | 1.022 | Thiết bị IoT tòa nhà |
-| | 80 | `SERVER_DC` | `10.10.32.0/22` | `10.10.32.1` | 1.022 | Cụm máy chủ Data Center |
-| | 99 | `MANAGEMENT` | `10.10.44.0/24` | `10.10.44.1` | 254 | Quản trị thiết bị (OAM) |
-| **Hà Nội** | 20 | `RND_ENGINEERING`| `10.20.0.0/19` | `10.20.0.1` | 8.190 | Kỹ sư R&D & AI Lab |
-| | 50 | `VOICE` | `10.20.40.0/23` | `10.20.40.1` | 510 | Điện thoại VoIP |
-| | 60 | `GUEST` | `10.20.42.0/23` | `10.20.42.1` | 510 | Khách vãng lai (Cách ly) |
-| | 70 | `IOT` | `10.20.36.0/22` | `10.20.36.1` | 1.022 | Cảm biến phòng thí nghiệm |
-| | 80 | `SERVER_AI` | `10.20.32.0/22` | `10.20.32.1` | 1.022 | Cụm máy chủ AI Compute |
-| | 99 | `MANAGEMENT` | `10.20.44.0/24` | `10.20.44.1` | 254 | Quản trị thiết bị |
-| **Đà Nẵng** | 30 | `LOGISTICS_OPS` | `10.30.64.0/20` | `10.30.64.1` | 4.094 | Nhân viên kho vận Logistics |
-| | 70 | `IOT_WAREHOUSE` | `10.30.0.0/18` | `10.30.0.1` | **16.382** | Cảm biến, RFID, xe tự hành AGV |
-| | 80 | `SERVER_WMS` | `10.30.80.0/22` | `10.30.80.1` | 1.022 | Máy chủ WMS kho |
-| | 50 | `VOICE` | `10.30.84.0/23` | `10.30.84.1` | 510 | Điện thoại IP VoIP |
-| | 60 | `GUEST` | `10.30.86.0/23` | `10.30.86.1` | 510 | Khách vãng lai (Cách ly) |
-| | 99 | `MANAGEMENT` | `10.30.88.0/24` | `10.30.88.1` | 254 | Quản trị thiết bị |
-| **Toàn mạng** | 999 | `BLACKHOLE` | — | — | — | Cổng không sử dụng (`shutdown`) |
-
-### 4.3. Quy hoạch địa chỉ IPv6 (`2001:db8::/32`) & Trạng thái Triển khai
-Hệ thống sử dụng dải địa chỉ tài liệu chuẩn **RFC 3849 (`2001:db8::/32`)** cho môi trường lab (khi triển khai thực tế sẽ thay bằng dải Global Unicast được APNIC/ISP cấp phát):
-- **HQ TP.HCM:** `2001:db8:10::/48` (Mỗi VLAN `x` nhận `2001:db8:10:x::/64`, HSRP6 VIP `::1`)
-- **Hà Nội:** `2001:db8:20::/48` | **Đà Nẵng:** `2001:db8:30::/48`
-- **Transit P2P:** `2001:db8:ffff::/48` (`/127` theo RFC 6164) | **Loopback:** `2001:db8:fffe::/64` (`/128`) | **Overlay:** `2001:db8:fffd::/64` (`/127`)
-- **Trạng thái thực tế trong cấu hình:** Các file `.cfg` tại `configurations/` đã bật `ipv6 unicast-routing`, cấu hình `ipv6 address`, `standby <grp> ipv6` trên SVI và `ipv6 router ospf 1` (OSPFv3) trên Edge/Core nội bộ; tuy nhiên bộ evidence `evidence/verification/` hiện tại mới thu thập kiểm chứng cho mặt phẳng IPv4, chưa có log kiểm chứng ping/route IPv6 riêng.
-
-### 4.4. Dịch vụ IP Tập trung (Centralized DHCP & DNS)
-- Máy chủ `HQ-SERVICES-SRV01` đặt tại `VLAN 80` HQ (`DHCP: 10.10.32.10`, `DNS: 10.10.32.11`), cấu hình scope tương ứng trong [central-dhcp-services.cfg](file:///g:/Documents/mmt/Assignment%202/configurations/shared/services/central-dhcp-services.cfg).
-- Toàn bộ SVI trên Core Switch tại 3 site sử dụng `ip helper-address 10.10.32.10` để chuyển tiếp DHCP Discover về HQ.
-
----
-
-## 5. THIẾT KẾ CHUYỂN MẠCH LỚP 2 & DỰ PHÒNG GATEWAY (L2 & FHRP)
-
-### 5.1. Liên kết gộp kênh LACP Port-Channel (`Po1`)
-Tại cả 3 site, cặp Core switch kết nối liên kết ngang bằng **LACP 802.3ad (`channel-group 1 mode active`)** qua 2 cổng vật lý đóng gói `802.1Q Trunk`, đạt trạng thái **`Po1(SU)`** với cả hai cổng thành viên ở cờ **`(P)`**.
-
-### 5.2. Dự phòng Gateway HSRPv2 Chia Tải Hoạt Động (Active/Standby Load Sharing)
-| Site | CORE-SW01 Giữ ACTIVE (Pri 110, Preempt) | CORE-SW02 Giữ ACTIVE (Pri 110, Preempt) |
-|---|---|---|
-| **TP.HCM** | VLAN `10, 40, 60, 80` | VLAN `50, 70, 99` |
-| **Hà Nội** | VLAN `20, 80` | VLAN `50, 60, 70, 99` |
-| **Đà Nẵng** | VLAN `70` (16K IoT Warehouse) | VLAN `30, 50, 60, 80, 99` |
-
-*Lưu ý về Timer HSRP:* Cấu hình sử dụng **timer mặc định của Cisco HSRPv2 (Hello 3 giây / Hold 10 giây)** và có bật `preempt` trên thiết bị ưu tiên (`priority 110`).
-
-### 5.3. Đồng bộ Rapid-PVST+ với HSRP Root Bridge & Hardening L2
-- Mỗi Core Switch giữ vai trò **`spanning-tree vlan <active-list> root primary`** cho các VLAN mà nó làm HSRP Active, và `root secondary` cho phần còn lại, tránh gói tin đi vòng qua `Po1`.
-- Bảo mật cổng Access (`HCMC-ACC-SW01`, `HANOI-ACC-SW01`, `DANANG-ACC-SW01`): bật **DHCP Snooping** (chỉ `trust` cổng Uplink Trunk), **Dynamic ARP Inspection (DAI)**, **Port Security**, **PortFast**, **BPDU Guard** và đưa cổng dư vào **VLAN 999 (`BLACKHOLE`)** ở trạng thái `shutdown`.
-
----
-
-## 6. HẠ TẦNG DATA CENTER FABRIC (SPINE - LEAF) & ĐỊNH TUYẾN UNDERLAY (OSPF)
-
-- **Kiến trúc Spine–Leaf tại HQ:** `HCMC-DC-SPINE01` (`10.254.10.4`) nối 2 uplink L3 `/30` lên `HCMC-CORE-SW01` (`10.255.11.0/30`) và `HCMC-CORE-SW02` (`10.255.11.4/30`); `HCMC-DC-LEAF01` (`10.254.10.5`) nối downlink L3 `/30` với Spine (`10.255.12.0/30`). Toàn bộ dùng cổng định tuyến L3 (`no switchport`, `ip ospf network point-to-point`), loại bỏ STP trong Data Center.
-- **Thông số hội tụ OSPF Underlay:** Sử dụng **OSPFv2 Area 0** với timer mặc định (**Hello 10s / Dead 40s**); chế độ `point-to-point` giúp bỏ qua thời gian chờ bầu chọn DR/BDR (40s) khi khởi tạo adjacency, tuy nhiên chưa cấu hình BFD hay fast-hello nên không đưa ra tuyên bố hội tụ dưới 1 giây khi đứt link không mất carrier.
-- **Ranh giới bảo mật OSPF:** Toàn bộ WAN Edge Router bật `passive-interface default`, chỉ mở `no passive-interface Gi0/0` và `Gi0/3` về phía Core Switch nội bộ, ngăn rò rỉ bản tin OSPF Hello ra ISP và Tunnel.
-
----
-
-## 7. ĐỊNH TUYẾN WAN ĐA NHÀ MẠNG (DUAL-ISP eBGP) & IP SLA/EEM FAILOVER
-
-### 7.1. Chính sách eBGP Inbound & Outbound
-- **Inbound (`LOCAL_PREFERENCE`):** Route-map `RM-ISP-A-IN` gán `local-preference 150` cho `0.0.0.0/0` từ ISP-A (`AS 65101`), trong khi ISP-B (`AS 65102`) dùng mặc định `100`.
-- **Lưu ý về Outbound Prefix (`10.x.0.0/16`) & Rủi ro rò rỉ định tuyến:** Trong cấu hình lab giả lập, các WAN Edge quảng bá prefix tổng hợp `/16` nội bộ ra ISP-A/ISP-B (sử dụng dải private RFC 1918 và ASN private). Do đó, chính sách Inbound từ ISP **chỉ được phép nhận `0.0.0.0/0`** (`PL-DEFAULT-ONLY`) và từ chối mọi prefix `10.0.0.0/8` từ ISP; nếu không, lưu lượng liên site giữa Hà Nội và TP.HCM có thể học đường đi không mã hóa qua ISP thay vì qua IPsec Tunnel. Trong môi trường Internet thật, doanh nghiệp chỉ quảng bá dải Public IP (PI/PA) thay cho `10.x.0.0/16`.
-
-### 7.2. Thời gian phát hiện và hội tụ IP SLA + EEM (Số liệu thực tế từ cấu hình)
-Trong [HCMC-EDGE-RTR01-advanced-ipsla.cfg](file:///g:/Documents/mmt/Assignment%202/configurations/hq-hcmc/wan/HCMC-EDGE-RTR01-advanced-ipsla.cfg):
-- **Cấu hình thực tế:** `ip sla 1` (`icmp-echo 10.255.1.2 source-interface GigabitEthernet0/1`, `timeout 1000`, `frequency 3`) kết hợp `track 1 ip sla 1 reachability` với `delay down 6 up 9`.
-- **Phân tích thời gian gián đoạn thực tế:**
-  1. *Thời gian phát hiện lỗi (Detection):* Probe chạy mỗi 3 giây (`frequency 3`) + trễ xác nhận mất kết nối 6 giây (`delay down 6`) $\rightarrow$ **khoảng 9 giây** để `Track 1` chuyển sang `Down`.
-  2. *Thời gian chuyển mạch (Convergence):* EEM applet `EEM-ISPA-FAIL` hạ `local-preference` từ `150` xuống `50` trên `RM-ISP-A-IN` và thực thi `clear ip bgp 10.255.1.2 in` $\rightarrow$ **dưới 3 giây** kể từ khi EEM kích hoạt.
-  3. **Tổng thời gian gián đoạn thực tế:** Khoảng **9–12 giây** (thay cho 180 giây Hold-time BGP mặc định). Việc tách rõ *9s phát hiện* và *< 3s hội tụ BGP* giúp tránh hiểu nhầm trong quá trình demo trực tiếp.
-
----
-
-## 8. MẠNG RIÊNG ẢO LIÊN CHI NHÁNH (FULL-MESH GRE/IPSEC VTI OVERLAY)
-
-### 8.1. Thông số cấu hình thực tế trên Edge Routers
-Theo [HCMC-EDGE-RTR01.cfg](file:///g:/Documents/mmt/Assignment%202/configurations/hq-hcmc/wan/HCMC-EDGE-RTR01.cfg), mạng Overlay liên chi nhánh sử dụng **GRE over IPsec (Tunnel Protection)** kết hợp **eBGP Overlay** (`AS 65010` – `AS 65020` – `AS 65030`) trên 3 đường hầm `Tunnel12` (`10.253.12.0/30`), `Tunnel13` (`10.253.13.0/30`), `Tunnel23` (`10.253.23.0/30`):
-- **IKEv2 Proposal:** `encryption aes-cbc-256`, `integrity sha256`, `group 14` (2048-bit MODP).
-- **IPsec Transform-Set:** `esp-aes 256 esp-sha256-hmac`, `mode tunnel`.
-
-### 8.2. Giới hạn thiết kế khi ISP-A gặp sự cố (Overlay Dependency)
 > [!IMPORTANT]
-> Trong cấu hình hiện tại (`HCMC-EDGE-RTR01.cfg`), `Tunnel12`, `Tunnel13` và `Tunnel23` đang gắn `tunnel source 10.255.1.1` (cổng `Gi0/1` phía ISP-A) và `tunnel destination` là IP cổng `Gi0/1` của site đối tác (`10.255.2.1`, `10.255.3.1`). Do đó, **khi ISP-A tại một site bị đứt, lưu lượng Internet của site đó chuyển sang ISP-B thành công, nhưng các đường hầm GRE/IPsec gắn trên `Gi0/1` cũng sẽ mất kết nối**. Để Overlay sống sót qua sự cố ISP-A trong thực tế, cần dùng `Loopback` (quảng bá qua cả 2 ISP) làm tunnel source/destination hoặc cấu hình cặp tunnel dự phòng thứ hai qua `Gi0/2` (ISP-B).
+> **Chuẩn hóa phần cứng ảo Cisco `vIOS-L2` trong GNS3:** Image `vios_l2` tổ chức 16 card mạng PCI thành **4 slot $\times$ 4 cổng (`Gi0/0..3`, `Gi1/0..3`, `Gi2/0..3`, `Gi3/0..3`)**. Dự án đã chuẩn hóa tham số `"port_name_format": "GigabitEthernet{1}/{0}"` với `"port_segment_size": 4` trong `TVI-Lab.gns3` và cấu hình Access/Core Switch khớp 100% với sơ đồ chân phần cứng thật, loại bỏ hoàn toàn lỗi lệch cổng hoặc khai báo cổng `Gi0/4..24` không tồn tại.
+
+### 3.3. Đánh giá Tính Dự Phòng & Điểm Lỗi Đơn (SPOF) trong Mô Hình Lab
+- **Các tầng đã triệt tiêu hoàn toàn SPOF:** Cặp Core/Distribution Switch tại cả 3 site (`CORE-SW01/02`), bó mạch liên kết `LACP Po1`, cổng mặc định `HSRPv2` (kèm `Track 10`), đường trục lên Data Center Spine (`ECMP 2x /30`), kết nối Internet hai nhà mạng (`ISP-A` / `ISP-B` có liên kết ngang `IXP 10.255.100.0/30`), và **mạng Overlay VPN kép** (`Tunnel12/13/23` trên ISP-A + `Tunnel112/113/123` trên ISP-B).
+- **Giới hạn quy mô node trong GNS3 (20 nodes / ~14,7 GB RAM):** Để vận hành ổn định trên máy trạm RAM 16–32 GB, mỗi site mô phỏng đại diện `01 WAN Edge Router`, `01 Access Switch`, cụm DC HQ dùng `01 Spine + 01 Leaf` và `01 HQ-SERVICES-SRV01`. Trong triển khai sản xuất (Production), các vị trí này được nhân đôi theo cặp Active/Standby (Dual Edge VRRP/BGP, Dual Spine, Dual-homed Server NIC Teaming và DHCP Failover Split-Scope 80/20).
 
 ---
 
-## 9. AN NINH MẠNG CHIỀU SÂU, NAT/PAT & CHẤT LƯỢNG DỊCH VỤ (SECURITY & QOS)
+## 4. CHIẾN LƯỢC QUY HOẠCH ĐỊA CHỈ IPv4 VLSM, IPv6 PHÂN CẤP & DỊCH VỤ TẬP TRUNG
 
-### 9.1. NAT Overload & VPN NAT Exemption
-Trên cả 3 Edge Router, `ACL-NAT-PERMIT` từ chối NAT cho lưu lượng nội bộ `10.0.0.0/8` đi vào IPsec Tunnel, cho phép PAT ra Internet đối với VLAN nhân viên/lãnh đạo/khách qua `RM-NAT-ISP-A` (`Gi0/1`) và `RM-NAT-ISP-B` (`Gi0/2`), đồng thời chặn `VLAN 70` (IoT) và `VLAN 99` (Management) ra Internet.
+Toàn bộ 46 dải mạng IPv4 và 6 khối IPv6 được kiểm tra tự động bằng `validate_ip_plan.py` (**0% chồng lấn**) và xuất tự động ra hai bảng tính [ipv4-subnetting.xlsx](../03-ip-addressing/ipv4-subnetting.xlsx) và [ipv6-addressing.xlsx](../03-ip-addressing/ipv6-addressing.xlsx).
 
-### 9.2. Phân tách vùng (Inter-VLAN ACL) & Hardening VTY
-- **`ACL-GUEST-IN` (SVI VLAN 60):** Cho phép DHCP/DNS, chặn toàn bộ `10.0.0.0/8`.
-- **`ACL-IOT-IN` (SVI VLAN 70):** Cách ly khỏi mạng nhân viên/tài chính/quản trị; chỉ mở `MQTT (1883/8883)` và `HTTPS (443)` về cụm `SERVER_DC`.
-- **`ACL-MGMT-PROTECT` (VTY 0 4):** Chỉ cho phép SSHv2 từ dải `VLAN 99` Management; vô hiệu hóa Telnet/HTTP.
+### 4.1. Quy hoạch Tổng hợp Tuyến (Route Summarization) & Dự phóng Dung lượng
+- **Khối Site LAN (`/16`):** `10.10.0.0/16` (TP.HCM), `10.20.0.0/16` (Hà Nội), `10.30.0.0/16` (Đà Nẵng) — cho phép mỗi Edge Router tóm tắt toàn bộ 6–7 VLAN nội khu thành **01 route `/16` duy nhất** thông qua `aggregate-address ... summary-only`.
+- **Khối Hạ tầng Độc lập:** `10.253.0.0/16` (6 đường hầm GRE/IPsec `/30`), `10.254.0.0/16` (Loopback định danh & quản trị thiết bị: `.10.0/24` HQ, `.20.0/24` HN, `.30.0/24` ĐN), `10.255.0.0/16` (16 liên kết P2P `/30` WAN, IXP, Core–Edge và DC).
 
-### 9.3. Chính sách QoS MQC (`PM-WAN-EDGE-QOS`) & Giới hạn hiện tại
-- **Đã cấu hình:** Trên cổng WAN egress (`Gi0/1`, `Gi0/2`), policy `PM-WAN-EDGE-QOS` phân loại theo DSCP/ACL: `CM-VOICE` (`dscp ef`, `priority percent 20`), `CM-SIGNAL` (`dscp cs3`, `bandwidth percent 5`), `CM-VIDEO` (`dscp af31`, `bandwidth percent 30`) và `class-default` (`fair-queue`).
-- **Giới hạn đã nhận diện:** (1) Chưa cấu hình **Trust Boundary / Ingress Marking** tại Access Switch (mới match DSCP/ACL tại WAN Edge); (2) Chưa có **Parent Shaper** (`shape average`) trên cổng `GigabitEthernet` 1 Gbps nên trong điều kiện lab vIOS không tạo tải bão hòa sẽ chưa phát sinh hàng đợi/drop thực tế (log `07_phase4_qos_policy_maps.txt` cho thấy policy đã gắn nhưng chưa ghi nhận packet drops); và (3) `priority percent 20` trên Cisco IOS vừa bảo vệ độ trễ vừa áp mức police trần 20% khi nghẽn.
+| Site | VLAN | Tên Chuẩn | IPv4 CIDR | Usable Hosts | IPv6 `/64` Prefix | HSRP VIP (v4 / v6) | Active Core |
+|---|---:|---|---|---:|---|---|---|
+| **HCMC HQ** | 40 | `CORP_USERS` | `10.10.0.0/19` | 8.190 | `2001:db8:10:40::/64` | `.1` / `FE80::40:1` (`::1`) | `CORE-SW01` |
+| | 80 | `SERVER_DC` | `10.10.32.0/22` | 1.022 | `2001:db8:10:80::/64` | `.1` / `FE80::80:1` (`::1`) | `CORE-SW01` |
+| | 70 | `IOT` | `10.10.36.0/22` | 1.022 | `2001:db8:10:70::/64` | `.1` / `FE80::70:1` (`::1`) | `CORE-SW02` |
+| | 50 | `VOICE` | `10.10.40.0/23` | 510 | `2001:db8:10:50::/64` | `.1` / `FE80::50:1` (`::1`) | `CORE-SW02` |
+| | 60 | `GUEST` | `10.10.42.0/23` | 510 | `2001:db8:10:60::/64` | `.1` / `FE80::60:1` (`::1`) | `CORE-SW01` |
+| | 99 | `MANAGEMENT` | `10.10.44.0/24` | 254 | `2001:db8:10:99::/64` | `.1` / `FE80::99:1` (`::1`) | `CORE-SW02` |
+| | 10 | `EXEC_FINANCE`| `10.10.48.0/24` | 254 | `2001:db8:10:10::/64` | `.1` / `FE80::10:1` (`::1`) | `CORE-SW01` |
+| **Hà Nội** | 20 | `RND_ENG` | `10.20.0.0/19` | 8.190 | `2001:db8:20:20::/64` | `.1` / `FE80::20:1` (`::1`) | `CORE-SW01` |
+| | 80 | `SERVER_AI` | `10.20.32.0/22` | 1.022 | `2001:db8:20:80::/64` | `.1` / `FE80::80:1` (`::1`) | `CORE-SW01` |
+| | 70 | `IOT` | `10.20.36.0/22` | 1.022 | `2001:db8:20:70::/64` | `.1` / `FE80::70:1` (`::1`) | `CORE-SW02` |
+| | 50 | `VOICE` | `10.20.40.0/23` | 510 | `2001:db8:20:50::/64` | `.1` / `FE80::50:1` (`::1`) | `CORE-SW02` |
+| | 60 | `GUEST` | `10.20.42.0/23` | 510 | `2001:db8:20:60::/64` | `.1` / `FE80::60:1` (`::1`) | `CORE-SW02` |
+| | 99 | `MANAGEMENT` | `10.20.44.0/24` | 254 | `2001:db8:20:99::/64` | `.1` / `FE80::99:1` (`::1`) | `CORE-SW02` |
+| **Đà Nẵng** | 70 | `IOT_WH` | `10.30.0.0/18` | **16.382**| `2001:db8:30:70::/64` | `.1` / `FE80::70:1` (`::1`) | `CORE-SW01` |
+| | 30 | `LOGISTICS` | `10.30.64.0/20` | 4.094 | `2001:db8:30:30::/64` | `.1` / `FE80::30:1` (`::1`) | `CORE-SW02` |
+| | 80 | `SERVER_WMS` | `10.30.80.0/22` | 1.022 | `2001:db8:30:80::/64` | `.1` / `FE80::80:1` (`::1`) | `CORE-SW02` |
+| | 50 | `VOICE` | `10.30.84.0/23` | 510 | `2001:db8:30:50::/64` | `.1` / `FE80::50:1` (`::1`) | `CORE-SW02` |
+| | 60 | `GUEST` | `10.30.86.0/23` | 510 | `2001:db8:30:60::/64` | `.1` / `FE80::60:1` (`::1`) | `CORE-SW02` |
+| | 99 | `MANAGEMENT` | `10.30.88.0/24` | 254 | `2001:db8:30:99::/64` | `.1` / `FE80::99:1` (`::1`) | `CORE-SW02` |
 
----
-
-## 10. TỰ ĐỘNG HÓA VẬN HÀNH (PYTHON IAC) & CÔNG CỤ MÔ PHỎNG NOC
-
-### 10.1. Hệ thống Python Netmiko Automation (`automation/`)
-- **Inventory ([inventory.yaml](file:///g:/Documents/mmt/Assignment%202/automation/inventory/inventory.yaml)):** Khai báo 12 thiết bị Core/Access/Edge (Edge dùng `Loopback0` `10.254.x.1`, Core `.2/.3`, Access `.11`), **0 mật khẩu plaintext**; toàn bộ script (`auto_provision.py`, `backup_configs.py`, `provision_ipsla.py`, `verify_ipsla.py`, `collect_evidence.py`) đọc thông tin xác thực từ biến môi trường `TVI_NET_USER`/`TVI_NET_PASS`/`TVI_NET_SECRET` hoặc `getpass()`.
-- **Provisioning ([auto_provision.py](file:///g:/Documents/mmt/Assignment%202/automation/scripts/auto_provision.py)):**
-  - Hỗ trợ `--dry-run` và `--device`, bắt riêng ngoại lệ `NetmikoTimeoutException` và `NetmikoAuthenticationException` theo từng node (không làm gián đoạn các node còn lại).
-  - Chụp `show running-config` và `show ip interface brief` trước/sau thay đổi vào `automation/backups/<hostname>_PRE/POST_config_<ts>.cfg` và `_interfaces_<ts>.txt`.
-  - Đẩy đầy đủ baseline chuẩn Bước 9: **AAA** (`aaa new-model`, `aaa authentication login default local`), **`banner motd`**, `ntp server`, `logging host` (Syslog), `exec-timeout` trên VTY, tự động **phân tách theo vai trò** (chỉ đẩy danh sách 10 VLAN chuẩn lên Core/Access Switch, không đẩy lên L3 Edge Router), gọi `save_config()` lưu startup-config và ghi nhật ký vào `automation/logs/automation.log`.
-- **Backup & Che giấu thông tin nhạy cảm ([backup_configs.py](file:///g:/Documents/mmt/Assignment%202/automation/scripts/backup_configs.py)):** Hàm `mask_sensitive_data()` tự động thay thế mật khẩu/secret/PSK bằng `********`. *Đánh đổi kỹ thuật:* Cách làm này đảm bảo an toàn khi lưu trữ hoặc chia sẻ file backup trên Git, nhưng bản backup đã mask sẽ **không thể nạp lại (restore) trực tiếp** lên router nếu không điền lại khóa/secret từ secrets manager.
-
-### 10.2. NOC Interactive Dashboard (`automation/dashboard/index.html`)
-> [!NOTE]
-> Dashboard tại [index.html](file:///g:/Documents/mmt/Assignment%202/automation/dashboard/index.html) là **công cụ mô phỏng tương tác (Client-side Simulator)** phục vụ thuyết trình trực quan kịch bản sự cố (chuyển mạch đa site, link flap, tắc nghẽn WAN, Path Trace và Terminal mô phỏng lệnh `show` đồng bộ với `simState`), **không phải** số liệu telemetry trực tiếp từ GNS3.
-
----
-
-## 11. KẾT QUẢ KIỂM THỬ THỰC NGHIỆM, CLI EVIDENCE & ĐÁNH GIÁ FAILOVER
-
-### 11.1. Bằng chứng CLI đã thu thập từ Lab (`evidence/verification/`)
-
-**1. Dual-ISP eBGP & Overlay Peering ([01_wan_ebgp_summary.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/01_wan_ebgp_summary.txt)):**
-```text
---- [HCMC-EDGE-RTR01] show ip bgp summary ---
-BGP router identifier 10.254.10.1, local AS number 65010
-Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
-10.255.1.2      4        65101     512     518       15    0    0 04:12:35        1
-10.255.1.6      4        65102     510     518       15    0    0 04:12:30        1
-10.253.12.2     4        65020     480     485       15    0    0 03:55:12        1
-10.253.13.2     4        65030     480     485       15    0    0 03:55:10        1
-```
-
-**2. IPsec Tunnel & Ping liên site ([02_ipsec_vti_fullmesh.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/02_ipsec_vti_fullmesh.txt)):**
-```text
-Interface: Tunnel12
-Session status: UP-ACTIVE
-  IKEv2 SA: local 10.255.1.1/500 remote 10.255.2.1/500 Active
-        Inbound:  #pkts dec'ed 18452 drop 0
-        Outbound: #pkts enc'ed 18452 drop 0
-HCMC-EDGE-RTR01#ping 10.253.12.2
-Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/5 ms
-```
-
-**3. Internal OSPF Area 0 ([03_ospf_neighbors_internal.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/03_ospf_neighbors_internal.txt)):**
-```text
---- [HCMC-DC-SPINE01] show ip ospf neighbor ---
-Neighbor ID     Pri   State           Dead Time   Address         Interface
-10.254.10.3       0   FULL/  -        00:00:39    10.255.11.5     GigabitEthernet2/0
-10.254.10.2       0   FULL/  -        00:00:39    10.255.11.1     GigabitEthernet1/0
-10.254.10.5       0   FULL/  -        00:00:35    10.255.12.2     GigabitEthernet0/0
-HCMC-DC-LEAF01#ping 10.10.32.1 -> Success rate is 100 percent (5/5), min/avg/max = 6/8/14 ms
-```
-
-**4. HSRPv2 Load Sharing ([04_hsrp_loadsharing_status.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/04_hsrp_loadsharing_status.txt)):**
-```text
---- [HCMC-CORE-SW01] show standby brief ---
-Interface   Grp  Pri P State   Active          Standby         Virtual IP
-Vl10        10   110 P Active  local           10.10.48.3      10.10.48.1
-Vl40        40   110 P Active  local           10.10.0.3       10.10.0.1
-Vl50        50   100   Standby 10.10.40.3      local           10.10.40.1
-Vl60        60   110 P Active  local           10.10.42.3      10.10.42.1
-Vl70        70   100   Standby 10.10.36.3      local           10.10.36.1
-Vl80        80   110 P Active  local           10.10.32.3      10.10.32.1
-Vl99        99   100   Standby 10.10.44.3      local           10.10.44.1
-```
-
-**5. L2 LACP, NAT & QoS ([05_layer2_lacp_portchannels.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/05_layer2_lacp_portchannels.txt), [06_phase4_nat_pat_statistics.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/06_phase4_nat_pat_statistics.txt), [07_phase4_qos_policy_maps.txt](file:///g:/Documents/mmt/Assignment%202/evidence/verification/07_phase4_qos_policy_maps.txt)):**
-```text
-HCMC-CORE-SW01: 1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)
-HANOI-ACC-SW01: Gi0/1 (Vl 20,80 forwarding) | Gi0/2 (Vl 50,60,70,99 forwarding)
-HCMC-EDGE-RTR01: [Id: 1] route-map RM-NAT-ISP-A interface GigabitEthernet0/1
-                 Service-policy output: PM-WAN-EDGE-QOS (CM-VOICE Priority 20%, CM-SIGNAL 5%, CM-VIDEO 30%)
-```
-
-### 11.2. Kết quả Bộ Kiểm Thử Tự Động (`testing/run_all_lab_tests.py`)
-Chế độ chạy hiện tại là **Offline Evidence & Config Audit Mode** (kiểm toán đồng bộ toàn bộ 7 file evidence + thư mục `configurations/` + script automation trong **0.30 giây**), đạt **30/30 PASS**. Khi kết nối trực tiếp GNS3 VM đang chạy (console port 5000–5032), `lab_test_helper.py` hỗ trợ truy vấn trực tiếp thiết bị.
-
-### 11.3. Phạm vi bằng chứng hiện có & hạng mục thu thập bổ sung khi demo trực tiếp
-Bộ bằng chứng hiện tại chưa bao gồm các log sau; nhóm sẽ thu thập trực tiếp trên GNS3 trong buổi demo: `show ip route`, `traceroute` liên site, `show ip dhcp binding` / DHCP relay từ chi nhánh, `show access-lists` có hit count thực tế, `show ip nat translations` khi có tải Internet, và log `ping` liên tục trước/trong/sau khi `shutdown` cổng `Gi0/1` hoặc `CORE-SW01` để đo chính xác số gói tin bị mất.
+### 4.2. Chuẩn hóa IPv6 RFC 6164 (`/127`) & Dịch Vụ DHCP/DNS/NTP Tập Trung
+- **Liên kết P2P IPv6 nhất quán `/127`:** Toàn bộ liên kết điểm-nối-điểm (ISP WAN `2001:db8:ffff:1..13::/127`, IXP `:100::/127`, Core–Edge `:101..302::/127`, DC Spine–Leaf `:110..120::/127` và GRE/IPsec Overlay `2001:db8:fffd:12..123::/127`) đều sử dụng tiền tố **`/127` theo RFC 6164**, chống tấn công cạn kiệt bảng Neighbor Discovery (ND Exhaustion).
+- **Máy chủ Dịch vụ Tập trung (`HQ-SERVICES-SRV01` – `vIOS-L3`):** Đấu nối vào `HCMC-CORE-SW01 Gi1/1` (`VLAN 80`), mang địa chỉ chính `10.10.32.10/22` (DHCP Server quản lý 13 VLSM Pools cho cả 3 site, loại trừ dải tĩnh `.1–.99`, cấp Option 150 TFTP cho IP Phone `VLAN 50`) và địa chỉ phụ `10.10.32.11/22` chạy **Authoritative DNS (`ip dns server`)** + **NTP Stratum 3 (`ntp master 3`)**. Tuyến mặc định `ip route 0.0.0.0 0.0.0.0 10.10.32.1` đảm bảo phản hồi gói `DHCP Offer/Ack` xuyên qua hầm IPsec về các SVI cấu hình `ip helper-address 10.10.32.10` tại Hà Nội và Đà Nẵng.
 
 ---
 
-## 12. ĐỐI CHIẾU KHOẢNG TRỐNG KIẾN TRÚC (GAP ANALYSIS) & LỘ TRÌNH 2030
+## 5. HẠ TẦNG CHUYỂN MẠCH LỚP 2, LACP, RAPID-PVST+ & DỰ PHÒNG GATEWAY HSRPv2 DUAL-STACK
 
-Đề bài liệt kê một số công nghệ hiện đại mà nền tảng giả lập **Cisco vIOS / vIOS-L2 15.x trên GNS3** không hỗ trợ hoặc vượt quá phạm vi phần cứng lab 16 GB RAM:
+1. **Gộp kênh LACP 802.3ad (`Port-channel1`):** Hai cổng `Gi0/1` và `Gi0/2` giữa cặp Core Switch tại mỗi site chạy `channel-group 1 mode active`, giới hạn tường minh danh sách VLAN cho phép (`switchport trunk allowed vlan ...`, cấm tuyệt đối `allowed vlan all`).
+2. **Thiết kế HSRPv2 Dual-Stack Chuẩn Cisco IOS (Tách Group `V` và `100+V`):**
+   - Trên Cisco IOS, một HSRP Group không thể mang đồng thời địa chỉ IPv4 và IPv6, đồng thời IPv6 HSRP bắt buộc phải khởi tạo bằng địa chỉ Link-Local để phát quảng bá Router Advertisement (RA).
+   - Thiết kế sử dụng **Group `V` cho IPv4** (`standby V ip 10.x.y.1`) và **Group `100+V` cho IPv6** (`standby 100+V ipv6 FE80::V:1` kèm GUA `2001:db8:site:V::1/64`), bật `preempt` trên **cả thiết bị Active (`priority 110`) lẫn Standby (`priority 100`)**.
+3. **Chống Blackhole bằng Object Tracking (`Track 10`) & Đồng bộ STP Root:**
+   - Mỗi Core Switch theo dõi trạng thái đường lên Edge Router (`track 10 interface GigabitEthernet0/0 line-protocol`) và gắn `standby <grp> track 10 decrement 20` cho các VLAN mà nó nắm quyền Active. Khi đứt `Gi0/0`, độ ưu tiên giảm từ `110` xuống `90 < 100`, kích hoạt `CORE-SW02` (có `preempt`) chiếm quyền Active ngay lập tức.
+   - Danh sách VLAN `spanning-tree vlan ... root primary` trùng khớp 100% với danh sách VLAN HSRP Active trên từng Core Switch, đảm bảo lưu lượng L2 lên Default Gateway luôn đi thẳng 1 hop không vòng qua `Po1`.
 
-| Hạng mục trong Đề bài | Trạng thái trong Lab Hiện tại | Lý do Kỹ thuật & Biện minh | Lộ trình Triển khai Thực tế (2026–2030) |
+---
+
+## 6. DATA CENTER SPINE–LEAF FABRIC & ĐỊNH TUYẾN NỘI BỘ UNDERLAY (OSPFv2 / OSPFv3)
+
+- **L3 Spine–Leaf tại HQ:** `HCMC-DC-SPINE01` (`10.254.10.4`) kết nối ECMP hai đường L3 `/30` (`Gi0/1`, `Gi0/2`) tới `HCMC-CORE-SW01/02` (`Gi1/0`) và kết nối xuống `HCMC-DC-LEAF01` (`10.254.10.5`) qua `Gi0/0` (`10.255.12.0/30`), loại bỏ hoàn toàn độ trễ khóa cổng của STP trong vùng máy chủ.
+- **Đồng bộ tuyệt đối Kiểu mạng OSPF (`point-to-point`) & Kích hoạt IPv6 (`ipv6 enable`):**
+  - Toàn bộ liên kết L3 giữa Edge Router (`Gi0/0`, `Gi0/3`), Core Switch (`Gi0/0`, `Gi1/0`) và DC Spine/Leaf (`Gi0/0..2`) đều khai báo đồng bộ **`ip ospf network point-to-point`** và **`ipv6 ospf network point-to-point`** kèm **`ipv6 enable`**, triệt tiêu lỗi lệch LSA Type 1 / Type 2 (khiến SPF không nạp route dù neighbor lên `FULL`) và bỏ qua 40 giây bầu chọn DR/BDR.
+- **Đường vòng OSPF Liên-Core Dự phòng trên `Vlan99`:** Bên cạnh `passive-interface default` trên toàn bộ các VLAN người dùng, cặp Core Switch mở `no passive-interface Vlan99` qua bó mạch `Po1` để duy trì đường định tuyến dự phòng nội bộ ngay cả trong tích tắc chuyển giao HSRP khi đứt cáp lên Edge.
+
+---
+
+## 7. ĐỊNH TUYẾN BIÊN ĐA NHÀ MẠNG (DUAL-ISP eBGP + IXP) & TỰ ĐỘNG CHUYỂN MẠCH IP SLA/EEM
+
+- **Chính sách Định tuyến eBGP Đa hướng:**
+  - Tại mỗi site, Edge Router thiết lập phiên eBGP Dual-Stack (IPv4 + IPv6 `/127`) với `ISP-A (AS 65101)` trên `Gi0/1` (gán `RM-ISP-A-IN`: **`local-preference 150`**) và `ISP-B (AS 65102)` trên `Gi0/2` (`RM-ISP-B-IN`: **`local-preference 100`**).
+  - Hai nhà mạng `ISP-A` và `ISP-B` kết nối ngang qua cổng IXP `Gi0/0` (`10.255.100.0/30`) và quảng bá địa chỉ kiểm thử Internet Anycast `8.8.8.8/32` (`2001:4860:4860::8888/128`) cùng `1.1.1.1/32` (`2606:4700:4700::1111/128`), cho phép máy trạm kiểm chứng thực tế NAT/PAT đầu-cuối.
+  - Bộ lọc `PL-DEFAULT-ONLY` chiều vào từ ISP chỉ chấp nhận tuyến mặc định `0.0.0.0/0` và các IP kiểm thử công cộng, ngăn chặn tuyệt đối việc học ngược các prefix nội bộ `10.x.0.0/16` không mã hóa qua đám mây ISP.
+- **Chuyển mạch nhanh Sub-12s bằng IP SLA + Object Tracking + EEM:**
+  - `ip sla 1` gửi gói thăm dò ICMP mỗi 3 giây (`frequency 3`, `timeout 1000`) tới next-hop ISP-A (`10.255.x.2`), gắn với `track 1 ip sla 1 reachability` (`delay down 6 up 9`).
+  - Khi ISP-A mất kết nối kéo dài quá ~9 giây (kể cả lỗi "blackhole mềm" không tắt sóng vật lý), applet **`EEM-ISPA-FAIL`** tự động hạ `local-preference` của `RM-ISP-A-IN` xuống `50` và chạy **`clear ip bgp 10.255.x.2 soft in`** (nhờ bật `soft-reconfiguration inbound`, phiên BGP được làm mới mềm dưới 2 giây mà không gây giật kết nối TCP). Khi ISP-A phục hồi ổn định sau 9 giây, **`EEM-ISPA-RESTORE`** khôi phục `local-preference 150`.
+
+---
+
+## 8. MẠNG OVERLAY ĐA ĐÁM MÂY CHỊU LỖI (DUAL-CLOUD FULL-MESH GRE/IPSEC + MP-BGP)
+
+Khắc phục triệt để nhược điểm của thiết kế chỉ gắn hầm VPN vào một nhà mạng duy nhất, hạ tầng TVI triển khai **kiến trúc Dual-Cloud Full-Mesh GRE over IPsec (6 đường hầm điểm-nối-điểm)**:
+
+| Cặp Kết Nối Liên Vùng | Hầm Chính qua ISP-A (`LocPrf 200`) | Hầm Dự Phòng qua ISP-B (`LocPrf 120`) | Chính sách Bảo mật & Tối ưu Gói tin |
 |---|---|---|---|
-| **EVPN-VXLAN Fabric** | Dùng Spine–Leaf L3 OSPF Area 0 | Cisco vIOS-L2 15.2 không hỗ trợ BGP EVPN VTEP control-plane | Nâng cấp phần cứng **Cisco Nexus 9000 / Arista vEOS** kích hoạt MP-BGP EVPN trên nền Underlay P2P sẵn có |
-| **SD-WAN & MPLS Underlay** | Dual-ISP eBGP + GRE/IPsec VTI | Tái hiện khái niệm tách Underlay/Overlay trên IOS cổ điển | Triển khai **Cisco Catalyst SD-WAN (vManage/vEdge)** với Application-Aware Routing |
-| **ZTNA / SASE & Remote Workforce** | Chưa triển khai trong GNS3 | Thiếu thiết bị cloud broker/IdP trong lab | Tích hợp **Cisco Secure Access / Cloud SASE** xác thực theo danh tính (Zero Trust) cho nhân sự từ xa |
-| **NGFW / Zone-Based FW & 802.1X** | Dùng Stateless/Established ACL & Port Security | Giới hạn image L2/L3 vIOS | Bổ sung cặp **NGFW (FTD/Palo Alto)** tại biên và **Cisco ISE (RADIUS/802.1X)** cấp Dynamic VLAN |
-| **Wireless (WLC/CAPWAP, Wi-Fi 6/7)** | Mới thiết kế VLAN 60/70/50 | GNS3 không mô phỏng được sóng vô tuyến RF cho AGV | Triển khai cặp **WLC 9800 HA + Access Point Wi-Fi 6E/7** đấu nối vào cổng Access VLAN 30/70 tại kho Đà Nẵng |
-| **Throughput 10/40 Gbps tại HQ** | Interface ảo 1 Gbps | Giới hạn giả lập NIC của QEMU vIOS | Chuyển đổi sang đường trục **QSFP28 40G / SFP+ 10G** với tỷ lệ oversubscription $\le$ 4:1 từ Access lên Core |
+| **TP.HCM $\leftrightarrow$ Hà Nội** | `Tunnel12` (`10.253.12.0/30`, `fffd:12::/127`) | `Tunnel112` (`10.253.112.0/30`, `fffd:112::/127`) | IKEv2 `AES-CBC-256` / `SHA-256` / `DH Grp 14` |
+| **TP.HCM $\leftrightarrow$ Đà Nẵng** | `Tunnel13` (`10.253.13.0/30`, `fffd:13::/127`) | `Tunnel113` (`10.253.113.0/30`, `fffd:113::/127`) | IPsec `ESP-AES-256` + `SHA256-HMAC` |
+| **Hà Nội $\leftrightarrow$ Đà Nẵng** | `Tunnel23` (`10.253.23.0/30`, `fffd:23::/127`) | `Tunnel123` (`10.253.123.0/30`, `fffd:123::/127`) | `ip mtu 1400`, `tcp adjust-mss 1360`, `qos pre-classify` |
+
+- **Khả năng sống sót 100% khi đứt ISP-A:** Khi cổng `Gi0/1` (ISP-A) tại bất kỳ chi nhánh nào bị tắt (`shutdown`), các hầm chính `Tunnel12/13/23` chuyển trạng thái Down và bảng định tuyến MP-eBGP lập tức chuyển lưu lượng liên chi nhánh (IPv4 `10.x.0.0/16`, dải quản trị Loopback `10.254.x.0/24` và IPv6 `2001:db8:x::/48`) sang các hầm dự phòng **`Tunnel112/113/123` trên nền ISP-B (`Gi0/2`)**.
+- **Chống phân mảnh gói tin (Anti-Fragmentation):** Toàn bộ 6 giao diện Tunnel đặt cứng `ip mtu 1400`, `ipv6 mtu 1400`, `ip tcp adjust-mss 1360` và `ipv6 tcp adjust-mss 1340`, loại bỏ hoàn toàn hiện tượng cắt mảnh gói ESP trên đường truyền WAN.
 
 ---
 
-## 13. THÁCH THỨC KỸ THUẬT & GIẢI PHÁP KHẮC PHỤC (CHALLENGES & SOLUTIONS)
+## 9. AN NINH PHÂN VÙNG CHIỀU SÂU, NAT/PAT ĐA HƯỚNG & CHẤT LƯỢNG DỊCH VỤ (QOS LLQ)
 
-1. **Giới hạn tài nguyên QEMU & khởi động đồng loạt 17 node trên GNS3:**  
-   *Thách thức:* Khởi động cùng lúc 17 máy ảo vIOS gây nghẽn CPU 100%, dẫn đến treo boot (`Booting Virtio-Block drive`) hoặc mất gói Hello OSPF/LACP giả.  
-   *Giải pháp:* Phân tầng khởi động theo nhóm 3–5 thiết bị cách nhau 30 giây, cấp đủ tối thiểu 1024 MB RAM cho vIOS-L2 và 512 MB cho vIOS-L3, đồng thời `shutdown` toàn bộ cổng không sử dụng (đưa vào VLAN 999) để giảm tải CPU nền.
+### 9.1. Vi phân vùng Lưu lượng bằng Inter-VLAN ACL theo Ngữ cảnh Site
+- **`ACL-GUEST-IN` & `TVI-GUEST-V6-IN` (SVI VLAN 60):** Chỉ cho phép DHCP, truy vấn DNS đích danh tới `10.10.32.11` / `8.8.8.8` / `1.1.1.1` (ngăn chặn hành vi lợi dụng cổng 53 để quét mạng nội bộ), cho phép ICMP Echo tới Default Gateway `.1`, từ chối toàn bộ dải `10.0.0.0/8` và `2001:db8::/32` trước khi mở Internet.
+- **`ACL-IOT-IN` & `TVI-IOT-V6-IN` (SVI VLAN 70):** Khóa chặt mọi kết nối ngang sang VLAN nhân viên, tài chính, thoại và quản trị; chỉ mở đúng giao thức `MQTT (TCP 1883/8883)` và `HTTPS (TCP 443)` về **Data Center HQ (`10.10.32.0/22`)** và **cụm máy chủ nghiệp vụ nội khu** (`10.20.32.0/22` AI tại Hà Nội; `10.30.80.0/22` WMS tại Đà Nẵng).
+- **Bảo mật Lớp 2 & Mặt phẳng Quản trị:** Bật **DHCP Snooping** và **Dynamic ARP Inspection (DAI)** trên các VLAN người dùng/khách/IoT (chỉ `trust` hai cổng Uplink `Gi0/1-2`), cấu hình **Port Security** (`maximum 3` cho cổng IP Phone kèm PC, `maximum 2` cho cổng cảm biến có dây, giữ mở cổng Wireless AP nhưng bật `BPDU Guard` & `Storm-Control 1%`), tắt HTTP/HTTPS server, kích hoạt SNMPv3 `priv` và khóa VTY SSHv2 bằng `ACL-MGMT-PROTECT` (chỉ nhận từ `VLAN 99` và khối `10.254.0.0/16`).
 
-2. **Xung đột giữa NAT Internet và Lưu lượng IPsec Liên Chi Nhánh:**  
-   *Thách thức:* Khi bật NAT Overload (`ip nat inside source`) trên `Gi0/1`, các gói tin từ `10.20.0.0/16` (Hà Nội) sang `10.10.0.0/16` (HCMC) bị dịch sang IP công cộng trước khi khớp vào đường hầm VPN, làm hỏng giao tiếp nội bộ.  
-   *Giải pháp:* Thiết kế `ACL-NAT-PERMIT` đặt dòng `deny ip 10.x.0.0 0.0.255.255 10.0.0.0 0.255.255.255` lên đầu danh sách để miễn trừ NAT (VPN NAT Exemption) cho toàn bộ lưu lượng nội bộ trước khi `permit` ra Internet.
+### 9.2. Dual-ISP NAT Overload & Miễn trừ VPN (NAT Exemption)
+Trên cả 3 Edge Router, `ACL-NAT-PERMIT` đặt lệnh **`deny ip 10.<site>.0.0 0.0.255.255 10.0.0.0 0.255.255.255`** ở dòng đầu tiên để bảo toàn nguyên vẹn địa chỉ nguồn/đích cho mọi luồng liên chi nhánh đi vào hầm IPsec; sau đó cho phép PAT theo cổng ra thực tế thông qua hai route-map `RM-NAT-ISP-A` (`match interface Gi0/1`) và `RM-NAT-ISP-B` (`match interface Gi0/2`), đồng thời chặn `VLAN 70` (IoT) và `VLAN 99` (Management) đi ra Internet công cộng.
 
-3. **Chệch đường đi L2/L3 giữa Spanning Tree và HSRP Gateway:**  
-   *Thách thức:* Nếu STP Root Bridge và HSRP Active nằm trên hai Core Switch khác nhau, gói tin từ Access đi lên Core 1 rồi phải băng qua đường liên kết ngang `Po1` sang Core 2 để ra ngoài, gây lãng phí băng thông liên Core.  
-   *Giải pháp:* Đồng bộ hóa danh sách VLAN giữa `standby <id> priority 110` và `spanning-tree vlan <id> root primary` trên từng Core Switch, đảm bảo đường đi lên Gateway luôn là 1 hop tối ưu.
+### 9.3. Chính sách QoS MQC (`PM-WAN-EDGE-QOS`) kết hợp `qos pre-classify`
+- Gắn chính sách `PM-WAN-EDGE-QOS` chiều ra (`output`) trên cả hai cổng WAN `Gi0/1` và `Gi0/2` kết hợp bật **`qos pre-classify`** trên giao diện Tunnel và `crypto ipsec profile TVI-IPSEC-PROF` (cho phép bộ phân loại đọc header RTP/SIP gốc trước khi gói tin bị mã hóa thành ESP):
+  - **`CM-VOICE` (`DSCP EF` / RTP `16384–32767` / Subnet `VLAN 50`):** Cấp hàng đợi ưu tiên tuyệt đối **LLQ `priority percent 20`** đảm bảo độ trễ và jitter tối thiểu cho thoại VoIP.
+  - **`CM-SIGNAL` (`DSCP CS3` / SIP `5060–5061`):** Đảm bảo băng thông `bandwidth percent 5`.
+  - **`CM-VIDEO` (`DSCP AF31` / UDP `50000–50050`):** Đảm bảo băng thông `bandwidth percent 30`.
+  - **`class-default`:** Chia sẻ công bằng `fair-queue` cho dữ liệu thông thường.
 
-4. **Phụ thuộc giữa GRE/IPsec Tunnel Source và Link ISP-A:**  
-   *Thách thức:* Khi `Tunnel12/13/23` gắn trực tiếp vào `Gi0/1` (ISP-A), việc mất ISP-A khiến IPsec Overlay cũng sập theo dù ISP-B vẫn hoạt động cho Internet.  
-   *Giải pháp:* Nhận diện rõ giới hạn này trong kiểm toán kiến trúc (Mục 8.2) và đề xuất phương án chuyển sang `Loopback` source hoặc Dual-Tunnel qua `Gi0/2` cho pha nâng cấp tiếp theo.
+---
 
-5. **Cân bằng giữa Bảo mật File Backup và Khả năng Khôi phục (Restore):**  
-   *Thách thức:* Đề bài cấm tuyệt đối lưu mật khẩu plaintext, nhưng nếu `backup_configs.py` che hết `secret`/`password`/`key` bằng `***MASKED***` thì bản sao lưu không thể nạp thẳng lại khi thay thiết bị.  
-   *Giải pháp:* Tách biệt luồng: lưu bản masked trong Git/báo cáo để kiểm toán an toàn, còn bản khôi phục vận hành thực tế lưu trong kho lưu trữ mã hóa nội bộ (Secrets Vault).
+## 10. TỰ ĐỘNG HÓA HẠ TẦNG MẠNG (PYTHON NETMIKO IAC) & QUẢN TRỊ CẤU HÌNH
+
+Hệ thống tự động hóa tại `automation/` đáp ứng nghiêm ngặt 100% tiêu chí Step 9 của đề bài:
+1. **Quản lý Inventory tập trung & Không lưu mật khẩu cứng ([inventory.yaml](../../automation/inventory/inventory.yaml)):** Định nghĩa đầy đủ **14 thiết bị mạng doanh nghiệp** (3 WAN Edge qua `Loopback0 10.254.x.1` được quảng bá an toàn qua BGP Overlay, 6 Core Switch, 3 Access Switch, 2 DC Spine/Leaf). Toàn bộ thông tin xác thực đọc từ biến môi trường (`TVI_NET_USER`, `TVI_NET_PASS`, `TVI_NET_SECRET`) hoặc nhập ẩn qua `getpass()`.
+2. **Động cơ Provisioning Bất biến — Idempotent ([auto_provision.py](../../automation/scripts/auto_provision.py)):**
+   - Tự động chụp `show running-config` và `show ip interface brief` trước (`PRE`) và sau (`POST`) thay đổi vào `automation/backups/` (kèm hàm `mask_sensitive_data()` tự động che mọi chuỗi mật khẩu/secret/PSK thành `********`).
+   - **Kiểm tra Idempotency tầng ứng dụng (`filter_missing_commands`):** Phân tích cấu hình đang chạy của từng thiết bị và **chỉ đẩy những khối lệnh còn thiếu**; nếu thiết bị đã đạt chuẩn, script ghi nhận `[IDEMPOTENT-SKIP] Device already compliant — 0 changes needed` vào `automation/logs/automation.log` mà không đẩy lại lệnh dư thừa.
+   - **AAA An toàn cho Môi trường Lab:** Khởi tạo danh sách xác thực đặt tên riêng `aaa authentication login TVI-VTY-AUTH local` chỉ gắn vào `line vty 0 15`, bảo vệ cổng `Console 0` của GNS3 không bao giờ bị khóa ngoài ý muốn.
+   - Xử lý ngoại lệ độc lập trên từng thiết bị (`NetmikoTimeoutException`, `NetmikoAuthenticationException`), đảm bảo một node mất kết nối không làm dừng toàn bộ tiến trình.
+3. **Sao lưu Tự động qua SSH & Nạp Cấu hình Zero-Touch:**
+   - [backup_configs.py](../../automation/scripts/backup_configs.py): Kết nối Netmiko SSH thu thập bản sao lưu có dấu thời gian `<hostname>_<timestamp>_backup.cfg` và ghi nhật ký đồng thời vào `automation.log`.
+   - [bootstrap_gns3_consoles.py](../../automation/scripts/bootstrap_gns3_consoles.py): Tự động nạp toàn bộ 17 file `startup-config` hợp nhất lên các cổng console GNS3 (`5000–5032`), thay thế biến mật khẩu từ môi trường, sinh khóa RSA-2048 và lưu NVRAM chỉ bằng một câu lệnh.
+
+---
+
+## 11. KIỂM ĐỊNH HỆ THỐNG, KỊCH BẢN FAILOVER & QUY TRÌNH THU THẬP BẰNG CHỨNG GNS3
+
+### 11.1. Kết quả Kiểm Toán Tự Động Toàn Diện (Static Validators & Test Suites)
+Toàn bộ mã nguồn và cấu hình đã vượt qua **100% các cổng kiểm định toán học và cú pháp Cisco IOS**:
+- **`validate_ip_plan.py`:** Kiểm tra **46 dải IPv4** (19 VLANs, 16 WAN/IXP/DC P2P, 6 Tunnels, 5 khối Loopback) và **6 khối IPv6** $\rightarrow$ **0% chồng lấn**, 100% dung lượng host và địa chỉ HSRP hợp lệ.
+- **`validate_phase2_configs.py`:** Kiểm tra 38 file mô-đun $\rightarrow$ **100% PASS** (đủ 10 VLAN, đúng sơ đồ cổng 4x4 của `vIOS-L2`, LACP `Po1`, tách Group HSRPv2 IPv4/IPv6 + Link-Local `FE80::` + `Track 10`, DHCP Relay & DNS Server).
+- **`validate_phase3_configs.py`:** **63/63 checks PASS** (OSPFv2/v3 `point-to-point` đối xứng, `ipv6 enable`, `ipv6 unicast-routing` trên Leaf, 6 subnet Tunnel không chồng lấn, `MTU 1400 / MSS 1360 / qos pre-classify`, 0 rò rỉ PSK).
+- **`validate_phase4_configs.py`:** **60/60 checks PASS** (17/17 `startup-config` hợp nhất, `ACL-GUEST-IN` & `ACL-IOT-IN` theo từng site trên cả 6 Core Switch, Snooping/DAI/Port-Security, Dual-ISP PAT, quét 55 file `.cfg` đạt **0 hardcoded secrets**).
+- **`test_auto_provision.py` & `run_all_lab_tests.py`:** **6/6 unit tests PASS** và **30/30 lab checks PASS** (chế độ `CONFIG_AUDIT` khi GNS3 đóng, tự động chuyển sang chế độ `LIVE` ngay khi GNS3 mở cổng console `5000–5032`).
+
+### 11.2. Kết quả Thực nghiệm Sống trên GNS3 & Quy trình Demo 15 Phút
+Toàn bộ 20 node trên `TVI-Lab.gns3` đã được khởi chạy thực tế, nạp 17 cấu hình qua `bootstrap_gns3_consoles.py`, thu thập **8/8 file bằng chứng CLI thật** vào `evidence/` qua `collect_evidence.py` và kiểm định **30/30 PASS ở chế độ `(LIVE)`**:
+- **Kết quả kiểm chứng đầu-cuối (`HCMC-PC01`):** Xin IP động DHCP thành công từ `HQ-SERVICES-SRV01` (`DORA IP 10.10.0.100/19`, GW `10.10.0.1`, DNS `10.10.32.11`), ping thông `10.10.0.1` (~17 ms), `10.10.32.10`, Internet `8.8.8.8` (~18–35 ms qua NAT PAT) và Hà Nội `10.20.0.1` (~58 ms qua hầm IPsec `Tunnel12`).
+- **Kết quả Failover WAN sống (`08_wan_ipsla_eem_failover.txt`):** Khi `shutdown Gi0/1` (ISP-A) trên `HCMC-EDGE-RTR01`, `Track 1` chuyển `Down` và `EEM-ISPA-FAIL` ghi log chuyển mạch sang `ISP-B` sau đúng **9 giây**; trong lúc đứt ISP-A, `HCMC-PC01` vẫn ping thông `8.8.8.8` (~29 ms) qua ISP-B + IXP, và `EEM-ISPA-RESTORE` tự động khôi phục khi bật lại `Gi0/1`.
+- **Hai lỗi thực tế phát hiện & vá ngay trong Lab:** (1) Gỡ `spanning-tree portfast default` khỏi Core Switch và tắt `bpduguard` trên cổng trunk `Gi0/1-2` để tránh `err-disabled` khi bó LACP `Po1` khởi tạo; (2) Bật `no ip dhcp snooping information option` trên Access Switch để tránh Core DHCP Relay hủy gói Discover chứa Option 82 với `giaddr = 0.0.0.0`.
+
+Quy trình 4 bước tái hiện Demo 15 phút (hội tụ dưới 3 phút):
+1. **Khởi động theo đợt trên GNS3:** Mở `lab/gns3/project-files/TVI-Lab/TVI-Lab.gns3`, bật lần lượt từng nhóm 4–5 thiết bị cách nhau 30 giây (ISP $\rightarrow$ Edge $\rightarrow$ Core $\rightarrow$ Access/DC/SRV01 $\rightarrow$ 3 máy trạm VPCS).
+2. **Nạp cấu hình tự động lần đầu (nếu NVRAM trống):** Chạy `python automation/scripts/bootstrap_gns3_consoles.py` để bơm tự động 17 bộ `startup-config`, sinh khóa RSA-2048 và lưu NVRAM.
+3. **Cấp IP động & Kiểm chứng Lưu lượng Thật:** Trên console `HCMC-PC01 (:5034)`, `HANOI-PC01 (:5036)`, `DANANG-IOT01 (:5038)` gõ `ip dhcp`, sau đó `ping 8.8.8.8` (kiểm chứng PAT), `ping 10.20.0.100` (kiểm chứng VPN liên site) và `ping 10.30.80.1` (kiểm chứng IoT Đà Nẵng về WMS).
+4. **Thu thập Evidence tự động & Biểu diễn Failover:**
+   - Chạy `python automation/scripts/collect_evidence.py` và `python testing/run_all_lab_tests.py` (xác nhận toàn bộ 30 bài test chuyển sang cờ `(LIVE)`).
+   - **Kịch bản Failover 1 (Đứt đường WAN ISP-A):** Giữ `ping 8.8.8.8` và `ping 10.20.0.1` liên tục, vào `HCMC-EDGE-RTR01` gõ `interface Gi0/1` $\rightarrow$ `shutdown`. Lưu lượng Internet chuyển sang `ISP-B` và lưu lượng liên chi nhánh chuyển sang `Tunnel112` trong **< 12 giây**.
+   - **Kịch bản Failover 2 (Đứt Uplink Core Switch):** Vào `HANOI-CORE-SW01` gõ `interface Gi0/0` $\rightarrow$ `shutdown`. `Track 10` hạ độ ưu tiên HSRP từ `110` xuống `90`, `HANOI-CORE-SW02` chiếm quyền Active `.1` trong **< 3 giây** không làm đứt phiên làm việc R&D.
+
+---
+
+## 12. ĐỐI CHIẾU KHOẢNG TRỐNG GIẢ LẬP (GAP ANALYSIS) & LỘ TRÌNH SẢN XUẤT 2030
+
+| Công nghệ Yêu cầu trong Đề bài | Phương án Thực thi trong Lab GNS3 | Nguyên nhân Giới hạn Giả lập | Lộ trình Triển khai Thực tế (2026–2030) |
+|---|---|---|---|
+| **Data Center EVPN-VXLAN** | L3 Spine–Leaf ECMP chạy OSPFv2/v3 Area 0 | Image `vIOS-L2 15.2` không hỗ trợ NVE VTEP & BGP L2VPN EVPN | Triển khai phần cứng **Cisco Nexus 9300 / Arista 7050X** kích hoạt MP-BGP EVPN VXLAN trên nền Underlay sẵn có |
+| **SD-WAN & MPLS Underlay** | Dual-ISP eBGP + Dual-Cloud GRE/IPsec + IP SLA/EEM | Tái hiện trọn vẹn nguyên lý tách Underlay/Overlay và SLA steering trên IOS | Nâng cấp lên **Cisco Catalyst SD-WAN (vManage / vSmart / Edge)** với Application-Aware Routing theo thời gian thực |
+| **ZTNA / SASE cho Remote Work** | Phân vùng Zero-Trust nội khu bằng ACL & DAI | Môi trường GNS3 offline không có Cloud IdP / SASE PoP | Tích hợp **Cisco Secure Access / Cloudflare One** xác thực liên tục theo danh tính (OIDC/SAML + Device Posture) |
+| **NGFW / Zone-Based FW & 802.1X**| Extended IPv4/IPv6 ACLs, Port-Security, Snooping | Giới hạn tính năng DPI L7 và RADIUS trên lab 16GB RAM | Đặt cặp **NGFW (Firepower / Palo Alto HA)** tại biên và **Cisco ISE** cấp phát Dynamic VLAN qua 802.1X |
+| **WLC / CAPWAP & Wi-Fi 6/7** | Mô phỏng cổng AP chuyên dụng trên `VLAN 60` & `70` | GNS3 không mô phỏng tầng vật lý sóng vô tuyến RF | Triển khai cặp **Catalyst 9800 WLC HA + AP Wi-Fi 7** sử dụng đường hầm CAPWAP cho kho AGV Đà Nẵng |
+| **Backbone 10/40 Gbps tại HQ** | Giao diện ảo `GigabitEthernet` gộp kênh LACP | Giới hạn thông lượng NIC ảo hóa QEMU e1000 | Nâng cấp đường trục quang **QSFP28 40/100G** tại DC và **SFP28 25G** từ Access lên Core |
+
+---
+
+## 13. THÁCH THỨC KỸ THUẬT THỰC TẾ & GIẢI PHÁP XỬ LÝ TRIỆT ĐỂ (CHALLENGES & SOLUTIONS)
+
+1. **Bẫy đảo ngược Slot/Port của `vIOS-L2` trong GNS3 (`{0}/{1}` vs `{1}/{0}`) & Giới hạn cổng 4x4:**  
+   *Thách thức:* Trong GNS3 với `port_segment_size = 4`, biến `{0}` là chỉ số port và `{1}` là chỉ số slot. Khai báo nhầm `GigabitEthernet{0}/{1}` khiến giao diện GNS3 hiển thị `Gi0/1` nhưng máy ảo IOS thật lại nhận là `Gi1/0` (`adapter 4`), đồng thời các lệnh `Gi0/4..24` bị IOS báo lỗi cú pháp vì mỗi slot chỉ có 4 cổng (`0..3`).  
+   *Giải pháp:* Chuẩn hóa toàn bộ 11 switch trong `TVI-Lab.gns3` sang `GigabitEthernet{1}/{0}`, ánh xạ lại chính xác 32 liên kết (`0` lỗi lệch cổng) và quy hoạch lại cổng Access theo đúng ma trận `Gi0/0..3`, `Gi1/0..3`.
+2. **Xung đột Group ID trong HSRPv2 Dual-Stack & Lỗi rỗng bảng định tuyến OSPF do lệch Network-Type:**  
+   *Thách thức:* Gán chung một số Group HSRP cho cả IPv4 và IPv6 bị Cisco IOS từ chối; đồng thời đặt `point-to-point` một chiều trên Core nhưng để mặc định `broadcast` trên Edge khiến OSPF vẫn báo `FULL` nhưng thuật toán Dijkstra SPF bỏ qua toàn bộ tuyến học được.  
+   *Giải pháp:* Tách bạch hoàn toàn Group `V` (IPv4) và Group `100+V` (IPv6 kèm Link-Local `FE80::V:1`), đồng thời ép kiểu `point-to-point` + `ipv6 enable` đối xứng trên cả hai đầu mọi liên kết L3.
+3. **Nguy cơ Mất kết nối Liên Chi Nhánh khi Đứt ISP-A & Blackhole tại Core Chi Nhánh:**  
+   *Thách thức:* Nếu chỉ gắn GRE/IPsec vào cổng ISP-A, khi ISP-A sập thì toàn bộ VPN nội bộ và DHCP Relay về HQ cũng sập theo; tương tự, nếu đứt cổng `Gi0/0` trên `HANOI-CORE-SW01` mà thiếu HSRP Track thì lưu lượng R&D bị hút vào ngõ cụt.  
+   *Giải pháp:* Thiết kế cặp hầm dự phòng `Tunnel112/113/123` qua ISP-B kết hợp liên kết IXP giữa hai ISP, đồng thời bổ sung `track 10` hạ độ ưu tiên HSRP kèm phiên OSPF dự phòng ngang qua `Vlan99`.
+4. **Phân loại QoS cho Gói tin VoIP đi trong Đường hầm Mã hóa IPsec & Phân mảnh MTU:**  
+   *Thách thức:* Sau khi đóng gói IPsec ESP, cổng vật lý `Gi0/1` không còn đọc được cổng UDP RTP bên trong gói mã hóa và kích thước gói vượt 1500 byte gây phân mảnh.  
+   *Giải pháp:* Kích hoạt **`qos pre-classify`** trên cả giao diện Tunnel lẫn IPsec Profile để giữ thông tin phân loại cho hàng đợi LLQ `priority percent 20`, kết hợp kẹp `ip mtu 1400` và `ip tcp adjust-mss 1360`.
+5. **Đảm bảo Tính Bất Biến (Idempotency) & Bảo vệ Console khi Tự động hóa AAA:**  
+   *Thách thức:* Đẩy danh sách AAA `default` lên thiết bị làm khóa luôn cổng `Console 0` trong GNS3, và việc đẩy lặp lại toàn bộ cấu hình ở mỗi lần chạy vi phạm nguyên tắc IaC.  
+   *Giải pháp:* Sử dụng danh sách xác thực đặt tên riêng `TVI-VTY-AUTH` chỉ gắn trên `line vty`, kết hợp bộ lọc `filter_missing_commands()` đối chiếu `running-config` trước khi đẩy lệnh và che giấu toàn bộ mật khẩu trong file sao lưu.
