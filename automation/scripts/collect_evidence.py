@@ -53,9 +53,24 @@ CAPTURE_PLAN = {
         ("HCMC-CORE-SW01", 5006, ["show access-lists"]),
     ],
     "verification/07_phase4_qos_policy_maps.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
-        ("HANOI-EDGE-RTR01", 5018, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
-        ("DANANG-EDGE-RTR01", 5026, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
+        ("HCMC-EDGE-RTR01", 5004, [
+            "ping 10.20.0.1 source Loopback0 tos 184 repeat 30",
+            "ping 10.20.0.1 source Loopback0 tos 104 repeat 30",
+            "ping 10.20.0.1 source Loopback0 tos 96 repeat 20",
+            "show policy-map interface GigabitEthernet0/1",
+        ]),
+        ("HANOI-EDGE-RTR01", 5018, [
+            "ping 10.10.0.1 source Loopback0 tos 184 repeat 30",
+            "ping 10.10.0.1 source Loopback0 tos 104 repeat 30",
+            "ping 10.10.0.1 source Loopback0 tos 96 repeat 20",
+            "show policy-map interface GigabitEthernet0/1",
+        ]),
+        ("DANANG-EDGE-RTR01", 5026, [
+            "ping 10.10.0.1 source Loopback0 tos 184 repeat 30",
+            "ping 10.10.0.1 source Loopback0 tos 104 repeat 30",
+            "ping 10.10.0.1 source Loopback0 tos 96 repeat 20",
+            "show policy-map interface GigabitEthernet0/1",
+        ]),
     ],
     "failover/08_wan_ipsla_eem_failover.txt": [
         ("HCMC-EDGE-RTR01", 5004, ["show ip route 0.0.0.0", "show ip sla summary", "show track 1", "show logging | include TVI-WAN-ALERT"]),

@@ -1,8 +1,28 @@
 ==============================================================================
-TVI LIVE GNS3 CAPTURE — 07_phase4_qos_policy_maps.txt | Captured: 2026-11-30 11:57:09
+TVI LIVE GNS3 CAPTURE — 07_phase4_qos_policy_maps.txt | Captured: 2026-12-01 18:31:11
 ==============================================================================
 
 ### [HCMC-EDGE-RTR01] (127.0.0.1:5004)
+--- CMD: ping 10.20.0.1 source Loopback0 tos 184 repeat 30 ---
+ping 10.20.0.1 source Loopback0 tos 184 repeat 30
+Type escape sequence to abort.
+Sending 30, 100-byte ICMP Echos to 10.20.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.10.1
+
+--- CMD: ping 10.20.0.1 source Loopback0 tos 104 repeat 30 ---
+.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 96 percent (29/30), round-trip min/avg/max = 5/12/24 ms
+HCMC-EDGE-RTR01#
+
+--- CMD: ping 10.20.0.1 source Loopback0 tos 96 repeat 20 ---
+ping 10.20.0.1 source Loopback0 tos 96 repeat 20
+Type escape sequence to abort.
+Sending 20, 100-byte ICMP Echos to 10.20.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.10.1 
+!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (20/20), round-trip min/avg/max = 7/12/20 ms
+HCMC-EDGE-RTR01#
+
 --- CMD: show policy-map interface GigabitEthernet0/1 ---
 show policy-map interface GigabitEthernet0/1
  GigabitEthernet0/1 
@@ -13,28 +33,28 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 119/24038
 
     Class-map: CM-VOICE (match-any)  
-      0 packets, 0 bytes
+      119 packets, 24038 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp ef (46)
-        0 packets, 0 bytes
+        119 packets, 24038 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-VOICE
         0 packets, 0 bytes
         5 minute rate 0 bps
       QoS Set
         dscp ef
-          Packets marked 0
+          Packets marked 119
       Priority: 20% (200000 kbps), burst bytes 5000000, b/w exceed drops: 0
       
 
     Class-map: CM-SIGNAL (match-any)  
-      0 packets, 0 bytes
+      40 packets, 8080 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp cs3 (24)
-        0 packets, 0 bytes
+        40 packets, 8080 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-SIGNAL
         0 packets, 0 bytes
@@ -42,10 +62,10 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 40/8080
       QoS Set
         dscp cs3
-          Packets marked 0
+          Packets marked 40
       bandwidth 5% (50000 kbps)
 
     Class-map: CM-VIDEO (match-any)  
@@ -67,10 +87,46 @@ show policy-map interface GigabitEthernet0/1
       bandwidth 30% (300000 kbps)
 
     Class-map: class-default (match-any)  
-      1363 packets, 211862 bytes
+      511 packets, 77244 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
+      (pkts output/bytes output) 511/78056
+      Fair-queue: per-flow queue limit 16 packets
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
 
 
 ### [HANOI-EDGE-RTR01] (127.0.0.1:5018)
+--- CMD: ping 10.10.0.1 source Loopback0 tos 184 repeat 30 ---
+ping 10.10.0.1 source Loopback0 tos 184 repeat 30
+Type escape sequence to abort.
+Sending 30, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.20.1 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (30/30), round-trip min/avg/max = 5/11/18 ms
+HANOI-EDGE-RTR01#
+
+--- CMD: ping 10.10.0.1 source Loopback0 tos 104 repeat 30 ---
+ping 10.10.0.1 source Loopback0 tos 104 repeat 30
+Type escape sequence to abort.
+Sending 30, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.20.1 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (30/30), round-trip min/avg/max = 4/10/17 ms
+HANOI-EDGE-RTR01#
+
+--- CMD: ping 10.10.0.1 source Loopback0 tos 96 repeat 20 ---
+ping 10.10.0.1 source Loopback0 tos 96 repeat 20
+Type escape sequence to abort.
+Sending 20, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.20.1 
+!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (20/20), round-trip min/avg/max = 4/12/19 ms
+HANOI-EDGE-RTR01#
+
 --- CMD: show policy-map interface GigabitEthernet0/1 ---
 show policy-map interface GigabitEthernet0/1
  GigabitEthernet0/1 
@@ -81,46 +137,46 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 118/23836
 
     Class-map: CM-VOICE (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+      118 packets, 23836 bytes
+      5 minute offered rate 1000 bps, drop rate 0000 bps
       Match:  dscp ef (46)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
+        118 packets, 23836 bytes
+        5 minute rate 1000 bps
       Match: access-group name ACL-QOS-VOICE
         0 packets, 0 bytes
         5 minute rate 0 bps
       QoS Set
         dscp ef
-          Packets marked 0
+          Packets marked 118
       Priority: 20% (200000 kbps), burst bytes 5000000, b/w exceed drops: 0
       
 
     Class-map: CM-SIGNAL (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+      60 packets, 12120 bytes
+      5 minute offered rate 1000 bps, drop rate 0000 bps
       Match:  dscp cs3 (24)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
+        60 packets, 12120 bytes
+        5 minute rate 1000 bps
       Match: access-group name ACL-QOS-SIGNAL
         0 packets, 0 bytes
         5 minute rate 0 bps
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 60/12120
       QoS Set
         dscp cs3
-          Packets marked 0
+          Packets marked 60
       bandwidth 5% (50000 kbps)
 
     Class-map: CM-VIDEO (match-any)  
-      0 packets, 0 bytes
+      30 packets, 6060 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp af31 (26)
-        0 packets, 0 bytes
+        30 packets, 6060 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-VIDEO
         0 packets, 0 bytes
@@ -128,22 +184,52 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 30/6060
       QoS Set
         dscp af31
-          Packets marked 0
+          Packets marked 30
       bandwidth 30% (300000 kbps)
 
     Class-map: class-default (match-any)  
-      1258 packets, 194118 bytes
+      525 packets, 84833 bytes
       5 minute offered rate 1000 bps, drop rate 0000 bps
       Match: any 
       Queueing
       queue limit 64 packets
-      (que
+      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
+      (pkts output/bytes output) 525/85169
+      Fair-queue: per-flow queue limit 16 packets
+HANOI-EDGE-RTR01#
 
 
 ### [DANANG-EDGE-RTR01] (127.0.0.1:5026)
+--- CMD: ping 10.10.0.1 source Loopback0 tos 184 repeat 30 ---
+ping 10.10.0.1 source Loopback0 tos 184 repeat 30
+Type escape sequence to abort.
+Sending 30, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.30.1 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (30/30), round-trip min/avg/max = 5/12/21 ms
+DANANG-EDGE-RTR01#
+
+--- CMD: ping 10.10.0.1 source Loopback0 tos 104 repeat 30 ---
+ping 10.10.0.1 source Loopback0 tos 104 repeat 30
+Type escape sequence to abort.
+Sending 30, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.30.1 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (30/30), round-trip min/avg/max = 6/12/20 ms
+DANANG-EDGE-RTR01#
+
+--- CMD: ping 10.10.0.1 source Loopback0 tos 96 repeat 20 ---
+ping 10.10.0.1 source Loopback0 tos 96 repeat 20
+Type escape sequence to abort.
+Sending 20, 100-byte ICMP Echos to 10.10.0.1, timeout is 2 seconds:
+Packet sent with a source address of 10.254.30.1 
+!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (20/20), round-trip min/avg/max = 7/12/19 ms
+DANANG-EDGE-RTR01#
+
 --- CMD: show policy-map interface GigabitEthernet0/1 ---
 show policy-map interface GigabitEthernet0/1
  GigabitEthernet0/1 
@@ -154,28 +240,28 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 60/12120
 
     Class-map: CM-VOICE (match-any)  
-      0 packets, 0 bytes
+      60 packets, 12120 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp ef (46)
-        0 packets, 0 bytes
+        60 packets, 12120 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-VOICE
         0 packets, 0 bytes
         5 minute rate 0 bps
       QoS Set
         dscp ef
-          Packets marked 0
+          Packets marked 60
       Priority: 20% (200000 kbps), burst bytes 5000000, b/w exceed drops: 0
       
 
     Class-map: CM-SIGNAL (match-any)  
-      0 packets, 0 bytes
+      20 packets, 4040 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp cs3 (24)
-        0 packets, 0 bytes
+        20 packets, 4040 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-SIGNAL
         0 packets, 0 bytes
@@ -183,17 +269,17 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 20/4040
       QoS Set
         dscp cs3
-          Packets marked 0
+          Packets marked 20
       bandwidth 5% (50000 kbps)
 
     Class-map: CM-VIDEO (match-any)  
-      0 packets, 0 bytes
+      30 packets, 6060 bytes
       5 minute offered rate 0000 bps, drop rate 0000 bps
       Match:  dscp af31 (26)
-        0 packets, 0 bytes
+        30 packets, 6060 bytes
         5 minute rate 0 bps
       Match: access-group name ACL-QOS-VIDEO
         0 packets, 0 bytes
@@ -201,16 +287,20 @@ show policy-map interface GigabitEthernet0/1
       Queueing
       queue limit 64 packets
       (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+      (pkts output/bytes output) 30/6060
       QoS Set
         dscp af31
-          Packets marked 0
+          Packets marked 30
       bandwidth 30% (300000 kbps)
 
     Class-map: class-default (match-any)  
-      1251 packets, 191945 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+      369 packets, 54632 bytes
+      5 minute offered rate 1000 bps, drop rate 0000 bps
       Match: any 
       Queueing
-      queue limit 64 pac
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
+      (pkts output/bytes output) 369/54982
+      Fair-queue: per-flow queue limit 16 packets
+DANANG-EDGE-RTR01#
 

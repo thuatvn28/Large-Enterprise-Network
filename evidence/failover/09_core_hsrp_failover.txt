@@ -1,0 +1,132 @@
+==============================================================================
+TVI LIVE GNS3 CAPTURE — 09_core_hsrp_failover.txt | Captured: 2026-12-01 18:29:08
+==============================================================================
+
+### [STAGE 1: BEFORE FAILOVER — HANOI-CORE-SW01 Gi0/0 Up]
+[HANOI-CORE-SW01] (127.0.0.1:5020)
+--- CMD: show track 10 ---
+show track 10
+Track 10
+  Interface GigabitEthernet0/0 line-protocol
+  Line protocol is Up
+    5 changes, last change 00:00:10
+  Tracked by:
+    HSRP Vlan20 20
+    HSRP Vlan20 120
+    HSRP Vlan80 80
+    HSRP Vlan80 180
+HANOI-CORE-SW01#
+HANOI-CORE-SW01#
+
+--- CMD: show standby brief ---
+show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   110 P Active  local           unknown         10.20.0.1
+Vl20        120  110 P Active  local           unknown         FE80::20:1
+Vl50        50   100 P Standby 10.20.40.3      local           10.20.40.1
+Vl50        150  100 P Standby FE80::E0A:62FF:FE71:8032
+                                               local           FE80::50:1
+Vl60        60   100 P Standby 10.20.42.3      local           1
+
+[HANOI-CORE-SW02] (127.0.0.1:5022)
+--- CMD: show standby brief ---
+show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   100 P Standby 10.20.0.2       local           10.20.0.1
+Vl20        120  100 P Speak   FE80::E5F:31FF:FED3:8014
+                                               unknown         FE80::20:1
+Vl50        50   110 P Active  local           10.20.40.2      10.20.40.1
+Vl50        150  110 P Active  local           FE80::E5F:31FF:FED3:8032
+                                                               FE80::50:1
+Vl60
+
+### [STAGE 2: DURING FAILOVER — HANOI-CORE-SW01 Gi0/0 Shutdown -> Track 10 Down -> SW02 Active]
+[HANOI-CORE-SW01] (127.0.0.1:5020)
+--- CMD: show track 10 ---
+show track 10
+Track 10
+  Interface GigabitEthernet0/0 line-protocol
+  Line protocol is Down ((hw admin-down))
+    6 changes, last change 00:00:03
+  Tracked by:
+    HSRP Vlan20 20
+    HSRP Vlan20 120
+    HSRP Vlan80 80
+    HSRP Vlan80 180
+HANOI-CORE-SW01#
+HANOI-CORE-SW01#
+*Dec  1 09:07:33.322: %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down
+*Dec  1 09:07:33.466: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Active -> Speak
+*Dec  1 09:07:33.808: %HSRP-5-STATECHANGE: Vlan80 Grp 80 state Active -> Speak
+*Dec  1 09:07:34.322: %LINEPROTO-5-UPDOWN: Line protocol on Interface Gigab
+
+--- CMD: show standby brief ---
+itEthernet0/0, changed state to down
+HANOI-CORE-SW01#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   90  P Speak   10.20.0.3       unknown         10.20.0.1
+Vl20        120  90  P Speak   FE80::E0A:62FF:FE71:8014
+                                               unknown         FE80::20:1
+Vl50        50   100 P Standby 10.20.40.3      local           10.20.40.1
+Vl50        150  100 P Standby FE80::E0A:62FF:FE
+
+[HANOI-CORE-SW02] (127.0.0.1:5022)
+--- CMD: show standby brief ---
+show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   100 P Active  local           unknown         10.20.0.1
+Vl20        120  100 P Active  local           unknown         FE80::20:1
+Vl50        50   110 P Active  local           10.20.40.2      10.20.40.1
+Vl50        150  110 P Active  local           FE80::E5F:31FF:FED3:8032
+                                                               FE80::50:1
+Vl60        60
+
+### [STAGE 3: AFTER RESTORE — HANOI-CORE-SW01 Gi0/0 No Shutdown -> SW01 Preempted]
+[HANOI-CORE-SW01] (127.0.0.1:5020)
+--- CMD: show track 10 ---
+show track 10
+Track 10
+  Interface GigabitEthernet0/0 line-protocol
+  Line protocol is Up
+    7 changes, last change 00:00:02
+  Tracked by:
+    HSRP Vlan20 20
+    HSRP Vlan20 120
+    HSRP Vlan80 80
+    HSRP Vlan80 180
+HANOI-CORE-SW01#
+HANOI-CORE-SW01#
+*Dec  1 09:07:41.635: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Speak -> Active
+*Dec  1 09:07:42.030: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed
+
+--- CMD: show standby brief ---
+state to up
+*Dec  1 09:07:42.038: %HSRP-5-STATECHANGE: Vlan80 Grp 80 state Speak -> Active
+HANOI-CORE-SW01#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   110 P Active  local           unknown         10.20.0.1
+Vl20        120  110 P Active  local           unknown         FE80::20:1
+Vl50        50   100 P Standby 10.20.40.3      local           10.20.40.1
+Vl50        150  100 P Standby FE80::E0A:62FF:FE71:8032
+
+[HANOI-CORE-SW02] (127.0.0.1:5022)
+--- CMD: show standby brief ---
+show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl20        20   100 P Speak   10.20.0.2       unknown         10.20.0.1
+Vl20        120  100 P Speak   FE80::E5F:31FF:FED3:8014
+                                               unknown         FE80::20:1
+Vl50        50   110 P Active  local           10.20.40.2      10.20.40.1
+Vl50        150  110 P Active  local           FE80::E5F:31FF:FE

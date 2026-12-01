@@ -1,8 +1,8 @@
 ==============================================================================
-TVI LIVE GNS3 CAPTURE — 08_wan_ipsla_eem_failover.txt | Captured: 2026-11-30 11:57:09
+TVI LIVE GNS3 CAPTURE — 08_wan_ipsla_eem_failover.txt | Captured: 2026-12-01 18:25:23
 ==============================================================================
 
-### [HCMC-EDGE-RTR01] (127.0.0.1:5004)
+### [STAGE 1: BEFORE FAILOVER — ISP-A Primary Active] (HCMC-EDGE-RTR01 127.0.0.1:5004)
 --- CMD: show ip sla summary ---
 show ip sla summary
 IPSLAs Latest Operation Summary
@@ -11,7 +11,7 @@ Codes: * active, ^ inactive, ~ pending
 ID           Type        Destination       Stats       Return      Last
                                            (ms)        Code        Run 
 -----------------------------------------------------------------------
-*1           icmp-echo   10.255.1.2        RTT=3       OK          2 seconds ago
+*1           icmp-echo   10.255.1.2        RTT=1       OK          2 seconds ago
                                                                                 
                                                                                 
                                                                                 
@@ -25,21 +25,171 @@ show track 1
 Track 1
   IP SLA 1 reachability
   Reachability is Up
-    3 changes, last change 00:02:03
+    1 change, last change 00:06:00
   Delay up 9 secs, down 6 secs
   Latest operation return code: OK
-  Latest RTT (millisecs) 3
+  Latest RTT (millisecs) 1
   Tracked by:
-    EEM applet EEM-ISPA-FAIL 
     EEM applet EEM-ISPA-RESTORE 
+    EEM applet EEM-ISPA-FAIL 
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+--- CMD: show ip route bgp ---
+show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+Gateway of last resort is 10.255.1.2 to network 0.0.0.0
+
+B*    0.0.0.0/0 [20/0] via 10.255.1.2, 00:06:32
+      1.0.0.0/32 is subnetted, 1 subnets
+B        1.1.1.1 [20/0] via 10.255.1.2, 00:06:32
+      8.0.0.0/32 is subnetted, 1 subnets
+B        8.8.8.8 [20/0] via 10.255.1.2, 00:06:32
+      10.0.0.0/8 is variably subnetted, 35 subnets, 7 masks
+B        10.20.0.0/16 [20/0] via 10.253.12.2, 00:06:00
+B        10.30.0.0/16 [20/0] via 10.253.13.2, 00:05:55
+B        10.254.20.0/24 [20/0] via 10.253.12.2, 00:06:00
+B        10.254.30.0/24 [20/0] via 10.253.13.2, 00:05:55
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+--- CMD: show ip bgp 0.0.0.0 ---
+show ip bgp 0.0.0.0
+BGP routing table entry for 0.0.0.0/0, version 3
+Paths: (2 available, best #2, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65102
+    10.255.1.6 from 10.255.1.6 (10.254.102.1)
+      Origin IGP, localpref 100, valid, external
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  65101
+    10.255.1.2 from 10.255.1.2 (10.254.101.1)
+      Origin IGP, localpref 150, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+### [STAGE 2: DURING FAILOVER — Gi0/1 Shutdown -> ISP-B & Tunnel112 Active] (HCMC-EDGE-RTR01 127.0.0.1:5004)
+--- CMD: show track 1 ---
+show track 1
+Track 1
+  IP SLA 1 reachability
+  Reachability is Up, delayed Down (2 secs remaining)
+    1 change, last change 00:06:13
+  Delay up 9 secs, down 6 secs
+  Latest operation return code: OK
+  Latest RTT (millisecs) 5
+  Tracked by:
+    EEM applet EEM-ISPA-RESTORE 
+    EEM applet EEM-ISPA-FAIL 
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+--- CMD: show ip route bgp ---
+show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+Gateway of last resort is 10.255.1.6 to network 0.0.0.0
+
+B*    0.0.0.0/0 [20/0] via 10.255.1.6, 00:00:08
+      1.0.0.0/32 is subnetted, 1 subnets
+B        1.1.1.1 [20/0] via 10.255.1.6, 00:00:08
+      8.0.0.0/32 is subnetted, 1 subnets
+B        8.8.8.8 [20/0] via 10.255.1.6, 00:00:08
+      10.0.0.0/8 is variably subnetted, 27 subnets, 7 masks
+B        10.20.0.0/16 [20/0] via 10.253.112.2, 00:00:03
+B        10.254.20.0/24 [20/0] via 10.253.112.2, 00:00:03
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+*Dec  1 09:07:17.994: %TRACK-6-STATE: 1 ip sla 1 reachability Up -> Down
+HCMC-EDGE-RTR01#
+
+--- CMD: show ip bgp 0.0.0.0 ---
+show ip bgp 0.0.0.0
+BGP routing table entry for 0.0.0.0/0, version 11
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65102
+    10.255.1.6 from 10.255.1.6 (10.254.102.1)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+*Dec  1 09:07:18.021: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Dec  1 09:07:18.429: %SYS-5-CONFIG_I: Configured from console by  on vty0 (EEM:EEM-ISPA-FAIL)
+HCMC-EDGE-RTR01#
+
+--- CMD: show logging | include TVI-WAN-ALERT ---
+show logging | include TVI-WAN-A
+*Dec  1 09:07:18.548: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.LERT
+*Dec  1 09:07:18.021: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Dec  1 09:07:18.548: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+### [STAGE 3: AFTER RESTORE — Gi0/1 No Shutdown -> EEM-ISPA-RESTORE Preempted] (HCMC-EDGE-RTR01 127.0.0.1:5004)
+--- CMD: show track 1 ---
+show track 1
+Track 1
+  IP SLA 1 reachability
+  Reachability is Down, delayed Up (6 secs remaining)
+    2 changes, last change 00:00:11
+  Delay up 9 secs, down 6 secs
+  Latest operation return code: Timeout
+  Tracked by:
+    EEM applet EEM-ISPA-RESTORE 
+    EEM applet EEM-ISPA-FAIL 
+HCMC-EDGE-RTR01#
+HCMC-EDGE-RTR01#
+
+--- CMD: show ip route bgp ---
+show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+Gateway of last resort is 10.255.1.6 to network 0.0.0.0
+
+B*    0.0.0.0/0 [20/0] via 10.255.1.6, 00:00:22
+      1.0.0.0/32 is subnetted, 1 subnets
+B        1.1.1.1 [20/0] via 10.255.1.6, 00:00:22
+      8.0.0.0/32 is subnetted, 1 subnets
+B        8.8.8.8 [20/0] via 10.255.1.6, 00:00:22
+      10.0.0.0/8 is variably subnetted, 29 subnets, 7 masks
+B        10.20.0.0/16 [20/0] via 10.253.112.2, 00:00:17
+B        10.254.20.0/24 [20/0] via 10.253.112.2, 00:00:17
 HCMC-EDGE-RTR01#
 HCMC-EDGE-RTR01#
 
 --- CMD: show logging | include TVI-WAN-ALERT ---
 show logging | include TVI-WAN-ALERT
-*Nov 30 02:49:13.099: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
-*Nov 30 02:49:13.596: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
-*Nov 30 02:49:46.090: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: ISP-A probe RECOVERED! Preempting back to ISP-A.
-*Nov 30 02:49:46.566: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: Primary ISP-A restored successfully.
+*Dec  1 09:07:18.021: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Dec  1 09:07:18.548: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
+HCMC-EDGE-RTR01#
 HCMC-EDGE-RTR01#
-
