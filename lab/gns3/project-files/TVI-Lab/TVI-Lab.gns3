@@ -200,42 +200,6 @@
             },
             {
                 "filters": {},
-                "link_id": "3dc30392-409f-4211-89ef-ba36652fa557",
-                "link_style": {
-                    "color": "#000000",
-                    "type": 1,
-                    "width": 2
-                },
-                "nodes": [
-                    {
-                        "adapter_number": 3,
-                        "label": {
-                            "rotation": 0,
-                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gi0/3",
-                            "x": 72,
-                            "y": 27
-                        },
-                        "node_id": "1a93feac-e2cc-40d0-a1a7-a12a41f4206f",
-                        "port_number": 0
-                    },
-                    {
-                        "adapter_number": 2,
-                        "label": {
-                            "rotation": 0,
-                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
-                            "text": "Gi0/2",
-                            "x": -6,
-                            "y": 16
-                        },
-                        "node_id": "a43ba06a-ce73-4690-b3cc-e51aad5bec8f",
-                        "port_number": 0
-                    }
-                ],
-                "suspend": false
-            },
-            {
-                "filters": {},
                 "link_id": "04968b7c-7d4f-4f8d-bcd1-cea6c06c4aa3",
                 "link_style": {
                     "color": "#000000",
@@ -1165,6 +1129,42 @@
                             "y": -8
                         },
                         "node_id": "22222222-0030-4000-8000-000000000070",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "c7946e23-ff5a-43c9-a165-492ceeb4563d",
+                "link_style": {
+                    "color": "#000000",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gigabite0/2",
+                            "x": -6,
+                            "y": 19
+                        },
+                        "node_id": "a43ba06a-ce73-4690-b3cc-e51aad5bec8f",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Gigabite0/3",
+                            "x": 72,
+                            "y": 24
+                        },
+                        "node_id": "1a93feac-e2cc-40d0-a1a7-a12a41f4206f",
                         "port_number": 0
                     }
                 ],

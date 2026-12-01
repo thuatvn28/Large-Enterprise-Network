@@ -1,0 +1,105 @@
+==============================================================================
+TVI LIVE GNS3 CAPTURE — 10_branch_dhcp_dns_verification.txt | Captured: 2026-12-01 18:46:39
+==============================================================================
+
+### [HANOI-CORE-SW01] DNS Query to 10.10.32.11 (source Vlan20)
+--- CMD: conf t ---
+conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+HANOI-CORE-SW01(config)#
+HANOI-CORE-SW01(config)#
+
+--- CMD: ip domain-lookup ---
+ip domain-lookup
+HANOI-CORE-SW01(config)#
+HANOI-CORE-SW01(config)#
+
+--- CMD: ip name-server 10.10.32.11 ---
+ip name-server 10.10.32.11
+HANOI-CORE-SW01(config)#
+HANOI-CORE-SW01(config)#
+
+--- CMD: ip domain lookup source-interface Vlan20 ---
+ip domain lookup source-interface Vlan20
+HANOI-CORE-SW01(config)#
+HANOI-CORE-SW01(config)#
+
+--- CMD: end ---
+end
+HANOI-CORE-SW01#
+HANOI-CORE-SW01#
+
+--- CMD: ping 10.10.32.11 source Vlan20 repeat 3 ---
+ping 10.10.32.11 source Vlan20 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to 10.10.32.11, timeout is 2 seconds:
+Packet sent with a source address of 10.20.0.2 
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 17/20/26 ms
+HANOI-CORE-SW01#
+*Dec  1 09:11:30.944: %SYS-5-CONFIG_I: Configured from console by console
+HANOI-CORE-SW01#
+
+--- CMD: ping ip hq-services.tvi.internal ---
+ping ip hq-services.tvi.internal
+Translating "hq-services.tvi.internal"...domain server (10.10.32.11) [OK]
+i
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.32.10, timeout is 2 seconds:
+
+--- CMD: ping ip wms.tvi.internal ---
+
+
+--- CMD: show hosts ---
+
+
+### [DANANG-CORE-SW01] DNS Query to 10.10.32.11 (source Vlan30)
+--- CMD: conf t ---
+conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+DANANG-CORE-SW01(config)#
+DANANG-CORE-SW01(config)#
+
+--- CMD: ip domain-lookup ---
+ip domain-lookup
+DANANG-CORE-SW01(config)#
+DANANG-CORE-SW01(config)#
+
+--- CMD: ip name-server 10.10.32.11 ---
+ip name-server 10.10.32.11
+DANANG-CORE-SW01(config)#
+DANANG-CORE-SW01(config)#
+
+--- CMD: ip domain lookup source-interface Vlan30 ---
+ip domain lookup source-interface Vlan30
+DANANG-CORE-SW01(config)#
+DANANG-CORE-SW01(config)#
+
+--- CMD: end ---
+end
+DANANG-CORE-SW01#
+DANANG-CORE-SW01#
+
+--- CMD: ping 10.10.32.11 source Vlan30 repeat 3 ---
+ping 10.10.32.11 source Vlan30 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to 10.10.32.11, timeout is 2 seconds:
+Packet sent with a source address of 10.30.64.2 
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 20/25/29 ms
+DANANG-CORE-SW01#
+
+--- CMD: ping ip hq-services.tvi.internal ---
+ping ip hq-services.tvi.internal
+Translating "hq-services.tvi.internal"...domain server (10.10.32.11) [OK]
+i
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.32.10, timeout is 2 seconds:
+
+*Dec  1 09:11:43.248: %SYS-5-CONFIG_I: Configured from console by console
+
+--- CMD: ping ip ai-cluster.tvi.internal ---
+
+
+--- CMD: show hosts ---
+.

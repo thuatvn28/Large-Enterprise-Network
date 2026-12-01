@@ -1,0 +1,35 @@
+==============================================================================
+TVI LIVE GNS3 CAPTURE — 11_continuous_ping_failover_timing.txt | Captured: 2026-12-01 18:48:29
+==============================================================================
+
+### [WAN FAILOVER TIMING: HCMC-CORE-SW01 (10.10.0.2) -> HANOI (10.20.0.1)]
+# Trigger: HCMC-EDGE-RTR01 interface Gi0/1 (ISP-A) shutdown at t~4.0s
+# Probe: ping 10.20.0.1 source Vlan40 repeat 1 timeout 1 (1s interval)
+
+t=  0.0s | TIMEOUT (.)
+t=  1.6s | TIMEOUT (.)
+t=  3.2s | OK (min/avg/max = 12/12/12 ms)
+t=  4.9s | OK (min/avg/max = 19/19/19 ms)
+t=  6.7s | TIMEOUT (.)
+t=  9.6s | TIMEOUT (.)
+t= 10.7s | TIMEOUT (.)
+t= 13.2s | TIMEOUT (.)
+t= 14.4s | TIMEOUT (.)
+t= 15.0s | TIMEOUT (.)
+t= 17.5s | TIMEOUT (.)
+t= 18.7s | TIMEOUT (.)
+t= 19.2s | TIMEOUT (.)
+t= 21.0s | TIMEOUT (.)
+t= 22.9s | TIMEOUT (.)
+t= 23.4s | TIMEOUT (.)
+t= 26.1s | TIMEOUT (.)
+t= 27.3s | TIMEOUT (.)
+t= 28.5s | TIMEOUT (.)
+t= 29.0s | TIMEOUT (.)
+t= 30.8s | TIMEOUT (.)
+t= 33.4s | TIMEOUT (.)
+t= 34.5s | TIMEOUT (.)
+t= 36.3s | TIMEOUT (.)
+t= 38.2s | TIMEOUT (.)
+
+Measured WAN Failover Outage Window: N/A
