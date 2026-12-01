@@ -1,132 +1,144 @@
-# Assignment 2 — Large Enterprise Network Design and Implementation
+# Assignment 2 — Large Enterprise Network Design & Implementation
 
-Repository thiết kế, mô phỏng, cấu hình và kiểm chứng mạng doanh nghiệp đa địa điểm cho TechViet Innovations (TVI): trụ sở HCMC, campus R&D Hà Nội, trung tâm Logistics Đà Nẵng; WAN/ISP, data center, người dùng nội bộ, IoT, khách và nhân sự từ xa.
+Repository thiết kế, mô phỏng, cấu hình, tự động hóa và kiểm chứng hạ tầng mạng doanh nghiệp đa địa điểm cho **TechViet Innovations (TVI)** — môn **Mạng máy tính (CO3093)**, Trường Đại học Bách khoa – ĐHQG TP.HCM:
+- **TP. Hồ Chí Minh (HQ & Data Center):** 2.000+ người dùng, Spine–Leaf L3 Fabric, dịch vụ tập trung DHCP/DNS/NTP (`AS 65010`).
+- **Hà Nội (R&D & AI Campus):** 1.500+ kỹ sư, cụm tính toán `SERVER_AI` (`AS 65020`).
+- **Đà Nẵng (Logistics & Smart Warehouse):** 500+ nhân sự, 16.000+ đầu cuối IoT/AGV/RFID, máy chủ `SERVER_WMS` (`AS 65030`).
 
-## Trạng thái hiện tại (cập nhật 2026-11-30)
+**Nhóm thực hiện:** Trần Minh Thuật (2413393) · Trần Quốc Trung (2413715) · Võ Lưu Thiên Phú (2412693)  
+**Giảng viên hướng dẫn:** TS. Nguyễn Lê Duy Lai
 
-| Hạng mục | Trạng thái | Ghi chú |
+---
+
+## 1. Trạng thái hiện tại (cập nhật 2026-12-01)
+
+| Hạng mục | Trạng thái | Chi tiết kiểm định |
 |---|---|---|
-| Phase 0 – Yêu cầu, ma trận tương thích giao thức | Xong | `docs/01-requirement-analysis/` |
-| Phase 1 – Kiến trúc, topology, IP/VLAN | Xong (PASS) | `validate_ip_plan.py`: 46 khối IPv4 + 6 khối IPv6, 0% overlap; spreadsheet `.xlsx` đã sinh lại |
-| Phase 2 – L2, HSRP, DHCP | Xong (PASS) | HSRPv2 tách group IPv4 `V` / IPv6 `100+V`, `preempt` + `track 10`; cổng Access theo đúng layout vIOS-L2 4x4 (`Gi0/3`, `Gi1/0-2`) |
-| Phase 3 – OSPF, BGP, WAN/overlay | Xong (PASS) | `validate_phase3_configs.py`: 63/63 PASS; OSPF P2P đối xứng, IPv6 `/127`, tunnel chính qua ISP-A + tunnel dự phòng `Tunnel112/113/123` qua ISP-B, IXP ISP-A↔ISP-B |
-| Phase 4 – Security, NAT, QoS, Automation | Xong (PASS) | `validate_phase4_configs.py`: 60/60 PASS; đã bổ sung cho phép HSRPv2 multicast (`224.0.0.102:1985` / `ff02::66:2029`) trong `ACL-IOT-IN` & `ACL-GUEST-IN`; quét secret trên toàn bộ 55 file `.cfg` (0 plaintext secret) |
-| **Lab GNS3 (`TVI-Lab.gns3`)** | **20 node / 32 link, 0 lệch cổng** | `port_name_format` vIOS-L2 là `GigabitEthernet{1}/{0}`; `HQ-SERVICES-SRV01` dùng vIOS-L3; 3 VPCS client + link IXP. Nạp cấu hình bằng `automation/scripts/bootstrap_gns3_consoles.py` |
-| **Evidence thật (`evidence/`)** | **Đã thu 8/8 file LIVE (cần re-capture sau khi fix ACL/OSPF)** | Đã có capture thật từ GNS3 (`2026-11-30`). Cần chạy lại `bootstrap_gns3_consoles.py` + `collect_evidence.py` trên GNS3 để cập nhật HSRP Vl70, OSPF Router-ID, DHCP chi nhánh & QoS counter > 0 |
-| Báo cáo PDF (`technical-report.pdf`) | **Đã cập nhật kèm CLI evidence** | [technical-report.pdf](docs/report/technical-report.pdf) xuất từ [TVI_Enterprise_Network_Technical_Report.md](docs/report/TVI_Enterprise_Network_Technical_Report.md); gói ZIP nộp bài đóng gói khi sẵn sàng bằng `python automation/tools/build_submission_package.py` |
+| **Phase 0 – Yêu cầu & Ma trận giao thức** | ✅ Hoàn tất | `docs/01-requirement-analysis/` |
+| **Phase 1 – Kiến trúc, Topology, IP/VLAN** | ✅ PASS | `validate_ip_plan.py`: **46 dải IPv4 + 6 khối IPv6**, 0% chồng lấn; bảng tính `.xlsx` & sơ đồ `.drawio`/`.svg`/`.png` |
+| **Phase 2 – L2, LACP, Rapid-PVST+, HSRPv2, DHCP** | ✅ PASS | `validate_phase2_configs.py`: 100% PASS; HSRPv2 tách Group `V` (IPv4) / `100+V` (IPv6) + `Track 10`; chuẩn cổng `vIOS-L2` 4×4 |
+| **Phase 3 – OSPFv2/v3, Dual-ISP eBGP, GRE/IPsec** | ✅ PASS | `validate_phase3_configs.py`: **63/63 PASS**; OSPF P2P đối xứng, IPv6 `/127` RFC 6164, 6 hầm GRE/IPsec kép qua ISP-A/ISP-B + IXP |
+| **Phase 4 – Security, NAT/PAT, QoS, Automation** | ✅ PASS | `validate_phase4_configs.py`: **60/60 PASS**; ACL Guest/IoT mở HSRPv2 multicast (`224.0.0.102:1985` / `ff02::66:2029`); 0 hardcoded secret trên 55 file `.cfg`; **6/6** unit tests PASS |
+| **Lab GNS3 (`TVI-Lab.gns3`)** | ✅ 20 node / 32 link | 17 bộ `startup-config` hợp nhất (`configurations/consolidated-startup-configs/`), 3 VPCS client, nạp tự động qua `bootstrap_gns3_consoles.py` |
+| **Evidence CLI sống (`evidence/`)** | ✅ 11 file capture thật | Đã có capture thật từ GNS3: eBGP `LocPrf 150/100`, 4/6 tunnel UP-ACTIVE, LACP `Po1(SU)`, HSRPv2, DHCP HQ, **DNS xuyên WAN từ Hà Nội/Đà Nẵng (`10`)**, **QoS live `CM-VOICE` 119 gói / `CM-SIGNAL` 40 gói (`07`)**, **WAN Failover trước/sau (`08`)**, **Core HSRP Failover 3 giai đoạn (`09`)** |
+| **Báo cáo kỹ thuật (PDF)** | ✅ Đủ chuẩn nộp | [report.pdf](docs/report/report.pdf) (**32 trang**, biên dịch từ [report.tex](docs/report/report.tex), 16/16 trích dẫn, mô hình Availability 99,99%, Sequence Diagram & 8 khối CLI evidence) |
 
-> **Nguyên tắc kiểm chứng:** Luôn phân tách rõ giữa kiểm toán tĩnh (`validate_phase*.py`), unit test offline (`test_auto_provision.py`), và bằng chứng chạy thật trên GNS3 (`evidence/`). Khi trình diễn demo trực tiếp (Rubric Tiêu chí 6 – 15%), mọi kịch bản failover và kiểm tra CLI phải tái hiện đúng như trong báo cáo.
+> **Nguyên tắc trung thực kỹ thuật:** Báo cáo và README tách bạch rõ kiểm toán tĩnh (`validate_phase*.py`), unit test offline (`test_auto_provision.py`), và bằng chứng chạy thật trên GNS3 (`evidence/`). Một số công nghệ vượt giới hạn giả lập Cisco vIOS 15.x (**EVPN-VXLAN, SD-WAN, ZTNA/SASE, NGFW/802.1X, WLC/CAPWAP, backbone 10/40G**) được trình bày rõ trong **Mục 12 (Gap Analysis & Lộ trình 2030)** của báo cáo.
 
-## Mục tiêu và phạm vi
+---
 
-- Hỗ trợ ≥ 4.000 người dùng, 10.000 IoT, có khả năng mở rộng; uptime 99,99%; không có điểm lỗi đơn.
-- Phân tách Corporate, Engineering, Logistics/IoT, Guest, Management bằng VLAN, ACL và zone.
-- WAN 3 site (BGP/IPsec), NAT/PAT, Internet trực tiếp từ chi nhánh.
-- IPv4 VLSM + IPv6 phân cấp; HSRP/VRRP, LACP, STP, DHCP relay, QoS (EF voice, AF31 video), DHCP Snooping/DAI/Port Security.
-- Automation Python (Netmiko) hoặc Ansible: baseline, VLAN, backup, logging, không hardcode mật khẩu.
-- Làm thật trên lab: L2, HSRP, DHCP, OSPF, BGP, IPsec, NAT, ACL, QoS, automation.
-- **Chỉ mô tả trong báo cáo (không chạy được trên vIOS):** EVPN-VXLAN, SD-WAN, ZTNA/SASE, WLC/CAPWAP. Phải ghi rõ giới hạn này trong `protocol-compatibility-matrix.md` và báo cáo.
-
-## Cấu trúc repository
+## 2. Cấu trúc repository
 
 ```text
-Assignment-2/
+Large-Enterprise-Network/
 ├── README.md
+├── .env.example                           # Mẫu biến môi trường (không chứa mật khẩu thật)
 ├── docs/
-│   ├── 01-requirement-analysis/
-│   ├── 02-network-design/
-│   ├── 03-ip-addressing/
-│   ├── 04-layer2-ip-services/
-│   ├── 05-routing-wan/
-│   ├── 06-security-qos-automation/
-│   └── report/                 # technical-report.pdf
-├── lab/{eve-ng,gns3}/project-files/, lab/topology/
-├── configurations/{hq-hcmc,branch-hanoi,branch-danang,isp,shared}/
-├── automation/{inventory,scripts,playbooks,backups,logs,tests}/ + requirements.txt
-├── testing/{connectivity,routing,redundancy,security,qos,automation}/
-└── evidence/{topology,configurations,verification,failover}/
+│   ├── 01-requirement-analysis/           # Yêu cầu & ma trận tương thích giao thức
+│   ├── 02-network-design/                 # Kiến trúc & sơ đồ Logical/Physical (.drawio/.svg/.png)
+│   ├── 03-ip-addressing/                  # VLAN allocation, ipv4-subnetting.xlsx, ipv6-addressing.xlsx
+│   ├── 04-layer2-ip-services/             # Tài liệu triển khai & kiểm định Phase 2
+│   ├── 05-routing-wan/                    # Tài liệu triển khai & kiểm định Phase 3
+│   ├── 06-security-qos-automation/        # Tài liệu triển khai & kiểm định Phase 4
+│   └── report/                            # report.tex, report.pdf (chính thức), image/, hướng dẫn mô phỏng
+├── lab/
+│   ├── gns3/project-files/TVI-Lab/        # TVI-Lab.gns3 (20 node, 32 link)
+│   └── topology/                          # device-inventory.md
+├── configurations/
+│   ├── consolidated-startup-configs/      # 17 startup-config hợp nhất (HQ/Hanoi/DaNang/ISP)
+│   ├── hq-hcmc/                           # Cấu hình phân pha HQ (core, access, distribution, wan)
+│   ├── branch-hanoi/                      # Cấu hình phân pha Hà Nội
+│   ├── branch-danang/                     # Cấu hình phân pha Đà Nẵng
+│   ├── isp/                               # ISP-A (AS 65101) & ISP-B (AS 65102)
+│   └── shared/services/                   # central-dhcp-services.cfg (DHCP/DNS/NTP)
+├── automation/
+│   ├── inventory/inventory.yaml           # Danh bạ 14 thiết bị mạng (0 mật khẩu plaintext)
+│   ├── playbooks/vlan_payload.yaml        # Payload VLAN & baseline chuẩn hóa
+│   ├── scripts/                           # auto_provision.py, backup_configs.py, bootstrap_gns3_consoles.py, collect_evidence.py
+│   ├── dashboard/                         # TVI NOC Dashboard tương tác (run_dashboard.py, index.html)
+│   ├── tools/                             # 4 static validators (validate_ip_plan, validate_phase2..4)
+│   ├── tests/                             # test_auto_provision.py (6 offline unit tests)
+│   ├── backups/ & logs/                   # Bản sao lưu & automation.log (bị ignore khi commit)
+│   └── requirements.txt
+├── testing/                               # TVI Lab Test Suite (30 kịch bản, 6 phân hệ)
+└── evidence/                              # 11 file CLI evidence sống (verification/ & failover/)
 ```
 
-## Quyết định cổng (làm ngay, trước mọi việc khác)
+---
 
-| Câu hỏi | Hạn | Nếu "không" thì |
-|---|---|---|
-| Có image vIOS + vIOS-L2 và máy ≥ 16 GB RAM chạy được EVE-NG/GNS3? | Tối 14/11 | Xin giảng viên duyệt Packet Tracer **ngay** (cần pre-approval), hoặc dùng máy bạn khác trong nhóm |
-| Deadline thật là ngày nào? (đề ghi "17/11/2026"; đề cũng nhắc 6 tuần và 8 tuần) | Tối 14/11 | Dùng lịch rút gọn bên dưới |
-| Repo public hay private? (đề tự mâu thuẫn) | Hỏi giảng viên | Mặc định private, không đưa secret hoặc image lên |
+## 3. Hướng dẫn cài đặt & chạy kiểm thử
 
-## Phân công (đã cân bằng lại)
+### 3.1. Cài đặt môi trường Python (Python 3.10+)
+```powershell
+cd d:\Large-Enterprise-Network
+pip install -r automation/requirements.txt
+$env:PYTHONIOENCODING='utf-8'
+```
 
-Thiết kế đã xong nên tải chuyển sang lab, evidence và báo cáo. Cả ba cùng chốt hostname, VLAN, subnet trước khi sửa cấu hình.
+### 3.2. Chạy toàn bộ Static Validators & Unit Tests (không cần bật GNS3)
+```powershell
+python automation/tools/validate_ip_plan.py
+python automation/tools/validate_phase2_configs.py
+python automation/tools/validate_phase3_configs.py
+python automation/tools/validate_phase4_configs.py
+python -m unittest automation/tests/test_auto_provision.py -v
+```
 
-### Thành viên 1 — Thiết kế, bảo mật/QoS trên lab, báo cáo phần 1–4
-- **Dựng lab Hà Nội + Đà Nẵng + ISP** (song song với thành viên 2 làm HCMC): nạp cấu hình từ `configurations/branch-*` và `isp/`, chạy OSPF, BGP, IPsec phía chi nhánh.
-- **Bước 7 – Security:** ACL Guest/Corp/IoT, NAT overload, DHCP Snooping, DAI, Port Security, SSHv2/SNMPv3 – chạy runtime và thu evidence.
-- **Bước 8 – QoS:** policy-map, marking DSCP, ưu tiên VoIP trên WAN – chạy runtime và thu evidence.
-- **Báo cáo phần 1–4 (60% rubric):** executive summary, sơ đồ Draw.io (gắn nhãn interface, subnet, VLAN, trust zone), IP schema, rationale (OSPF/BGP/STP/HSRP và phần lý thuyết EVPN-VXLAN, SD-WAN, ZTNA, CAPWAP).
-- Cập nhật tài liệu thiết kế nếu lab bắt buộc đổi subnet/VLAN.
+### 3.3. Chạy Bộ 30 Kịch Bản Kiểm Thử (`TVI Lab Test Suite`)
+```powershell
+python testing/run_all_lab_tests.py
+```
+Xem chi tiết 30 test case trong [testing/README.md](testing/README.md). Khi GNS3 mở cổng console `5000–5032`, bộ test tự chuyển sang chế độ `LIVE`; khi GNS3 đóng, bộ test đối chiếu file capture tại `evidence/` và cấu hình tại `configurations/`.
 
-### Thành viên 2 — Lab HCMC, L2/L3 và đường găng
-- Dựng EVE-NG/GNS3, upload image, fix permissions, dựng topology HCMC (core, distribution, edge).
-- **Bước 3–6 trên HCMC:** VLAN, trunk, LACP, Rapid-PVST + root bridge, HSRP (priority 110, preempt), DHCP/DNS tập trung và relay, OSPF, eBGP với ISP, IPsec.
-- Xuất `show running-config` thật (startup-config) của **mọi** thiết bị vào `configurations/`, đối chiếu với file thiết kế tĩnh và sửa nếu lệch.
-- Chuẩn bị node automation (Ubuntu/Docker) nối VLAN 99, bảo đảm SSH tới mọi thiết bị.
-- Là người **chốt lab chạy được trước** để hai bạn kia có chỗ test; nếu bị kẹt ở image/RAM, báo nhóm ngay.
+### 3.4. Chạy Web NOC Dashboard (mô phỏng tương tác offline)
+```powershell
+python automation/dashboard/run_dashboard.py
+```
+Server tự bind `127.0.0.1:8080` (tự động fallback sang `8081`/`8888`/`3000` nếu cổng `8080` bận) và mở trình duyệt tại `http://localhost:<port>/index.html`.
 
-### Thành viên 3 — Automation, kiểm thử runtime, evidence, báo cáo phần 5–7 và demo
-- **Bước 9:** chạy script/playbook trên lab thật (hiện chỉ có mock test), kiểm tra xử lý node chết, idempotent, log `automation.log`, backup có timestamp vào `automation/backups/`.
-- Chạy toàn bộ test plan runtime: ping/traceroute, OSPF/BGP neighbor, DHCP lease, NAT translation, ACL, QoS, **failover** (shutdown core link khi đang ping liên tục, ghi thời gian hội tụ, mục tiêu < 3 phút).
-- Chụp và đặt tên evidence: `ospf-neighbor-hcmc-YYYYMMDD.png`, che dữ liệu nhạy cảm.
-- **Báo cáo phần 5–7:** security/QoS/automation, testing và failover, format; tổng hợp PDF có mục lục, số trang.
-- Viết kịch bản demo 15 phút và dẫn dắt buổi demo.
+### 3.5. Chạy Automation Provisioning & Backup (Step 9)
+Tạo biến môi trường dựa theo [.env.example](.env.example) (hoặc nhập ẩn qua `getpass()`):
+```powershell
+# Chế độ lập kế hoạch an toàn (Dry-run trên 14 thiết bị)
+python automation/scripts/auto_provision.py --dry-run
 
-### Chéo vai trò (bắt buộc)
-Đề yêu cầu mỗi người giải thích được **100% code và cấu hình** trong bảo vệ, nếu không bị 0 điểm phần đó. Mỗi người phải đọc và diễn tập giải thích phần của hai người còn lại ít nhất một lần trước demo. Phần văn bản do AI hỗ trợ phải được viết lại theo cách hiểu của nhóm (rubric 7 trừ điểm văn bản AI chưa chỉnh sửa).
+# Chạy thực tế qua SSH (cần kết nối tới mạng quản trị VLAN 99 / Loopback0)
+python automation/scripts/auto_provision.py
+python automation/scripts/backup_configs.py
+```
 
-## Lịch làm việc (giả định hạn chót 17/11/2026 23:59; nếu hạn dài hơn thì giãn đều)
+### 3.6. Khởi chạy Lab GNS3 & Thu thập Evidence
+1. Mở `lab/gns3/project-files/TVI-Lab/TVI-Lab.gns3` trong GNS3 2.2+ và khởi động 20 node theo đợt (ISP → Edge → Core → Access/DC/SRV01 → 3 VPCS).
+2. Nạp 17 `startup-config` tự động (nếu NVRAM trống) và thu thập evidence:
+   ```powershell
+   python automation/scripts/bootstrap_gns3_consoles.py
+   python automation/scripts/collect_evidence.py
+   ```
+Xem hướng dẫn chi tiết tại [docs/report/HUONG_DAN_CHAY_MO_PHONG.md](docs/report/HUONG_DAN_CHAY_MO_PHONG.md).
 
-| Thời điểm | Mục tiêu | Chủ trì |
-|---|---|---|
-| Tối 14/11 | Chốt cổng quyết định (image, máy, deadline). Bắt đầu dựng EVE-NG. | Cả nhóm |
-| 15/11 sáng | Lab HCMC lên được (node xanh, SSH được từ automation node). | TV2 |
-| 15/11 chiều | HCMC: L2, HSRP, DHCP, OSPF chạy; Hà Nội/Đà Nẵng/ISP nạp cấu hình, BGP Established. | TV2, TV1 |
-| 15/11 tối | IPsec và đi ngang site; bắt đầu thu evidence connectivity. | TV1, TV3 |
-| 16/11 sáng | Security + QoS + NAT chạy runtime; automation chạy trên lab thật. | TV1, TV3 |
-| 16/11 chiều | Failover test, thu evidence cuối; xuất startup-config toàn bộ. | TV2, TV3 |
-| 16/11 tối | Hoàn tất báo cáo, đóng gói zip theo cấu trúc nộp, gỡ claim không có evidence. | Cả nhóm |
-| 17/11 | Diễn tập demo 15 phút, dự phòng sự cố, nộp trước 23:59. | Cả nhóm |
+---
 
-**Phương án cắt phạm vi nếu lab chậm:** giữ (1) L2 + HSRP + failover, (2) OSPF + eBGP + IPsec cơ bản, (3) ACL + NAT, (4) một script backup/VLAN chạy được. QoS và các bảo mật phụ làm sau, ghi rõ phần chưa kiểm chứng.
+## 4. Cấu trúc gói nộp bài (Pre-Submission Checklist)
 
-## Quy ước Git và bằng chứng đóng góp
-
-- Mỗi người commit phần của mình bằng tài khoản riêng, commit nhỏ và thường xuyên, message rõ ràng (ví dụ `feat(hcmc): HSRP on core switches`). Commit log là bằng chứng chấm đóng góp cá nhân.
-- Không commit mật khẩu, khóa riêng, token, hay image Cisco. Dùng credential lab riêng.
-- Không ghi đè cấu hình chuẩn bằng backup do automation sinh ra.
-
-## Gói nộp bài
-
-Khi đóng gói, sắp xếp lại theo yêu cầu của đề:
+Khi đóng gói file `.zip` nộp bài theo yêu cầu đề bài:
 
 ```text
 TVI_Project_GroupXX/
-├── Report/TVI_Technical_Explanation_Report.pdf
-├── Configurations/{HQ_Startup_Configs,Hanoi_Startup_Configs,DaNang_Startup_Configs}/
-└── Automation/{inventory.yaml, auto_provision.py hoặc deploy_baseline.yml, backups/}
+├── Report/
+│   └── TVI_Technical_Explanation_Report.pdf    # Copy từ docs/report/report.pdf
+├── Configurations/
+│   ├── HQ_Startup_Configs/                     # Từ configurations/consolidated-startup-configs/
+│   ├── Hanoi_Startup_Configs/
+│   └── DaNang_Startup_Configs/
+└── Automation/
+    ├── inventory.yaml
+    ├── auto_provision.py
+    └── backups/
 ```
 
-## Checklist trước khi nộp
+---
 
-- [ ] Hostname đúng quy ước (HCMC-CORE-SW01, HANOI-RND-RTR01, DANANG-LOG-SW01…).
-- [ ] Mọi cấu hình trong zip là `running-config` xuất từ lab thật, khớp bảng IP và sơ đồ.
-- [ ] Evidence có: `show ip route`, `show ip bgp summary`, ping/traceroute, OSPF neighbor, ACL hit count, NAT translation, policy-map, failover.
-- [ ] Failover làm lại được trên demo, hội tụ < 3 phút.
-- [ ] Script chạy sạch, có xử lý timeout/auth, không mật khẩu plaintext, log và backup sinh ra đúng chỗ.
-- [ ] Báo cáo PDF có mục lục, số trang, sơ đồ độ phân giải cao, giải thích giới hạn của EVPN-VXLAN/SD-WAN/ZTNA/CAPWAP.
-- [ ] Không còn claim "đã kiểm chứng" nào thiếu evidence.
-- [ ] Mỗi thành viên giải thích được toàn bộ code/config.
-
-## Bảo mật và thông tin nhạy cảm
-
-- Không đưa secret hay image bản quyền lên Git; che thông tin nhạy cảm trong ảnh chụp.
-- `.gitignore` loại trừ credential, log/backup runtime không cần chia sẻ, file tạm công cụ.
+## 5. Quy ước Bảo mật & Git
+- Tuyệt đối không commit mật khẩu, khóa riêng, PSK thật, hoặc image Cisco lên Git.
+- Toàn bộ secret trong cấu hình sử dụng placeholder `<SECRET_REPLACE_WITH_ENV_VAR>` / `<PSK_REPLACE_WITH_ENV_VAR>` và được thay thế tại thời điểm nạp qua biến môi trường.
+- `.gitignore` tự động loại trừ `.env`, file backup/log runtime, file ảnh VM GNS3 và các file build tạm của LaTeX (`*.aux`, `*.toc`, `*.out`, `*.synctex.gz`, ...).

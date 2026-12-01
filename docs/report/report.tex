@@ -238,7 +238,7 @@ Bảng~\ref{tab:matrix} đối chiếu từng thách thức kinh doanh với ngu
 \endfoot
 \bottomrule
 \endlastfoot
-Độ trễ ứng dụng Cloud/SaaS và đứt kết nối liên chi nhánh & Backhaul toàn bộ qua HQ; chỉ có 1 đường WAN & Dual-ISP eBGP + IP SLA/EEM + cặp hầm GRE/IPsec chính/phụ (\code{MTU 1400}, \code{MSS 1360}) & Tự động chuyển sang ISP-B và hầm phụ sau khoảng 9--11 giây (thay vì 180 giây BGP Hold)\\
+Độ trễ ứng dụng Cloud/SaaS và đứt kết nối liên chi nhánh & Backhaul toàn bộ qua HQ; chỉ có 1 đường WAN & Dual-ISP eBGP + IP SLA/EEM + cặp hầm GRE/IPsec chính/phụ (\code{MTU 1400}, \code{MSS 1360}) & IP SLA/EEM chuyển mạch mặt phẳng điều khiển BGP sang ISP-B và \code{Tunnel112} sau khoảng 9--12 giây (thay vì 180 giây BGP Hold)\\
 \addlinespace
 Bão broadcast và gián đoạn khi lỗi Switch lõi & Mạng phẳng L2, không đồng bộ STP/FHRP & 10 VLAN chuẩn, LACP \code{Po1}, HSRPv2 tách Group v4/v6 + \code{Track 10}, OSPF P2P & \code{validate\_phase2\_configs.py}: 100\% PASS trên toàn bộ 11 Switch\\
 \addlinespace
@@ -608,11 +608,15 @@ Mã nguồn và cấu hình đã vượt qua các cổng kiểm định cú phá
 
 \subsection{Kết quả thực nghiệm sống trên GNS3}
 
-Toàn bộ 20 node trên \code{TVI-Lab.gns3} đã được khởi chạy thực tế, nạp 17 cấu hình qua \code{bootstrap\_gns3\_consoles.py} và thu thập 8/8 file bằng chứng CLI thật vào thư mục \code{evidence/} qua \code{collect\_evidence.py}.
+Toàn bộ 20 node trên \code{TVI-Lab.gns3} đã được khởi chạy thực tế, nạp 17 cấu hình qua \code{bootstrap\_gns3\_consoles.py} và thu thập \textbf{11 file bằng chứng CLI thật} vào thư mục \code{evidence/} (\code{01}--\code{07}, \code{10} tại \code{verification/} và \code{08}, \code{09}, \code{11} tại \code{failover/}).
 
-\textbf{Kiểm chứng đầu-cuối (\code{HCMC-PC01}).} Máy trạm xin IP động DHCP thành công từ \code{HQ-SERVICES-SRV01} (DORA: IP \code{10.10.0.100/19}, GW \code{10.10.0.1}, DNS \code{10.10.32.11}); ping thông tới \code{10.10.0.1}, \code{10.10.32.10}, Internet \code{8.8.8.8} (qua NAT PAT) và Hà Nội \code{10.20.0.1} (qua hầm IPsec \code{Tunnel12}).
+\textbf{Kiểm chứng đầu-cuối (\code{HCMC-PC01}) và DNS chi nhánh (\code{10\_branch\_dhcp\_dns\_verification.txt}).} Máy trạm \code{HCMC-PC01} xin IP động DHCP thành công từ \code{HQ-SERVICES-SRV01} (DORA: IP \code{10.10.0.100/19}, GW \code{10.10.0.1}, DNS \code{10.10.32.11}); ping thông tới \code{10.10.0.1}, \code{10.10.32.10}, Internet \code{8.8.8.8} (qua NAT PAT) và Hà Nội \code{10.20.0.1} (qua hầm IPsec \code{Tunnel12}). Từ cả hai chi nhánh (\code{HANOI-CORE-SW01} nguồn \code{Vlan20} và \code{DANANG-CORE-SW01} nguồn \code{Vlan30}), lệnh \code{ping 10.10.32.11} đạt 100\% (RTT 17--29 ms) và \code{ping ip hq-services.tvi.internal} phân giải tên miền thành công qua máy chủ DNS HQ về địa chỉ \code{10.10.32.10}.
 
-\textbf{Failover WAN sống (\code{08\_wan\_ipsla\_eem\_failover.txt}).} Khi \code{shutdown Gi0/1} (ISP-A) trên \code{HCMC-EDGE-RTR01}, \code{Track 1} chuyển Down và \code{EEM-ISPA-FAIL} chuyển mạch sang ISP-B chỉ sau khoảng 9 giây; \code{EEM-ISPA-RESTORE} tự khôi phục khi bật lại \code{Gi0/1}.
+\textbf{Failover WAN và Core Switch sống (\code{08\_wan\_ipsla\_eem\_failover.txt}, \code{09\_core\_hsrp\_failover.txt}).}
+\begin{itemize}
+  \item \textbf{WAN Failover:} Trước sự cố, \code{show ip bgp 0.0.0.0} xác nhận ISP-A (\code{AS 65101}, \code{localpref 150, best}) được ưu tiên hơn ISP-B (\code{AS 65102}, \code{localpref 100}), với \code{0.0.0.0/0} đi qua \code{10.255.1.2} và \code{10.20.0.0/16} qua \code{10.253.12.2} (\code{Tunnel12}). Khi \code{shutdown Gi0/1} trên \code{HCMC-EDGE-RTR01}, \code{Track 1} chuyển \code{Down}, applet \code{EEM-ISPA-FAIL} kích hoạt chuyển bảng \code{show ip route bgp} sang \code{10.255.1.6} (ISP-B) và chuyển tuyến Hà Nội sang \code{10.253.112.2} (\code{Tunnel112}).
+  \item \textbf{Core HSRP Failover (3 giai đoạn):} Khi \code{shutdown Gi0/0} trên \code{HANOI-CORE-SW01}, \code{Track 10} chuyển \code{Down}, \code{Vl20} hạ độ ưu tiên từ 110 xuống 90 (\code{Active -> Speak}) và \code{HANOI-CORE-SW02} lập tức chiếm quyền \code{Active} trên cả IPv4 (\code{Grp 20}) lẫn IPv6 (\code{Grp 120}). Khi bật lại \code{Gi0/0}, \code{HANOI-CORE-SW01} tự động \code{preempt} trở lại \code{Active} (priority 110).
+\end{itemize}
 
 \textbf{Ba lỗi thực tế phát hiện và vá trong quá trình kiểm định lab:}
 \begin{enumerate}
@@ -621,10 +625,10 @@ Toàn bộ 20 node trên \code{TVI-Lab.gns3} đã được khởi chạy thực 
   \item Bổ sung \code{permit udp any host 224.0.0.102 eq 1985} và \code{ff02::66 eq 2029} vào \code{ACL-IOT-IN}/\code{TVI-IOT-V6-IN} để ngăn HSRP split-brain trên VLAN 70.
 \end{enumerate}
 
-\textbf{Minh bạch hiện trạng bằng chứng GNS3 đợt 1 và danh mục cần re-capture đợt 2.} Để bảo đảm tính trung thực kỹ thuật, nhóm tách rõ các hạng mục đã xác minh sống trong bản chụp đợt 1 (\code{2026-11-30}) với các hạng mục đã vá trong cấu hình/script nhưng cần chạy lại trên GNS3 để thu log đầy đủ:
+\textbf{Minh bạch hiện trạng bằng chứng GNS3 và các mục cần bổ sung trước buổi demo.} Để bảo đảm trung thực kỹ thuật, nhóm tách rõ các hạng mục đã có bằng chứng sống với các hạng mục còn lại cần hoàn thiện trong đợt re-capture cuối trên GNS3:
 \begin{itemize}
-  \item \textbf{Đã có bằng chứng sống đợt 1:} Dual-ISP eBGP tại HCMC và Hà Nội; 4/6 đường hầm GRE/IPsec (\code{Tunnel12}, \code{Tunnel13}, \code{Tunnel23}, \code{Tunnel112}) \code{UP-ACTIVE} với ping 100\% (RTT 4--16 ms); LACP \code{Po1(SU)} và Rapid-PVST+ Root; HSRPv2 trên VLAN 10/20/30/40/50/60/80/99; DHCP lease tại HQ (\code{10.10.0.100}); NAT thống kê (\code{Hits: 18}, \code{Peak: 5}); ACL hit counter và nhật ký EEM failover (\code{EEM-ISPA-FAIL/RESTORE}).
-  \item \textbf{Đã vá cấu hình/script và cần re-capture đợt 2 trên GNS3:} (a) phiên ISP-B tại Đà Nẵng (\code{10.255.3.6}) và 2 hầm phụ \code{Tunnel113}/\code{Tunnel123} (đợt 1 ở trạng thái \code{Active}/\code{DOWN}); (b) trạng thái HSRP \code{Vlan70} sau khi nạp bản vá \code{ACL-IOT-IN}; (c) \code{clear ip ospf process}/\code{clear ipv6 ospf process} để Core SW nhận đúng Router-ID \code{10.254.10.2/.3} (đưa \code{T-CONN-03} lên 30/30 PASS) và OSPFv3 trên DC Leaf lên \code{FULL}; (d) \code{show port-security} ở chế độ \code{\#} và \code{show ip arp inspection}; (e) DHCP Relay lease ở Hà Nội/Đà Nẵng, truy vấn DNS, kiểm thử Guest ping nội bộ tăng counter \code{deny}, và \code{ping 8.8.8.8 tos 184} tăng counter \code{CM-VOICE > 0}; (f) bảng định tuyến \code{show ip route 0.0.0.0} trước/sau failover WAN, bằng chứng failover khi \code{shutdown Gi0/0} Core Switch, và log chạy live SSH của \code{auto\_provision.py} trên 14 node.
+  \item \textbf{Đã có bằng chứng sống đầy đủ:} Dual-ISP eBGP tại HCMC/Hà Nội kèm \code{show ip bgp 0.0.0.0} (\code{localpref 150} vs \code{100}); 4/6 hầm GRE/IPsec (\code{Tunnel12}, \code{Tunnel13}, \code{Tunnel23}, \code{Tunnel112}) \code{UP-ACTIVE} ping 100\% (4--16 ms); LACP \code{Po1(SU)} và Rapid-PVST+ Root; HSRPv2 trên VLAN 10/20/30/40/50/60/80/99; DHCP lease tại HQ (\code{10.10.0.100}) và phân giải DNS xuyên WAN từ Hà Nội/Đà Nẵng; NAT thống kê (\code{Hits: 18}, \code{Peak: 5}); ACL hit counter; kiểm thử QoS thực với \code{CM-VOICE} = \textbf{119 gói} (\code{dscp ef}, 0 drops) và \code{CM-SIGNAL} = \textbf{40 gói} (\code{dscp cs3}); failover WAN có bảng route trước/sau (\code{08}) và failover Core HSRP 3 giai đoạn (\code{09}).
+  \item \textbf{Các mục còn lại cần hoàn thiện trong lần re-capture cuối:} (a) re-capture \code{01}/\code{02} để xác nhận phiên ISP-B Đà Nẵng (\code{10.255.3.6}) và 2 hầm phụ \code{Tunnel113}/\code{Tunnel123} đạt \code{UP-ACTIVE}; (b) re-capture \code{03}/\code{04}/\code{05} sau khi chạy \code{clear ip ospf process}/\code{clear ipv6 ospf process} và bản vá \code{ACL-IOT-IN} để Core SW nhận đúng Router-ID \code{10.254.10.2/.3} (đưa \code{T-CONN-03} lên 30/30 PASS), \code{Vlan70} có đủ \code{Standby}, OSPFv3 trên DC Leaf lên \code{FULL}, và \code{show port-security} ở chế độ \code{\#} kèm \code{show ip arp inspection}; (c) bắn tách riêng gói \code{tos 104} để \code{CM-VIDEO} (\code{dscp af31}, hiện 0 gói) có bộ đếm dương, thu thêm DHCP lease từ VPCS chi nhánh, và kéo dài cửa sổ đo trong \code{11\_continuous\_ping\_failover\_timing.txt} (hiện dừng ở 38,2 giây với kết quả \code{N/A}) lên $\ge 60$ giây để chốt thời gian hồi phục mặt phẳng dữ liệu; (d) lưu log chạy live SSH của \code{auto\_provision.py} trên 14 node.
 \end{itemize}
 
 \subsection{Trích đoạn bằng chứng CLI thực tế (evidence/)}
@@ -670,9 +674,9 @@ Vl80       80  110 P Active  local       10.10.32.3  10.10.32.1
 Vl99       99  100 P Standby 10.10.44.3  local       10.10.44.1
 \end{lstlisting}
 
-\textbf{(4) DHCP tập trung, NAT/PAT, ACL hit counters và EEM WAN failover} (\code{06\_phase4\_nat\_pat\_statistics.txt}, \code{08\_wan\_ipsla\_eem\_failover.txt}):
+\textbf{(4) DHCP tập trung, NAT/PAT, ACL hit counters và WAN failover trước/sau} (\code{06\_phase4\_nat\_pat\_statistics.txt}, \code{08\_wan\_ipsla\_eem\_failover.txt}):
 
-\begin{lstlisting}[caption={DHCP binding, NAT, ACL và nhật ký EEM failover},label={lst:eem}]
+\begin{lstlisting}[caption={DHCP binding, NAT, ACL và bảng route WAN trước/trong khi failover},label={lst:eem}]
 HQ-SERVICES-SRV01#show ip dhcp binding
 10.10.0.100   0100.5079.6668.00   Dec 03 2026 04:25 AM   Automatic
 
@@ -685,11 +689,15 @@ HCMC-CORE-SW01#show access-lists
 Extended IP access list ACL-GUEST-IN -> 80 permit ip any any (636 matches)
 Extended IP access list ACL-IOT-IN   -> 80 deny ip any any (582 matches)
 
-HCMC-EDGE-RTR01#show logging | include TVI-WAN-ALERT
-*Nov 30 02:49:13.099: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
-*Nov 30 02:49:13.596: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
-*Nov 30 02:49:46.090: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: ISP-A probe RECOVERED! Preempting back to ISP-A.
-*Nov 30 02:49:46.566: %HA_EM-6-LOG: EEM-ISPA-RESTORE: %TVI-WAN-ALERT: Primary ISP-A restored successfully.
+# [STAGE 1: BEFORE FAILOVER -- HCMC-EDGE-RTR01]
+show ip bgp 0.0.0.0 -> 65101 (10.255.1.2) localpref 150, best | 65102 (10.255.1.6) localpref 100
+B* 0.0.0.0/0 [20/0] via 10.255.1.2 | B 10.20.0.0/16 [20/0] via 10.253.12.2 (Tunnel12)
+
+# [STAGE 2: DURING Gi0/1 SHUTDOWN -- HCMC-EDGE-RTR01]
+*Dec  1 09:07:17.994: %TRACK-6-STATE: 1 ip sla 1 reachability Up -> Down
+*Dec  1 09:07:18.021: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: ISP-A probe FAILED! Dynamic failover to ISP-B in progress.
+*Dec  1 09:07:18.548: %HA_EM-6-LOG: EEM-ISPA-FAIL: %TVI-WAN-ALERT: BGP failover to ISP-B completed.
+B* 0.0.0.0/0 [20/0] via 10.255.1.6 | B 10.20.0.0/16 [20/0] via 10.253.112.2 (Tunnel112)
 \end{lstlisting}
 
 \needspace{12\baselineskip}
@@ -713,23 +721,54 @@ B     10.30.0.0/16 [20/0] via 10.253.23.2, 00:22:27
 \end{lstlisting}
 
 \needspace{12\baselineskip}
-\textbf{(6) Chính sách QoS MQC/LLQ trên cổng WAN Egress} (\code{07\_phase4\_qos\_policy\_maps.txt}):
+\textbf{(6) Kiểm thử lưu lượng QoS thực tế trên cổng WAN Egress} (\code{07\_phase4\_qos\_policy\_maps.txt}):
 
-\begin{lstlisting}[caption={Trạng thái hàng đợi QoS trên HCMC-EDGE-RTR01 GigabitEthernet0/1},label={lst:qos}]
+\begin{lstlisting}[caption={Bộ đếm QoS thực tế trên HCMC-EDGE-RTR01 GigabitEthernet0/1 sau khi bắn traffic DSCP EF và CS3},label={lst:qos}]
 HCMC-EDGE-RTR01#show policy-map interface GigabitEthernet0/1
  GigabitEthernet0/1
   Service-policy output: PM-WAN-EDGE-QOS
+    queue stats for all priority classes: (pkts/bytes output) 119/24038, drops 0
     Class-map: CM-VOICE (match-any)
-      Match: dscp ef (46) | access-group name ACL-QOS-VOICE
-      QoS Set: dscp ef | Priority: 20% (200000 kbps), b/w exceed drops: 0
+      119 packets, 24038 bytes | Match: dscp ef (46) -> Packets marked 119
+      Priority: 20% (200000 kbps), b/w exceed drops: 0
     Class-map: CM-SIGNAL (match-any)
-      Match: dscp cs3 (24) | access-group name ACL-QOS-SIGNAL
-      QoS Set: dscp cs3 | bandwidth 5% (50000 kbps)
+      40 packets, 8080 bytes | Match: dscp cs3 (24) -> Packets marked 40
+      bandwidth 5% (50000 kbps)
     Class-map: CM-VIDEO (match-any)
-      Match: dscp af31 (26) | access-group name ACL-QOS-VIDEO
-      QoS Set: dscp af31 | bandwidth 30% (300000 kbps)
+      0 packets, 0 bytes | Match: dscp af31 (26) | bandwidth 30% (300000 kbps)
     Class-map: class-default (match-any)
-      1363 packets, 211862 bytes | Queueing: fair-queue
+      511 packets, 77244 bytes | Queueing: fair-queue
+\end{lstlisting}
+
+\needspace{12\baselineskip}
+\textbf{(7) Chuyển mạch dự phòng Core Switch HSRP 3 giai đoạn} (\code{09\_core\_hsrp\_failover.txt}):
+
+\begin{lstlisting}[caption={Chuyển mạch HSRP khi shutdown Gi0/0 trên HANOI-CORE-SW01 và khôi phục},label={lst:core-failover}]
+# [STAGE 2: HANOI-CORE-SW01 Gi0/0 shutdown -> Track 10 Down -> SW02 Active]
+*Dec  1 09:07:33.322: %LINK-5-CHANGED: Interface GigabitEthernet0/0, administratively down
+*Dec  1 09:07:33.466: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Active -> Speak
+HANOI-CORE-SW01#show standby brief -> Vl20 Grp 20 Pri 90  P Speak  Active: 10.20.0.3
+HANOI-CORE-SW02#show standby brief -> Vl20 Grp 20 Pri 100 P Active local (10.20.0.1)
+                                      Vl20 Grp 120 Pri 100 P Active local (FE80::20:1)
+# [STAGE 3: HANOI-CORE-SW01 Gi0/0 no shutdown -> Track 10 Up -> SW01 Preempt]
+*Dec  1 09:07:41.635: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Speak -> Active
+HANOI-CORE-SW01#show standby brief -> Vl20 Grp 20 Pri 110 P Active local (10.20.0.1)
+\end{lstlisting}
+
+\needspace{10\baselineskip}
+\textbf{(8) Kiểm chứng phân giải DNS xuyên WAN từ chi nhánh} (\code{10\_branch\_dhcp\_dns\_verification.txt}):
+
+\begin{lstlisting}[caption={Phân giải tên miền nội bộ từ Hà Nội (Vlan20) và Đà Nẵng (Vlan30) về DNS HQ},label={lst:branch-dns}]
+HANOI-CORE-SW01#ping 10.10.32.11 source Vlan20 repeat 3
+Success rate is 100 percent (3/3), round-trip min/avg/max = 17/20/26 ms
+HANOI-CORE-SW01#ping ip hq-services.tvi.internal
+Translating "hq-services.tvi.internal"...domain server (10.10.32.11) [OK]
+Sending 5, 100-byte ICMP Echos to 10.10.32.10, timeout is 2 seconds:
+
+DANANG-CORE-SW01#ping 10.10.32.11 source Vlan30 repeat 3
+Success rate is 100 percent (3/3), round-trip min/avg/max = 20/25/29 ms
+DANANG-CORE-SW01#ping ip hq-services.tvi.internal
+Translating "hq-services.tvi.internal"...domain server (10.10.32.11) [OK]
 \end{lstlisting}
 
 \subsection{Quy trình 4 bước tái hiện demo 15 phút}
@@ -742,7 +781,7 @@ Quy trình dưới đây cho phép hệ thống hội tụ trong vòng dưới 3
   \item \textbf{Thu thập evidence tự động và biểu diễn failover.} Chạy \code{python} \code{automation/\allowbreak scripts/\allowbreak collect\_evidence.py} và \code{python testing/run\_all\_lab\_tests.py} (xác nhận 30 bài test chuyển sang cờ LIVE).
 \end{enumerate}
 
-\textbf{Kịch bản failover 1 (đứt đường WAN ISP-A).} Giữ \code{ping 8.8.8.8} và \code{ping 10.20.0.1} liên tục, vào \code{HCMC-EDGE-RTR01} gõ \code{interface Gi0/1} rồi \code{shutdown}. Lưu lượng Internet chuyển sang ISP-B và lưu lượng liên chi nhánh chuyển sang \code{Tunnel112} trong khoảng 9--12 giây (Hình~\ref{fig:seq-failover}).
+\textbf{Kịch bản failover 1 (đứt đường WAN ISP-A).} Giữ \code{ping 8.8.8.8} và \code{ping 10.20.0.1} liên tục, vào \code{HCMC-EDGE-RTR01} gõ \code{interface Gi0/1} rồi \code{shutdown}. \code{Track 1} chuyển \code{Down} và \code{EEM-ISPA-FAIL} chuyển mặt phẳng định tuyến BGP sang ISP-B cùng \code{Tunnel112} sau khoảng 9--12 giây (Hình~\ref{fig:seq-failover}).
 
 \textbf{Kịch bản failover 2 (đứt uplink Core Switch).} Vào \code{HANOI-CORE-SW01} gõ \code{interface Gi0/0} rồi \code{shutdown}. \code{Track 10} hạ độ ưu tiên HSRP từ 110 xuống 90, \code{HANOI-CORE-SW02} chiếm quyền Active \code{.1} theo mục tiêu thiết kế dưới 3 giây (HSRP timer 1s/3s) mà không làm đứt phiên làm việc R\&D.
 
