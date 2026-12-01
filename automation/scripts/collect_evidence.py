@@ -23,12 +23,12 @@ EVIDENCE_FAILOVER_DIR.mkdir(parents=True, exist_ok=True)
 
 CAPTURE_PLAN = {
     "verification/01_wan_ebgp_summary.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show ip bgp summary", "show bgp ipv6 unicast summary", "show ip route bgp"]),
-        ("HANOI-EDGE-RTR01", 5018, ["show ip bgp summary", "show ip route bgp"]),
-        ("DANANG-EDGE-RTR01", 5026, ["show ip bgp summary", "show ip route bgp"]),
+        ("HCMC-EDGE-RTR01", 5004, ["show ip bgp summary", "show ip bgp 0.0.0.0", "show bgp ipv6 unicast summary", "show ip route bgp"]),
+        ("HANOI-EDGE-RTR01", 5018, ["show ip bgp summary", "show ip bgp 0.0.0.0", "show ip route bgp"]),
+        ("DANANG-EDGE-RTR01", 5026, ["show ip bgp summary", "show ip bgp 0.0.0.0", "show ip route bgp"]),
     ],
     "verification/02_ipsec_vti_fullmesh.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show crypto session detail", "ping 10.253.12.2", "ping 10.253.13.2", "ping 10.253.112.2"]),
+        ("HCMC-EDGE-RTR01", 5004, ["show crypto session detail", "ping 10.253.12.2", "ping 10.253.13.2", "ping 10.253.112.2", "ping 10.253.113.2"]),
         ("HANOI-EDGE-RTR01", 5018, ["show crypto session detail", "ping 10.253.23.2", "ping 10.253.123.2"]),
     ],
     "verification/03_ospf_neighbors_internal.txt": [
@@ -45,11 +45,11 @@ CAPTURE_PLAN = {
         ("HCMC-CORE-SW01", 5006, ["show etherchannel summary", "show spanning-tree root"]),
         ("HANOI-CORE-SW01", 5020, ["show etherchannel summary"]),
         ("DANANG-CORE-SW01", 5028, ["show etherchannel summary"]),
-        ("HANOI-ACC-SW01", 5024, ["show interfaces trunk", "show ip dhcp snooping", "show port-security"]),
+        ("HANOI-ACC-SW01", 5024, ["show interfaces trunk", "show ip dhcp snooping", "show ip arp inspection", "show port-security"]),
     ],
     "verification/06_phase4_nat_pat_statistics.txt": [
         ("HCMC-EDGE-RTR01", 5004, ["show ip nat statistics", "show ip nat translations"]),
-        ("HQ-SERVICES-SRV01", 5016, ["show ip dhcp binding", "show ip dhcp pool"]),
+        ("HQ-SERVICES-SRV01", 5016, ["show ip dhcp binding", "show ip dhcp pool", "show hosts"]),
         ("HCMC-CORE-SW01", 5006, ["show access-lists"]),
     ],
     "verification/07_phase4_qos_policy_maps.txt": [
@@ -58,7 +58,9 @@ CAPTURE_PLAN = {
         ("DANANG-EDGE-RTR01", 5026, ["ping 8.8.8.8 tos 184 repeat 5", "show policy-map interface GigabitEthernet0/1"]),
     ],
     "failover/08_wan_ipsla_eem_failover.txt": [
-        ("HCMC-EDGE-RTR01", 5004, ["show ip sla summary", "show track 1", "show logging | include TVI-WAN-ALERT"]),
+        ("HCMC-EDGE-RTR01", 5004, ["show ip route 0.0.0.0", "show ip sla summary", "show track 1", "show logging | include TVI-WAN-ALERT"]),
+        ("HANOI-CORE-SW01", 5020, ["show standby brief", "show track 10"]),
+        ("HANOI-CORE-SW02", 5022, ["show standby brief", "show track 10"]),
     ],
 }
 

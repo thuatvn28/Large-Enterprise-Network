@@ -81,3 +81,13 @@ lab/gns3/**/project-files/captures/
 *.drawio.bkp
 *.pdf.tmp
 TVI_Project_*.zip
+
+# LaTeX Build Artifacts
+*.aux
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
